@@ -1,0 +1,79 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Products
+#
+# ~10 real, named Hamilton products sourced from https://www.hamiltoncompany.com/'s public product
+# pages, spanning the 12 top-level families of the taxonomy defined in categories.impex, each tagged
+# to an existing category code from that file via $supercategories.
+#
+# CATALOG TAGGING: scoped directly to $productCatalog=hamiltonProductCatalog (the store-facing
+# catalog), NOT hamiltonMasterProductCatalog (the Staged-only SAP CPI/D365 ERP landing zone) - same
+# "sample data bypasses the master landing zone" convention already documented in categories.impex
+# and in InitialDataSystemSetup#createProjectData. NEEDS PO CONFIRMATION if the literal
+# master-catalog-plus-sync-job reading was intended instead (see categories.impex header for the
+# full rationale/alternate-reading note).
+#
+# manufacturerAID holds Hamilton's real public part number (PN) where the site publishes a
+# single-SKU PN (consumables, syringes, columns, sensors); for multi-configuration systems/software
+# (liquid handlers, VENUS) an internal reference code is used instead, since Hamilton does not
+# publish a single ordering PN for those on the public site. ean is intentionally left blank - not
+# publicly published for any of these products, and not fabricated here.
+#
+# unit(code)=pieces reuses the same Unit code already referenced by this codebase's own test fixtures
+# (see e.g. hamiltoncore/resources/test/testCheckoutExternalTaxes.csv) - no dedicated Unit master
+# data exists in this custom extension, so this assumes the platform/OOTB coredata Unit "pieces" is
+# present, as is standard for any accelerator-based project. NEEDS PO CONFIRMATION if a different
+# unit convention is expected.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+$supercategories=supercategories(code, $catalogVersion)
+$baseProduct=baseProduct(code,$catalogVersion)
+$approved=approvalstatus(code)[default='check']
+
+# Insert Products
+INSERT_UPDATE Product;code[unique=true];$supercategories;manufacturerName;manufacturerAID;unit(code);ean;variantType(code);$catalogVersion;$approved
+;STARLET-8CH;microlabStar;Hamilton Company;STARLET-8CH;pieces;;;;
+;NIMBUS-4CH;microlabNimbus;Hamilton Company;NIMBUS-4CH;pieces;;;;
+;235449;coreTips;Hamilton Company;235449;pieces;;;;
+;81020;syringeSeries;Hamilton Company;81020;pieces;;;;
+;79538;anionExchangeColumns;Hamilton Company;79538;pieces;;;;
+;VENUS-SW;venusSoftware;Hamilton Company;VENUS-SW;pieces;;;;
+;10070760-1111;dissolvedOxygenSensors;Hamilton Company;10070760-1111;pieces;;;;
+;238633-1473;phSensors;Hamilton Company;238633-1473;pieces;;;;
+;96424-02;reagentReservoirs;Hamilton Company;96424-02;pieces;;;;
+;35083;syringeAccessories;Hamilton Company;35083;pieces;;;;
+
+# Product Comparison EPIC (US_120 - Add to Cart vs. Request Quote per compared product). Marks a
+# small QA/demo sample of this file's own products as quoteOnly=true, so the Spartacus compare
+# page (and any other purchase-action UI reading Product.quoteOnly - see hamiltoncore-items.xml's
+# attribute comment for the full US_065-dependency-gap rationale) has real data to exercise both
+# branches against without needing every product touched. Chosen deliberately: STARLET-8CH and
+# NIMBUS-4CH are Hamilton's full liquid-handling workstation systems (capital equipment Hamilton's
+# real site itself gates behind a "Request Quote"/contact-sales flow, not a public cart price) and
+# VENUS-SW is the companion control software license (typically bundled/negotiated with such a
+# system sale, not sold standalone). Every other product in this file and in
+# products-hamiltoncompany-import.impex is left at the Product.quoteOnly default (unset ->
+# populator treats as false/directly purchasable) - see ProductQuoteOnlyPopulator's Javadoc.
+UPDATE Product;code[unique=true];$catalogVersion;quoteOnly
+;STARLET-8CH;;true
+;NIMBUS-4CH;;true
+;VENUS-SW;;true
+
+# PDP EPIC (US_064 - Lead Times indicator). Sets Product.leadTime (see hamiltoncore-items.xml's
+# attribute comment for the full rationale) on a small QA/demo sample so the PDP quantity-field info
+# icon has real data to exercise both acceptance-criteria branches: a tooltip showing the configured
+# lead time, and graceful degradation when none is configured. STARLET-8CH and NIMBUS-4CH (Hamilton's
+# capital-equipment liquid handlers, already quoteOnly=true above) get a realistic build/ship lead
+# time; 235449 (a stocked consumable tip) gets a short in-stock lead time. Every other product in
+# this file and in products-hamiltoncompany-import.impex (including DS80300, the variant SKU used in
+# earlier manual testing) is deliberately left with no leadTime set, to exercise the "not configured"
+# degrade-gracefully branch - see ProductLeadTimePopulator's Javadoc.
+UPDATE Product;code[unique=true];$catalogVersion;leadTime[lang=en];leadTime[lang=de]
+;STARLET-8CH;;6-8 weeks (build to order);6-8 Wochen (Auftragsfertigung)
+;NIMBUS-4CH;;6-8 weeks (build to order);6-8 Wochen (Auftragsfertigung)
+;235449;;2-3 business days;2-3 Werktage

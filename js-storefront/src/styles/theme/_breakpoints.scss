@@ -1,0 +1,358 @@
+/**
+ * Hamilton Responsive Breakpoints & Visibility Utilities
+ * 
+ * Bootstrap 5 Breakpoints (via @spartacus/storefront):
+ * - xs: 0px (default, no media query needed)
+ * - sm: 576px
+ * - md: 768px (tablet starts)
+ * - lg: 992px (desktop starts)
+ * - xl: 1200px
+ * - xxl: 1400px
+ * 
+ * Mobile-First Approach:
+ * Use @include media-breakpoint-up(lg) for "show on desktop and up"
+ * Use @include media-breakpoint-down(md) for "show on tablet and down"
+ * Use @include media-breakpoint-only(md) for "show on tablet only"
+ */
+
+// ============================================================================
+// HAMBURGER MENU: Mobile & Tablet (visible < 992px / lg breakpoint)
+// ============================================================================
+
+.PreHeader {
+  // Default: Show on all devices
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--cx-color-light);
+  border-bottom: 1px solid var(--cx-color-border);
+  padding: var(--cx-space-sm, 14px) var(--cx-space-md, 1rem);
+  height: 60px;
+  z-index: 10;
+
+  // Desktop (lg and up): Hide the PreHeader
+  @include media-breakpoint-up(lg) {
+    display: none;
+  }
+}
+
+// Hamburger menu toggle button
+.hamburger-menu-button {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  z-index: 11;
+
+  @include media-breakpoint-down(md) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hamburger-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    position: relative;
+
+    span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: var(--cx-color-inverse);
+      transition: all var(--cx-transition-duration, 0.3s) ease-in-out;
+      transform-origin: center;
+    }
+
+    // Animation: hamburger to X (when menu is expanded)
+    &.is-expanded span {
+      &:nth-child(1) {
+        transform: rotate(45deg) translate(7px, 7px);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+      }
+
+      &:nth-child(3) {
+        transform: rotate(-45deg) translate(7px, -7px);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// HEADER LAYOUT: Responsive slot visibility
+// ============================================================================
+
+// Desktop Navigation (show on lg and up)
+.NavigationBar {
+  @include media-breakpoint-down(md) {
+    display: none !important;
+  }
+
+  @include media-breakpoint-down(sm) {
+    display: block !important;
+  }
+}
+
+// Mobile/Tablet Compact Navigation
+.NavigationBar--mobile {
+  display: none;
+
+  @include media-breakpoint-down(md) {
+    display: block;
+  }
+
+  @include media-breakpoint-down(sm) {
+    display: block;
+  }
+}
+
+
+// ============================================================================
+// HEADER SLOT RESPONSIVENESS
+// ============================================================================
+
+header .header {
+  // Desktop Header: Full width layout
+  @include media-breakpoint-up(lg) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--cx-space-md, 1rem);
+
+    .SiteLogo {
+      flex: 0 0 auto;
+    }
+
+    .NavigationBar {
+      flex: 1 1 auto;
+      display: flex !important;
+    }
+
+    .SearchBox {
+      flex: 0 1 300px;
+    }
+
+    .SiteLogin,
+    .MiniCart {
+      flex: 0 0 auto;
+    }
+  }
+
+  // Tablet Header: Adjusted layout
+  @include media-breakpoint-only(md) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cx-space-sm, 14px);
+
+    .SiteLogo {
+      flex: 0 0 auto;
+    }
+
+    .NavigationBar {
+      flex: 0 1 100%;
+      order: 3;
+      display: none !important;
+    }
+
+    .SearchBox {
+      flex: 1 1 auto;
+    }
+
+    .SiteLogin,
+    .MiniCart {
+      flex: 0 0 auto;
+    }
+  }
+
+  // Mobile Header: Minimal layout
+  @include media-breakpoint-down(sm) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cx-space-sm, 14px);
+
+    .SiteLogo {
+      flex: 0 0 auto;
+      order: 1;
+    }
+
+    .SearchBox {
+      flex: 1 1 auto;
+      order: 2;
+      max-width: 150px;
+    }
+
+    .SiteLogin {
+      flex: 0 0 auto;
+      order: 3;
+      display: flex !important;
+    }
+
+    .MiniCart {
+      flex: 0 0 auto;
+      order: 4;
+      display: flex !important;
+    }
+
+    .NavigationBar {
+      display: none !important;
+    }
+
+    .SiteContext,
+    .SiteLinks {
+      display: none !important;
+    }
+  }
+}
+
+// ============================================================================
+// UTILITY CLASSES: Generic responsive visibility
+// ============================================================================
+
+// Show/Hide on specific breakpoints
+.show-on-mobile {
+  @include media-breakpoint-up(md) {
+    display: none !important;
+  }
+}
+
+.show-on-tablet {
+  @include media-breakpoint-down(sm) {
+    display: none !important;
+  }
+
+  @include media-breakpoint-up(lg) {
+    display: none !important;
+  }
+}
+
+.show-on-tablet-up {
+  @include media-breakpoint-down(sm) {
+    display: none !important;
+  }
+}
+
+.show-on-desktop {
+  @include media-breakpoint-down(md) {
+    display: none !important;
+  }
+}
+
+.hide-on-mobile {
+  @include media-breakpoint-down(sm) {
+    display: none !important;
+  }
+}
+
+.hide-on-tablet {
+  @include media-breakpoint-only(md) {
+    display: none !important;
+  }
+}
+
+.hide-on-desktop {
+  @include media-breakpoint-up(lg) {
+    display: none !important;
+  }
+}
+
+// ============================================================================
+// NAVIGATION DRAWER: Mobile menu container
+// ============================================================================
+
+.navigation-drawer,
+.navigation-menu {
+  position: fixed;
+  top: 60px; // Below PreHeader
+  left: -100%;
+  width: 100%;
+  height: calc(100vh - 60px);
+  background-color: var(--cx-color-light);
+  transition: left var(--cx-transition-duration, 0.3s) ease-in-out;
+  z-index: 9;
+  overflow-y: auto;
+
+  @include media-breakpoint-up(lg) {
+    // On desktop, not a drawer - part of normal layout
+    position: static;
+    top: auto;
+    left: auto;
+    width: auto;
+    height: auto;
+    background-color: transparent;
+    transition: none;
+  }
+
+  &.is-open {
+    left: 0;
+  }
+}
+
+// ============================================================================
+// SEARCH BOX: Responsive sizing
+// ============================================================================
+
+.SearchBox {
+  width: 100%;
+
+  @include media-breakpoint-down(sm) {
+    flex: 0 0 auto;
+    max-width: 150px;
+
+    // Hide search input on mobile, show only icon
+    input[type='search'] {
+      width: 0;
+      padding: 0;
+      border: none;
+      opacity: 0;
+
+      &:focus {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--cx-color-border);
+        opacity: 1;
+        transition: width var(--cx-transition-duration, 0.3s) ease-in-out;
+      }
+    }
+  }
+
+  @include media-breakpoint-only(md) {
+    flex: 1 1 auto;
+  }
+
+  @include media-breakpoint-up(lg) {
+    width: auto;
+    max-width: 300px;
+  }
+}
+
+// ============================================================================
+// LAYOUT: Responsive container width
+// ============================================================================
+
+.cx-container,
+.page-layout {
+  // Mobile: Full width
+  @include media-breakpoint-down(sm) {
+    padding: 0 var(--cx-space-sm, 14px);
+  }
+
+  // Tablet: Reduced padding
+  @include media-breakpoint-only(md) {
+    padding: 0 var(--cx-space-md, 1rem);
+  }
+
+  // Desktop: Normal padding
+  @include media-breakpoint-up(lg) {
+    padding: 0 var(--cx-space-lg, 1.5rem);
+  }
+}

@@ -1,0 +1,44 @@
+.hamilton-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+
+  // Matches Bootstrap's "lg" breakpoint (992px), same as the rest of this app's Spartacus-derived
+  // styling, without needing to import Spartacus's Sass breakpoint mixins into this
+  // Angular-encapsulated stylesheet (a separate Sass compile unit from the global bundles).
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hamilton-summary__media {
+  min-width: 0;
+}
+
+.hamilton-summary__details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hamilton-summary__name {
+  margin: 0;
+}
+
+.hamilton-summary__code,
+.hamilton-summary__manufacturer,
+.hamilton-summary__stock,
+.hamilton-summary__pickup {
+  color: var(--cx-color-secondary);
+}
+
+.hamilton-summary__price {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.hamilton-summary__add-to-cart {
+  margin-top: 0.5rem;
+}

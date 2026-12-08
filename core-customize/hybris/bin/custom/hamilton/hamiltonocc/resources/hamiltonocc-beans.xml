@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<!--
+	ATTENTION: This is just an example file. You have to edit it according to your needs.
+-->
+
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
+
+	<!--
+		Example Data POJO
+
+	<bean class="yemptypackage.data.MyPojo">
+		<property name="id" type="String"/>
+		<property name="flag" type="boolean"/>
+	</bean>
+	-->
+
+	<!-- BUGFIX (found live: quoteOnly/leadTime missing from GET /occ/v2/hamilton/products/{code}
+	     at fields=FULL). Root cause part 2 of 2: OCC's ProductWsDTO
+	     (de.hybris.platform.commercewebservicescommons.dto.product.ProductWsDTO, declared in
+	     commercewebservicescommons-beans.xml) never declared quoteOnly/leadTime properties at all.
+	     OCC populates ProductWsDTO from ProductData via DataMapper.map(), a reflection-based
+	     copy-by-matching-property-name mapper (not the facade populator chain) - so even with the
+	     facade-side populator wiring fixed (see hamiltonfacades-spring.xml's
+	     hamiltonProductBasicPopulator), a field silently gets dropped if the target OCC DTO has no
+	     matching property to copy into. Extending ProductWsDTO here (this is the correct/only place a
+	     custom OCC extension may add REST-exposed fields to platform DTOs) closes the gap - no new
+	     populator needed, since DataMapper picks up same-named properties automatically once both
+	     sides declare them. -->
+	<bean class="de.hybris.platform.commercewebservicescommons.dto.product.ProductWsDTO">
+		<description>Product Comparison EPIC (US_120) / PDP EPIC (US_064) - quoteOnly and leadTime, mirroring the same properties on commercefacades ProductData (see hamiltonfacades-beans.xml).</description>
+		<property name="quoteOnly" type="Boolean">
+			<description>Flag defining if the product can only be requested via quote (not directly added to cart) - see Product.quoteOnly attribute comment in hamiltoncore-items.xml.</description>
+		</property>
+		<property name="leadTime" type="String">
+			<description>Localized lead time text for the product, null when not configured - see Product.leadTime attribute comment in hamiltoncore-items.xml.</description>
+		</property>
+	</bean>
+
+	<!-- Checkout EPIC (US_135). Request body for HamiltonoccController's confirmationemails endpoint -
+	     see hamiltonocc/src/com/hamilton/occ/controllers/HamiltonoccController.java. -->
+	<bean class="com.hamilton.occ.dto.AdditionalConfirmationEmailsWsDTO">
+		<description>Checkout EPIC (US_135) - buyer-entered extra order-confirmation email recipients.</description>
+		<property name="additionalConfirmationEmails" type="String">
+			<description>Comma-separated list of extra email addresses to CC on the order confirmation email, in addition to the buyer's own account email.</description>
+		</property>
+	</bean>
+
+	<!-- Order Management EPIC (US_143). Response body for HamiltonoccController's reorder endpoint -
+	     see hamiltonocc/src/com/hamilton/occ/controllers/HamiltonoccController.java. No OOTB
+	     "reorder whole order" facade/DTO exists, so this is a genuinely new bean. -->
+	<bean class="com.hamilton.occ.dto.HamiltonReorderResultWsDTO">
+		<description>Order Management EPIC (US_143) - outcome of re-adding a past order's line items to the current cart.</description>
+		<property name="orderCode" type="String">
+			<description>The code of the past order that was reordered.</description>
+		</property>
+		<property name="addedEntryCount" type="int">
+			<description>Number of line items successfully added back to the cart.</description>
+		</property>
+		<property name="skippedProductCodes" type="java.util.List&lt;java.lang.String>">
+			<description>Product codes from the past order that could not be re-added (e.g. discontinued, out of stock, or otherwise no longer orderable).</description>
+		</property>
+	</bean>
+
+</beans>

@@ -1,0 +1,50 @@
+/**
+ * Scroll-Aware Header Layout Adjustments
+ * Prevents content overlap when cx-header uses sticky positioning
+ * 
+ * These styles work with SmartCxHeaderDirective to ensure proper
+ * layout when the header slides in/out of view.
+ */
+
+/* Ensure page layout properly accounts for sticky header */
+cx-page-layout,
+[id="cx-page-layout"] {
+  position: relative;
+  z-index: 1; /* Below header (1020) */
+}
+
+/* Ensure header maintains proper stacking context */
+cx-header,
+[id="cx-header"] {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  width: 100%;
+  will-change: transform;
+  
+  /* Smooth transition for slide animations */
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Optional: Add padding to main content area if using fixed positioning */
+@media (min-width: 576px) {
+  cx-page-layout.has-sticky-header,
+  [id="cx-page-layout"].has-sticky-header {
+    /* Adjust if header is changed to position: fixed */
+    /* padding-top: var(--cx-header-height, 0); */
+  }
+}
+
+/* Ensure scrollable areas don't clip the header during transform */
+html,
+body {
+  overflow-x: hidden; /* Prevent horizontal scroll from transform edge cases */
+}
+
+/* Prevent layout thrashing with GPU acceleration */
+cx-header,
+[id="cx-header"] {
+  transform: translateY(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}

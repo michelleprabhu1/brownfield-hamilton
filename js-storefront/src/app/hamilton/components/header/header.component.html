@@ -1,0 +1,69 @@
+<header class="hamilton-header">
+  <div class="header-container">
+    <!-- Logo / Brand -->
+    <div class="header-logo">
+      <a routerLink="/" class="logo-link" aria-label="Hamilton Home">
+        <span class="logo-text">Hamilton</span>
+      </a>
+    </div>
+
+    <!-- Navigation (Desktop + Mobile menu) -->
+    <div class="header-nav">
+      <nav class="main-navigation" [attr.aria-label]="'Main'">
+        <cx-category-navigation></cx-category-navigation>
+      </nav>
+    </div>
+
+    <!-- Utilities Row -->
+    <div class="header-utilities">
+      <!-- Search -->
+      <button class="utility-btn search-btn" aria-label="Search">
+        <span class="utility-icon">🔍</span>
+        <span class="utility-label">Search</span>
+      </button>
+
+      <!-- Account -->
+      <button class="utility-btn account-btn" aria-label="Account">
+        <span class="utility-icon">👤</span>
+        <span class="utility-label">Account</span>
+      </button>
+
+      <!-- Quote Requests -->
+      <button class="utility-btn quote-btn" aria-label="Quote Requests">
+        <span class="utility-label">Quote</span>
+        <span class="utility-badge" *ngIf="(quoteCount$ | async) as count">
+          {{ count > 0 ? count : '' }}
+        </span>
+      </button>
+
+      <!-- Cart -->
+      <button class="utility-btn cart-btn" aria-label="Shopping Cart">
+        <span class="utility-label">Cart</span>
+        <span class="utility-badge" *ngIf="(cartCount$ | async) as count">
+          {{ count > 0 ? count : '' }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Mobile Hamburger (shown only on small screens) -->
+    <button
+      class="hamburger-menu"
+      [class.is-open]="isMenuOpen"
+      (click)="toggleMenu()"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="hamburger-icon"></span>
+      <span class="hamburger-icon"></span>
+      <span class="hamburger-icon"></span>
+    </button>
+  </div>
+
+  <!-- Mobile Menu Drawer (slide-in panel) -->
+  <div *ngIf="isMenuOpen" class="mobile-menu-drawer" id="mobile-menu">
+    <nav class="mobile-navigation" [attr.aria-label]="'Mobile Main Navigation'">
+      <cx-category-navigation></cx-category-navigation>
+    </nav>
+  </div>
+</header>

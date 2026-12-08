@@ -1,0 +1,43 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# US_001: wires the master -> store synchronization job that carries the SAP CPI / D365 ERP product
+# feed from the master catalog's landing zone (hamiltonMasterProductCatalog:Staged) into the store
+# catalog's staged version (hamiltonProductCatalog:Staged).
+#
+# This job is NOT auto-created by the platform - the platform only auto-creates same-catalog
+# Staged->Online jobs per catalog (see hamiltonProductCatalog's own Staged->Online job, created
+# automatically by CoreDataImportService/DefaultSetupSyncJobService during system setup). A
+# cross-catalog job like this one must be defined explicitly, which is what this file does.
+#
+# From hamiltonProductCatalog:Staged, the existing accelerator-standard Staged->Online sync job then
+# promotes the data to the live storefront version - that promotion path is unchanged by this
+# master/store split.
+#
+# Runs after the master catalog (catalog.impex, this folder) and the store catalog
+# (hamiltonProductCatalog) both already exist - see InitialDataSystemSetup#createProjectData, which
+# imports this file only after CoreDataImportService#execute has created hamiltonProductCatalog.
+#
+# NEEDS PO / integration-team confirmation: this file defines the sync *mechanism* only. The
+# trigger/cadence (e.g. CPI-initiated on every feed delivery vs. a scheduled Trigger polling on an
+# interval) is not decided here and is out of scope for US_001 - see the SAP Integrations / 3P
+# Integrations EPICs for feed-trigger mechanics.
+#
+# FIXED (SAP CPI Product master-data inbound integration task): like hamiltonProductCatalog's own
+# Staged->Online job (../hamiltonProductCatalog/sync.impex - see that file's own comment for the full
+# explanation), this job previously declared no `rootTypes`, and this platform version has no
+# TypeSyncConfig fallback - rootTypes is the only attribute that scopes a CatalogVersionSyncJob to
+# specific item types, so an empty list meant it synced nothing. It was left that way while no
+# sample/import data wrote into hamiltonMasterProductCatalog:Staged. Real feed data now lands there via
+# stores/hamilton/sapInboundProductIntegration.impex's InboundProduct/InboundERPVariantProduct/
+# InboundProductFeature CPI integration (Employee sapcpi-product-hamilton - see that file's own header
+# for the full rationale and open confirmation items), so `rootTypes(code)=Product` is added below -
+# matched hierarchically (TypeService#isAssignableFrom), so it transitively covers ERPVariantProduct,
+# HamiltonVariantProduct and any other Product subtype as well, not just base Product rows.
+#
+$masterProductCatalog=hamiltonMasterProductCatalog
+$storeProductCatalog=hamiltonProductCatalog
+
+INSERT_UPDATE CatalogVersionSyncJob;code[unique=true];sourceVersion(catalog(id),version)[unique=true];targetVersion(catalog(id),version)[unique=true];createNewItems;removeMissingItems;syncPrincipals(uid)[mode=append];syncPrincipalsOnly[default=false];rootTypes(code)[mode=append]
+;sync $masterProductCatalog:Staged->$storeProductCatalog:Staged;$masterProductCatalog:Staged;$storeProductCatalog:Staged;true;true;employeegroup;false;Product

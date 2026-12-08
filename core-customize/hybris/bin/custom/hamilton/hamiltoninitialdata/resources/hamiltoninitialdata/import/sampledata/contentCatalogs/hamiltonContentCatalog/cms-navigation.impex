@@ -1,0 +1,301 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Hamilton site navigation structure (header main nav + footer nav), modeled on the real
+# public navigation of https://www.hamiltoncompany.com/ (top-level menu: Products & Services,
+# Applications, Knowledge Center, Partnering, Company - plus its account/utility and footer
+# nav groupings), reduced to fit this project's established scope boundaries.
+#
+# SAMPLE-DATA TIER, NOT CORE DATA - placed under import/sampledata/contentCatalogs/
+# hamiltonContentCatalog/ (not import/coredata/contentCatalogs/...) because every
+# "Products & Services" nav node below links to a real Category via the $category macro,
+# and this project's categories.impex (import/sampledata/productCatalogs/hamiltonProductCatalog/
+# categories.impex) is itself sample/demo data, gated behind the "Import Sample Data" system
+# initialization checkbox (see InitialDataSystemSetup#createProjectData's own comment: category/
+# navigation taxonomy is merchandising structure, not ERP-sourced inventory or pricing data, so
+# it follows the same sample-data convention as products.impex/suppliers.impex). Placing this
+# file under coredata/ instead would import navigation nodes whose linked Category items don't
+# exist whenever Sample Data import is switched off (e.g. a real D365-fed environment per
+# US_001), leaving every Products & Services link dangling. Mirrors that same categories.impex
+# file's own "NEEDS PO CONFIRMATION" note: if categories are ever promoted out of sample data
+# and into hamiltonMasterProductCatalog/coredata, this file should move with them.
+#
+# SCOPE BOUNDARY (US_002, already established in InitialDataSystemSetup#createProjectData's own
+# comment): this project does NOT configure CMS/content authoring or governance for storefront
+# marketing content - that stays with CraftCMS, managed by Happy Cog. The real hamiltoncompany.com
+# top nav also has Applications / Knowledge Center / Partnering / Company entries alongside
+# Products & Services, but those are marketing/content destinations, not commerce catalog
+# structure - out of SAP Commerce/Spartacus's remit. They are included below only as top-level
+# nav-bar SHELL entries (plain relative-URL CMSLinkComponents) so the header's shape matches the
+# real site, with NO attempt to model their internal page structure here - see the
+# "Non-commerce top-level nav shell links" section below for the explicit NEEDS PO/CRAFTCMS
+# CONFIRMATION note on the actual target routes/domain for those four entries.
+#
+# Products & Services itself is modeled 2 levels deep (top-level product family -> immediate
+# sub-family), matching the same reduced depth categories.impex already uses (that file's own
+# header comment: real site nav goes 4-5 levels deep, reduced here to a manageable 2-level tree).
+#
+# COMPONENT TYPES: CategoryNavigationComponent (header) and FooterNavigationComponent (footer)
+# are used rather than the older JSP-only NavigationBarComponent/NavigationComponent types -
+# confirmed via this same repo's powertoolsstore module (core-customize/hybris/bin/modules/
+# b2b-accelerator/powertoolsstore/.../cms-content.impex), which is the only other Spartacus-
+# enabled storefront already present in this codebase. NavigationBarComponent (used by the
+# non-Spartacus electronicsstore accelerator reference site) has no confirmed Spartacus CMS
+# component mapping and is deliberately NOT used here. NOTE: hamilton's own coredata cms-content.impex
+# already declares empty CMSNavigationNode / NavigationBarComponent / FooterComponent header stubs
+# (sampledata/contentCatalogs/hamiltonContentCatalog/cms-content.impex, ~lines 113-124) inherited
+# from OOTB accelerator boilerplate with zero data rows - those stubs are superseded by this file
+# and intentionally left untouched (they remain harmless no-ops since they declare no items).
+
+# Macros / Replacement Parameter definitions
+$contentCatalog=hamiltonContentCatalog
+$contentCatalogName=Hamilton Content Catalog
+$contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Staged])[default=$contentCatalog:Staged]
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+$productCV=catalogVersion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+$category=category(code, $productCV)
+
+# CMS Link Components - Products & Services category links (real hamilton catalog codes, see
+# categories.impex for the source of truth on these codes/names).
+INSERT_UPDATE CMSLinkComponent;$contentCV[unique=true];uid[unique=true];name;url;&linkRef;target(code)[default='sameWindow'];$category
+;;AutomatedLiquidHandlingCategoryLink;Automated Liquid Handling Category Link;;AutomatedLiquidHandlingCategoryLink;;automatedLiquidHandling
+;;MicrolabPrepCategoryLink;Microlab Prep Category Link;;MicrolabPrepCategoryLink;;microlabPrep
+;;MicrolabNimbusCategoryLink;Microlab NIMBUS Category Link;;MicrolabNimbusCategoryLink;;microlabNimbus
+;;MicrolabStarCategoryLink;Microlab STAR Category Link;;MicrolabStarCategoryLink;;microlabStar
+;;MicrolabStarVCategoryLink;Microlab STAR V Category Link;;MicrolabStarVCategoryLink;;microlabStarV
+;;MicrolabVantageCategoryLink;Microlab VANTAGE Category Link;;MicrolabVantageCategoryLink;;microlabVantage
+;;PreconfiguredSolutionsCategoryLink;Pre-configured Solutions Category Link;;PreconfiguredSolutionsCategoryLink;;preconfiguredSolutions
+;;IntegratedDevicesCategoryLink;Integrated Devices Category Link;;IntegratedDevicesCategoryLink;;integratedDevices
+;;TemperatureControlCategoryLink;Temperature Control Category Link;;TemperatureControlCategoryLink;;temperatureControl
+;;ShakingCentrifugationCategoryLink;Shaking & Centrifugation Category Link;;ShakingCentrifugationCategoryLink;;shakingCentrifugation
+;;ReadingMonitoringCategoryLink;Reading & Monitoring Category Link;;ReadingMonitoringCategoryLink;;readingMonitoring
+;;VacuumPositivePressureCategoryLink;Vacuum & Positive Pressure Category Link;;VacuumPositivePressureCategoryLink;;vacuumPositivePressure
+;;PipettingAccessoriesCategoryLink;Pipetting Accessories Category Link;;PipettingAccessoriesCategoryLink;;pipettingAccessories
+;;PlateHandlingSealingCategoryLink;Plate Handling & Sealing Category Link;;PlateHandlingSealingCategoryLink;;plateHandlingSealing
+;;BenchtopHandheldSolutionsCategoryLink;Benchtop & Handheld Solutions Category Link;;BenchtopHandheldSolutionsCategoryLink;;benchtopHandheldSolutions
+;;DiluterDispensersCategoryLink;Diluter Dispensers Category Link;;DiluterDispensersCategoryLink;;diluterDispensers
+;;PipettingCategoryLink;Pipetting Category Link;;PipettingCategoryLink;;pipetting
+;;BarcodeReadingCategoryLink;Barcode Reading Category Link;;BarcodeReadingCategoryLink;;barcodeReading
+;;CappingDecappingCategoryLink;Capping & Decapping Category Link;;CappingDecappingCategoryLink;;cappingDecapping
+;;GeneralLabEquipmentCategoryLink;General Lab Equipment Category Link;;GeneralLabEquipmentCategoryLink;;generalLabEquipment
+;;ConsumablesLabwareAccessoriesCategoryLink;Consumables, Labware & Accessories Category Link;;ConsumablesLabwareAccessoriesCategoryLink;;consumablesLabwareAccessories
+;;CoreTipsCategoryLink;CO-RE & CO-RE II Tips Category Link;;CoreTipsCategoryLink;;coreTips
+;;TipBoxesCategoryLink;Tip Boxes Category Link;;TipBoxesCategoryLink;;tipBoxes
+;;ReagentReservoirsCategoryLink;Reagent Reservoirs Category Link;;ReagentReservoirsCategoryLink;;reagentReservoirs
+;;PlatesTubesCapsCategoryLink;Plates, Tubes & Caps Category Link;;PlatesTubesCapsCategoryLink;;platesTubesCaps
+;;AutomationAccessoriesCategoryLink;Automation Accessories Category Link;;AutomationAccessoriesCategoryLink;;automationAccessories
+;;SealingConsumablesCategoryLink;Sealing Consumables Category Link;;SealingConsumablesCategoryLink;;sealingConsumables
+;;LabSyringesCategoryLink;Lab Syringes Category Link;;LabSyringesCategoryLink;;labSyringes
+;;SyringeTypeCategoryLink;Syringe Type Category Link;;SyringeTypeCategoryLink;;syringeType
+;;SyringeSeriesCategoryLink;Syringe Series Category Link;;SyringeSeriesCategoryLink;;syringeSeries
+;;SyringeApplicationsCategoryLink;Syringe Applications Category Link;;SyringeApplicationsCategoryLink;;syringeApplications
+;;SyringeAccessoriesCategoryLink;Syringe Accessories Category Link;;SyringeAccessoriesCategoryLink;;syringeAccessories
+;;SyringeCareCleaningCategoryLink;Syringe Care & Cleaning Category Link;;SyringeCareCleaningCategoryLink;;syringeCareCleaning
+;;LabNeedlesCategoryLink;Lab Needles Category Link;;LabNeedlesCategoryLink;;labNeedles
+;;LuerLockNeedlesCategoryLink;Luer Lock Needles Category Link;;LuerLockNeedlesCategoryLink;;luerLockNeedles
+;;MetalHubNeedlesCategoryLink;Metal Hub Needles Category Link;;MetalHubNeedlesCategoryLink;;metalHubNeedles
+;;KelFHubNeedlesCategoryLink;Kel-F Hub Needles Category Link;;KelFHubNeedlesCategoryLink;;kelFHubNeedles
+;;RemovableNeedlesCategoryLink;Removable Needles Category Link;;RemovableNeedlesCategoryLink;;removableNeedles
+;;SpecialtyNeedlesCategoryLink;Specialty Needles Category Link;;SpecialtyNeedlesCategoryLink;;specialtyNeedles
+;;NeedleCleaningCategoryLink;Needle Cleaning Category Link;;NeedleCleaningCategoryLink;;needleCleaning
+;;HplcColumnsCategoryLink;HPLC Columns Category Link;;HplcColumnsCategoryLink;;hplcColumns
+;;ReversedPhaseColumnsCategoryLink;Reversed Phase Category Link;;ReversedPhaseColumnsCategoryLink;;reversedPhaseColumns
+;;AnionExchangeColumnsCategoryLink;Anion Exchange Category Link;;AnionExchangeColumnsCategoryLink;;anionExchangeColumns
+;;CationExchangeColumnsCategoryLink;Cation Exchange Category Link;;CationExchangeColumnsCategoryLink;;cationExchangeColumns
+;;IonExclusionColumnsCategoryLink;Ion Exclusion Category Link;;IonExclusionColumnsCategoryLink;;ionExclusionColumns
+;;BuildYourOwnColumnCategoryLink;Build Your Own HPLC Column Category Link;;BuildYourOwnColumnCategoryLink;;buildYourOwnColumn
+;;GcSeptaCategoryLink;Septa for Gas Chromatography Category Link;;GcSeptaCategoryLink;;gcSepta
+;;ThreeLayerSeptaCategoryLink;Three Layer Category Link;;ThreeLayerSeptaCategoryLink;;threeLayerSepta
+;;HighTemperatureSeptaCategoryLink;High Temperature Category Link;;HighTemperatureSeptaCategoryLink;;highTemperatureSepta
+;;LongLifeSeptaCategoryLink;Long Life Category Link;;LongLifeSeptaCategoryLink;;longLifeSepta
+;;LowBleedSeptaCategoryLink;Low Bleed Category Link;;LowBleedSeptaCategoryLink;;lowBleedSepta
+;;ValvesFittingsTubingCategoryLink;Valves, Fittings & Tubing Category Link;;ValvesFittingsTubingCategoryLink;;valvesFittingsTubing
+;;ValvesCategoryLink;Valves Category Link;;ValvesCategoryLink;;valves
+;;FittingsCategoryLink;Fittings Category Link;;FittingsCategoryLink;;fittings
+;;TubingAssembliesCategoryLink;Tubing Assemblies Category Link;;TubingAssembliesCategoryLink;;tubingAssemblies
+;;SensorsProcessAnalyticsCategoryLink;Sensors for Process Analytics Category Link;;SensorsProcessAnalyticsCategoryLink;;sensorsProcessAnalytics
+;;GlucoseSensorsCategoryLink;Glucose Sensors Category Link;;GlucoseSensorsCategoryLink;;glucoseSensors
+;;DissolvedOxygenSensorsCategoryLink;Dissolved Oxygen Sensors Category Link;;DissolvedOxygenSensorsCategoryLink;;dissolvedOxygenSensors
+;;PhSensorsCategoryLink;pH Sensors Category Link;;PhSensorsCategoryLink;;phSensors
+;;CellDensitySensorsCategoryLink;Cell Density Sensors Category Link;;CellDensitySensorsCategoryLink;;cellDensitySensors
+;;ConductivitySensorsCategoryLink;Conductivity Sensors Category Link;;ConductivitySensorsCategoryLink;;conductivitySensors
+;;OrpSensorsCategoryLink;ORP Sensors Category Link;;OrpSensorsCategoryLink;;orpSensors
+;;SingleUseSensorsCategoryLink;Single-Use Sensors Category Link;;SingleUseSensorsCategoryLink;;singleUseSensors
+;;SoftwareCategoryLink;Software Category Link;;SoftwareCategoryLink;;software
+;;VenusSoftwareCategoryLink;VENUS Software Category Link;;VenusSoftwareCategoryLink;;venusSoftware
+;;RevolutionSoftwareCategoryLink;Revolution Software Category Link;;RevolutionSoftwareCategoryLink;;revolutionSoftware
+;;HamiltonApisCategoryLink;Hamilton APIs Category Link;;HamiltonApisCategoryLink;;hamiltonApis
+;;ServicesTrainingCategoryLink;Services & Training Category Link;;ServicesTrainingCategoryLink;;servicesTraining
+;;PipettingExcellenceProgramCategoryLink;Hamilton Pipetting Excellence Program Category Link;;PipettingExcellenceProgramCategoryLink;;pipettingExcellenceProgram
+;;IntegratedSolutionsTrainingCategoryLink;Integrated Solutions Training Category Link;;IntegratedSolutionsTrainingCategoryLink;;integratedSolutionsTraining
+;;TechnicalSupportServiceContractsCategoryLink;Technical Support & Service Contracts Category Link;;TechnicalSupportServiceContractsCategoryLink;;technicalSupportServiceContracts
+;;CustomerTrainingCategoryLink;Customer Training Category Link;;CustomerTrainingCategoryLink;;customerTraining
+
+# Non-commerce top-level nav shell links (Applications / Knowledge Center / Partnering / Company).
+# NEEDS PO/CRAFTCMS CONFIRMATION: these four are marketing/content destinations owned by CraftCMS
+# (US_002 scope boundary), not SAP Commerce content pages - the relative paths below
+# (/applications, /knowledge-center, /partnering, /company) are placeholders matching the real
+# site's own URL slugs, not resolved/verified routes into this project's own storefront domain.
+# Confirm with the CraftCMS team (Happy Cog) whether these should instead be absolute URLs to a
+# separate CraftCMS-served domain/subdomain before go-live.
+INSERT_UPDATE CMSLinkComponent;$contentCV[unique=true];uid[unique=true];name;url;&linkRef;target(code)[default='sameWindow'];$category
+;;ApplicationsLink;Applications Link;/applications;ApplicationsLink;;
+;;KnowledgeCenterLink;Knowledge Center Link;/knowledge-center;KnowledgeCenterLink;;
+;;PartneringLink;Partnering Link;/partnering;PartneringLink;;
+;;CompanyLink;Company Link;/company;CompanyLink;;
+
+# Footer link components, modeled on hamiltoncompany.com's real footer groupings (My Hamilton /
+# Resource Center / About Us / Legal). "My Hamilton" account links (Favorites, Order History,
+# Create Account) are deliberately NOT duplicated here as CMS links - they are OOTB Spartacus
+# UserAccountModule/My Account nav (see js-storefront/src/app/hamilton/auth/OOTB-COVERAGE-NOTES.md),
+# rendered natively by Spartacus without CMS navigation nodes. Only the CraftCMS-owned marketing
+# links and the legal/policy links are modeled here as real footer nav content.
+INSERT_UPDATE CMSLinkComponent;$contentCV[unique=true];uid[unique=true];name;url;&linkRef;target(code)[default='sameWindow'];$category
+;;ResourceCenterLink;Resource Center Link;/knowledge-center;ResourceCenterLink;;
+;;NeedHelpLink;Need Help / Talk to Our Experts Link;/contact-us;NeedHelpLink;;
+;;ServicesLink;Services Link;/services;ServicesLink;;
+;;AboutUsLink;About Hamilton Link;/company/about;AboutUsLink;;
+;;NewsLink;News Link;/company/news;NewsLink;;
+;;CareersLink;Careers Link;/company/careers;CareersLink;;
+;;PrivacyCookiePolicyLink;Privacy & Cookie Policy Link;/privacy-cookie-policy;PrivacyCookiePolicyLink;;
+;;TermsOfUseLink;Terms of Use Link;/terms-of-use;TermsOfUseLink;;
+;;GeneralTermsConditionsLink;General Terms & Conditions Link;/general-terms-and-conditions;GeneralTermsConditionsLink;;
+
+# CMS Navigation Node hierarchy. Two independent trees hang off HamiltonSiteRootNode:
+# HamiltonMainNavNode (header, referenced by CategoryNavigationComponent.navigationNode below)
+# and HamiltonFooterNavNode (footer, referenced by FooterNavigationComponent.navigationNode).
+# root/HamiltonSiteRootNode bootstrap mirrors this same repo's powertoolsstore/electronicsstore
+# convention (root is a global, catalog-version-less container; every site creates/appends its
+# own scoped root node as a child of it).
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;children(uid,$contentCV)[mode=append]
+;root;;root;;
+
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;parent(uid, $contentCV);links(&linkRef);&nodeRef
+;HamiltonSiteRootNode;;Hamilton Site;root;;HamiltonSiteRootNode
+
+## level 3: header nav root (CategoryNavigationComponent target) and footer nav root (FooterNavigationComponent target) ##
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;parent(uid, $contentCV);links(&linkRef);&nodeRef
+;HamiltonMainNavNode;;Main Navigation;HamiltonSiteRootNode;;HamiltonMainNavNode
+;HamiltonFooterNavNode;;Footer Navigation;HamiltonSiteRootNode;;HamiltonFooterNavNode
+
+## level 4: top-level header entries - Products & Services (mega-menu container) plus the four ##
+## non-commerce shell entries (Applications / Knowledge Center / Partnering / Company)         ##
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;parent(uid, $contentCV);links(&linkRef);&nodeRef
+;ProductsServicesNavNode;;Products & Services;HamiltonMainNavNode;;ProductsServicesNavNode
+;ApplicationsNavNode;;Applications;HamiltonMainNavNode;ApplicationsLink;ApplicationsNavNode
+;KnowledgeCenterNavNode;;Knowledge Center;HamiltonMainNavNode;KnowledgeCenterLink;KnowledgeCenterNavNode
+;PartneringNavNode;;Partnering;HamiltonMainNavNode;PartneringLink;PartneringNavNode
+;CompanyNavNode;;Company;HamiltonMainNavNode;CompanyLink;CompanyNavNode
+
+## level 5: the 12 top-level Products & Services category nodes (each also links to its own ##
+## category page via $category, matching electronicsstore's pattern of a node being both a  ##
+## clickable link AND a parent of further children) ##
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;parent(uid, $contentCV);links(&linkRef);&nodeRef
+;AutomatedLiquidHandlingNavNode;;Automated Liquid Handling;ProductsServicesNavNode;AutomatedLiquidHandlingCategoryLink;AutomatedLiquidHandlingNavNode
+;IntegratedDevicesNavNode;;Integrated Devices;ProductsServicesNavNode;IntegratedDevicesCategoryLink;IntegratedDevicesNavNode
+;BenchtopHandheldSolutionsNavNode;;Benchtop & Handheld Solutions;ProductsServicesNavNode;BenchtopHandheldSolutionsCategoryLink;BenchtopHandheldSolutionsNavNode
+;ConsumablesLabwareAccessoriesNavNode;;Consumables, Labware & Accessories;ProductsServicesNavNode;ConsumablesLabwareAccessoriesCategoryLink;ConsumablesLabwareAccessoriesNavNode
+;LabSyringesNavNode;;Lab Syringes;ProductsServicesNavNode;LabSyringesCategoryLink;LabSyringesNavNode
+;LabNeedlesNavNode;;Lab Needles;ProductsServicesNavNode;LabNeedlesCategoryLink;LabNeedlesNavNode
+;HplcColumnsNavNode;;HPLC Columns;ProductsServicesNavNode;HplcColumnsCategoryLink;HplcColumnsNavNode
+;GcSeptaNavNode;;Septa for Gas Chromatography;ProductsServicesNavNode;GcSeptaCategoryLink;GcSeptaNavNode
+;ValvesFittingsTubingNavNode;;Valves, Fittings & Tubing;ProductsServicesNavNode;ValvesFittingsTubingCategoryLink;ValvesFittingsTubingNavNode
+;SensorsProcessAnalyticsNavNode;;Sensors for Process Analytics;ProductsServicesNavNode;SensorsProcessAnalyticsCategoryLink;SensorsProcessAnalyticsNavNode
+;SoftwareNavNode;;Software;ProductsServicesNavNode;SoftwareCategoryLink;SoftwareNavNode
+;ServicesTrainingNavNode;;Services & Training;ProductsServicesNavNode;ServicesTrainingCategoryLink;ServicesTrainingNavNode
+
+## level 6: sub-family nodes (leaf level) for each of the 12 top-level categories ##
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;parent(uid, $contentCV);links(&linkRef);&nodeRef
+;MicrolabPrepNavNode;;Microlab Prep;AutomatedLiquidHandlingNavNode;MicrolabPrepCategoryLink;MicrolabPrepNavNode
+;MicrolabNimbusNavNode;;Microlab NIMBUS;AutomatedLiquidHandlingNavNode;MicrolabNimbusCategoryLink;MicrolabNimbusNavNode
+;MicrolabStarNavNode;;Microlab STAR;AutomatedLiquidHandlingNavNode;MicrolabStarCategoryLink;MicrolabStarNavNode
+;MicrolabStarVNavNode;;Microlab STAR V;AutomatedLiquidHandlingNavNode;MicrolabStarVCategoryLink;MicrolabStarVNavNode
+;MicrolabVantageNavNode;;Microlab VANTAGE;AutomatedLiquidHandlingNavNode;MicrolabVantageCategoryLink;MicrolabVantageNavNode
+;PreconfiguredSolutionsNavNode;;Pre-configured Solutions;AutomatedLiquidHandlingNavNode;PreconfiguredSolutionsCategoryLink;PreconfiguredSolutionsNavNode
+;TemperatureControlNavNode;;Temperature Control;IntegratedDevicesNavNode;TemperatureControlCategoryLink;TemperatureControlNavNode
+;ShakingCentrifugationNavNode;;Shaking & Centrifugation;IntegratedDevicesNavNode;ShakingCentrifugationCategoryLink;ShakingCentrifugationNavNode
+;ReadingMonitoringNavNode;;Reading & Monitoring;IntegratedDevicesNavNode;ReadingMonitoringCategoryLink;ReadingMonitoringNavNode
+;VacuumPositivePressureNavNode;;Vacuum & Positive Pressure;IntegratedDevicesNavNode;VacuumPositivePressureCategoryLink;VacuumPositivePressureNavNode
+;PipettingAccessoriesNavNode;;Pipetting Accessories;IntegratedDevicesNavNode;PipettingAccessoriesCategoryLink;PipettingAccessoriesNavNode
+;PlateHandlingSealingNavNode;;Plate Handling & Sealing;IntegratedDevicesNavNode;PlateHandlingSealingCategoryLink;PlateHandlingSealingNavNode
+;DiluterDispensersNavNode;;Diluter Dispensers;BenchtopHandheldSolutionsNavNode;DiluterDispensersCategoryLink;DiluterDispensersNavNode
+;PipettingNavNode;;Pipetting;BenchtopHandheldSolutionsNavNode;PipettingCategoryLink;PipettingNavNode
+;BarcodeReadingNavNode;;Barcode Reading;BenchtopHandheldSolutionsNavNode;BarcodeReadingCategoryLink;BarcodeReadingNavNode
+;CappingDecappingNavNode;;Capping & Decapping;BenchtopHandheldSolutionsNavNode;CappingDecappingCategoryLink;CappingDecappingNavNode
+;GeneralLabEquipmentNavNode;;General Lab Equipment;BenchtopHandheldSolutionsNavNode;GeneralLabEquipmentCategoryLink;GeneralLabEquipmentNavNode
+;CoreTipsNavNode;;CO-RE & CO-RE II Tips;ConsumablesLabwareAccessoriesNavNode;CoreTipsCategoryLink;CoreTipsNavNode
+;TipBoxesNavNode;;Tip Boxes;ConsumablesLabwareAccessoriesNavNode;TipBoxesCategoryLink;TipBoxesNavNode
+;ReagentReservoirsNavNode;;Reagent Reservoirs;ConsumablesLabwareAccessoriesNavNode;ReagentReservoirsCategoryLink;ReagentReservoirsNavNode
+;PlatesTubesCapsNavNode;;Plates, Tubes & Caps;ConsumablesLabwareAccessoriesNavNode;PlatesTubesCapsCategoryLink;PlatesTubesCapsNavNode
+;AutomationAccessoriesNavNode;;Automation Accessories;ConsumablesLabwareAccessoriesNavNode;AutomationAccessoriesCategoryLink;AutomationAccessoriesNavNode
+;SealingConsumablesNavNode;;Sealing Consumables;ConsumablesLabwareAccessoriesNavNode;SealingConsumablesCategoryLink;SealingConsumablesNavNode
+;SyringeTypeNavNode;;Syringe Type;LabSyringesNavNode;SyringeTypeCategoryLink;SyringeTypeNavNode
+;SyringeSeriesNavNode;;Syringe Series;LabSyringesNavNode;SyringeSeriesCategoryLink;SyringeSeriesNavNode
+;SyringeApplicationsNavNode;;Syringe Applications;LabSyringesNavNode;SyringeApplicationsCategoryLink;SyringeApplicationsNavNode
+;SyringeAccessoriesNavNode;;Syringe Accessories;LabSyringesNavNode;SyringeAccessoriesCategoryLink;SyringeAccessoriesNavNode
+;SyringeCareCleaningNavNode;;Syringe Care & Cleaning;LabSyringesNavNode;SyringeCareCleaningCategoryLink;SyringeCareCleaningNavNode
+;LuerLockNeedlesNavNode;;Luer Lock Needles;LabNeedlesNavNode;LuerLockNeedlesCategoryLink;LuerLockNeedlesNavNode
+;MetalHubNeedlesNavNode;;Metal Hub Needles;LabNeedlesNavNode;MetalHubNeedlesCategoryLink;MetalHubNeedlesNavNode
+;KelFHubNeedlesNavNode;;Kel-F Hub Needles;LabNeedlesNavNode;KelFHubNeedlesCategoryLink;KelFHubNeedlesNavNode
+;RemovableNeedlesNavNode;;Removable Needles;LabNeedlesNavNode;RemovableNeedlesCategoryLink;RemovableNeedlesNavNode
+;SpecialtyNeedlesNavNode;;Specialty Needles;LabNeedlesNavNode;SpecialtyNeedlesCategoryLink;SpecialtyNeedlesNavNode
+;NeedleCleaningNavNode;;Needle Cleaning;LabNeedlesNavNode;NeedleCleaningCategoryLink;NeedleCleaningNavNode
+;ReversedPhaseColumnsNavNode;;Reversed Phase;HplcColumnsNavNode;ReversedPhaseColumnsCategoryLink;ReversedPhaseColumnsNavNode
+;AnionExchangeColumnsNavNode;;Anion Exchange;HplcColumnsNavNode;AnionExchangeColumnsCategoryLink;AnionExchangeColumnsNavNode
+;CationExchangeColumnsNavNode;;Cation Exchange;HplcColumnsNavNode;CationExchangeColumnsCategoryLink;CationExchangeColumnsNavNode
+;IonExclusionColumnsNavNode;;Ion Exclusion;HplcColumnsNavNode;IonExclusionColumnsCategoryLink;IonExclusionColumnsNavNode
+;BuildYourOwnColumnNavNode;;Build Your Own HPLC Column;HplcColumnsNavNode;BuildYourOwnColumnCategoryLink;BuildYourOwnColumnNavNode
+;ThreeLayerSeptaNavNode;;Three Layer;GcSeptaNavNode;ThreeLayerSeptaCategoryLink;ThreeLayerSeptaNavNode
+;HighTemperatureSeptaNavNode;;High Temperature;GcSeptaNavNode;HighTemperatureSeptaCategoryLink;HighTemperatureSeptaNavNode
+;LongLifeSeptaNavNode;;Long Life;GcSeptaNavNode;LongLifeSeptaCategoryLink;LongLifeSeptaNavNode
+;LowBleedSeptaNavNode;;Low Bleed;GcSeptaNavNode;LowBleedSeptaCategoryLink;LowBleedSeptaNavNode
+;ValvesNavNode;;Valves;ValvesFittingsTubingNavNode;ValvesCategoryLink;ValvesNavNode
+;FittingsNavNode;;Fittings;ValvesFittingsTubingNavNode;FittingsCategoryLink;FittingsNavNode
+;TubingAssembliesNavNode;;Tubing Assemblies;ValvesFittingsTubingNavNode;TubingAssembliesCategoryLink;TubingAssembliesNavNode
+;GlucoseSensorsNavNode;;Glucose Sensors;SensorsProcessAnalyticsNavNode;GlucoseSensorsCategoryLink;GlucoseSensorsNavNode
+;DissolvedOxygenSensorsNavNode;;Dissolved Oxygen Sensors;SensorsProcessAnalyticsNavNode;DissolvedOxygenSensorsCategoryLink;DissolvedOxygenSensorsNavNode
+;PhSensorsNavNode;;pH Sensors;SensorsProcessAnalyticsNavNode;PhSensorsCategoryLink;PhSensorsNavNode
+;CellDensitySensorsNavNode;;Cell Density Sensors;SensorsProcessAnalyticsNavNode;CellDensitySensorsCategoryLink;CellDensitySensorsNavNode
+;ConductivitySensorsNavNode;;Conductivity Sensors;SensorsProcessAnalyticsNavNode;ConductivitySensorsCategoryLink;ConductivitySensorsNavNode
+;OrpSensorsNavNode;;ORP Sensors;SensorsProcessAnalyticsNavNode;OrpSensorsCategoryLink;OrpSensorsNavNode
+;SingleUseSensorsNavNode;;Single-Use Sensors;SensorsProcessAnalyticsNavNode;SingleUseSensorsCategoryLink;SingleUseSensorsNavNode
+;VenusSoftwareNavNode;;VENUS Software;SoftwareNavNode;VenusSoftwareCategoryLink;VenusSoftwareNavNode
+;RevolutionSoftwareNavNode;;Revolution Software;SoftwareNavNode;RevolutionSoftwareCategoryLink;RevolutionSoftwareNavNode
+;HamiltonApisNavNode;;Hamilton APIs;SoftwareNavNode;HamiltonApisCategoryLink;HamiltonApisNavNode
+;PipettingExcellenceProgramNavNode;;Hamilton Pipetting Excellence Program;ServicesTrainingNavNode;PipettingExcellenceProgramCategoryLink;PipettingExcellenceProgramNavNode
+;IntegratedSolutionsTrainingNavNode;;Integrated Solutions Training;ServicesTrainingNavNode;IntegratedSolutionsTrainingCategoryLink;IntegratedSolutionsTrainingNavNode
+;TechnicalSupportServiceContractsNavNode;;Technical Support & Service Contracts;ServicesTrainingNavNode;TechnicalSupportServiceContractsCategoryLink;TechnicalSupportServiceContractsNavNode
+;CustomerTrainingNavNode;;Customer Training;ServicesTrainingNavNode;CustomerTrainingCategoryLink;CustomerTrainingNavNode
+
+## footer nav leaf nodes (children of HamiltonFooterNavNode) ##
+INSERT_UPDATE CMSNavigationNode;uid[unique=true];$contentCV[unique=true];name;parent(uid, $contentCV);links(&linkRef);&nodeRef
+;ResourceCenterNavNode;;Resource Center;HamiltonFooterNavNode;ResourceCenterLink;ResourceCenterNavNode
+;NeedHelpNavNode;;Need Help? Talk to Our Experts;HamiltonFooterNavNode;NeedHelpLink;NeedHelpNavNode
+;ServicesNavNode;;Services;HamiltonFooterNavNode;ServicesLink;ServicesNavNode
+;AboutUsNavNode;;About Hamilton;HamiltonFooterNavNode;AboutUsLink;AboutUsNavNode
+;NewsNavNode;;News;HamiltonFooterNavNode;NewsLink;NewsNavNode
+;CareersNavNode;;Careers;HamiltonFooterNavNode;CareersLink;CareersNavNode
+;PrivacyCookiePolicyNavNode;;Privacy & Cookie Policy;HamiltonFooterNavNode;PrivacyCookiePolicyLink;PrivacyCookiePolicyNavNode
+;TermsOfUseNavNode;;Terms of Use;HamiltonFooterNavNode;TermsOfUseLink;TermsOfUseNavNode
+;GeneralTermsConditionsNavNode;;General Terms & Conditions;HamiltonFooterNavNode;GeneralTermsConditionsLink;GeneralTermsConditionsNavNode
+
+# Header navigation component (Spartacus CategoryNavigationModule-backed) - wraps the whole top
+# nav bar (Products & Services mega-menu + the four non-commerce shell entries), not just
+# product categories; this generic use of CategoryNavigationComponent for the full header nav
+# matches how powertoolsstore uses it in this same repo.
+INSERT_UPDATE CategoryNavigationComponent;$contentCV[unique=true];uid[unique=true];name;styleClass;&componentRef;navigationNode(&nodeRef);wrapAfter
+;;HamiltonCategoryNavComponent;Hamilton Category Navigation Component;;HamiltonCategoryNavComponent;HamiltonMainNavNode;10
+
+# Footer navigation component (Spartacus FooterNavigationModule-backed).
+INSERT_UPDATE FooterNavigationComponent;$contentCV[unique=true];uid[unique=true];wrapAfter;&componentRef;showLanguageCurrency;navigationNode(&nodeRef)
+;;HamiltonFooterNavComponent;4;HamiltonFooterNavComponent;true;HamiltonFooterNavNode
+
+# Attach the two components into hamilton's existing NavigationBarSlot / FooterSlot content
+# slots (both slot shells already exist, empty, in coredata/contentCatalogs/hamiltonContentCatalog/
+# cms-content.impex - see ContentSlotForTemplate rows binding them to every page template).
+INSERT_UPDATE ContentSlot;$contentCV[unique=true];uid[unique=true];cmsComponents(&componentRef)
+;;NavigationBarSlot;HamiltonCategoryNavComponent
+;;FooterSlot;HamiltonFooterNavComponent
+

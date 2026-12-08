@@ -1,0 +1,102 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Prices
+#
+# List PriceRows for the real-catalog sample products defined in
+# products-hamiltoncompany-import.impex, for the subset of those products that carry a non-zero
+# defaultBasePrice in the source export (products.json). Products with no source price (price=0,
+# request-for-price/quote-based items) are intentionally left without a PriceRow here, same as this
+# project's existing products-prices.impex convention ("approval status set to Approved only for
+# products that have prices").
+#
+# NEEDS PO CONFIRMATION: the source defaultBasePrice values are the figures published on
+# hamiltoncompany.com, whose commerce/checkout is US/Canada-only (see most of these products'
+# purchaseOptions="purchasableOnlyInUsCanada" in the source data) - i.e. they are USD list prices, not
+# EUR. They are written here as EUR PriceRows without FX conversion (same simplification already used
+# for the illustrative figures in products-prices.impex), to match this base store's DE/EUR market
+# (US_003). Replace with real EUR contract/list pricing (or apply a documented FX rate) before this
+# data is used for anything beyond demo/sample purposes.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default='$productCatalog:Staged']
+$prices=Europe1prices[translator=de.hybris.platform.europe1.jalo.impex.Europe1PricesTranslator]
+
+# Set product approval status to Approved only for those products that have prices.
+$approved=approvalstatus(code)[default='approved']
+
+UPDATE Product;code[unique=true];$prices;$approved;$catalogVersion;Europe1PriceFactory_PTG(code)
+;65458-01;547.00|EUR|true;;;
+;80320;42.00|EUR|true;;;
+;202643;53.00|EUR|true;;;
+;93898-01;52.00|EUR|true;;;
+;203141;221.00|EUR|true;;;
+;209683;226.00|EUR|true;;;
+;87908;92.00|EUR|true;;;
+;80508;99.00|EUR|true;;;
+;80408;90.00|EUR|true;;;
+;209221;31.00|EUR|true;;;
+;210547;319.00|EUR|true;;;
+;210543;319.00|EUR|true;;;
+;210555;319.00|EUR|true;;;
+;210551;319.00|EUR|true;;;
+;210546;319.00|EUR|true;;;
+;210542;319.00|EUR|true;;;
+;238400;297.00|EUR|true;;;
+;10146924;682.00|EUR|true;;;
+;10116586;998.00|EUR|true;;;
+;10201317;579.00|EUR|true;;;
+;10107102;579.00|EUR|true;;;
+;10076282;48.00|EUR|true;;;
+;79937;350.00|EUR|true;;;
+;79936;350.00|EUR|true;;;
+;79935;4150.00|EUR|true;;;
+;79934;2550.00|EUR|true;;;
+;79933;2350.00|EUR|true;;;
+;6612387-01;520.00|EUR|true;;;
+;240000;28.00|EUR|true;;;
+;240130;33.00|EUR|true;;;
+;240360;33.00|EUR|true;;;
+;240310;30.00|EUR|true;;;
+;62572-01;7.50|EUR|true;;;
+;55470-01;15.95|EUR|true;;;
+;10191038;20.09|EUR|true;;;
+;10190134;450.00|EUR|true;;;
+;10190133;565.00|EUR|true;;;
+;10099311-V;75.00|EUR|true;;;
+;36782;226.00|EUR|true;;;
+;36766;222.00|EUR|true;;;
+;235537;230.00|EUR|true;;;
+;235543;180.00|EUR|true;;;
+;10190141;1150.00|EUR|true;;;
+;10190135;294.00|EUR|true;;;
+;36798;1025.00|EUR|true;;;
+;10147075-10;252.00|EUR|true;;;
+;75827;59.00|EUR|true;;;
+;ML615-DIS;5450.00|EUR|true;;;
+;SSKIT-01;628.95|EUR|true;;;
+
+# Prices for the real per-SKU variants of the 3 base-Product families defined in
+# products-hamiltoncompany-import.impex/-variants (80300/HC-51925, 6611770-01/HC-7840048,
+# 242540/HC-147848), using the real per-variant defaultBasePrice figures from products.json. The
+# family's own base Product row (HC-*) intentionally gets no PriceRow here, same as OOTB's own
+# VariantProduct pattern - only concrete, orderable variants are priced. 10068190 (Dummy Sensor
+# 204 mm) has a source price of 0 (request-for-price) and is intentionally left without a PriceRow,
+# per this file's existing convention above.
+UPDATE HamiltonVariantProduct;code[unique=true];$prices;$approved;$catalogVersion;Europe1PriceFactory_PTG(code)
+;80300;39.00|EUR|true;;;
+;CAL80300;246.00|EUR|true;;;
+;DS80300;2492.00|EUR|true;;;
+;80366;215.00|EUR|true;;;
+;CAL80366;1470.00|EUR|true;;;
+;6611770-01;12.00|EUR|true;;;
+;6611769-06;8.00|EUR|true;;;
+;6611769-05;8.00|EUR|true;;;
+;6611769-04;8.00|EUR|true;;;
+;6611769-03;8.00|EUR|true;;;
+;6611769-02;8.00|EUR|true;;;
+;6611769-01;8.00|EUR|true;;;
+;242540;155.00|EUR|true;;;
+;242563;160.00|EUR|true;;;

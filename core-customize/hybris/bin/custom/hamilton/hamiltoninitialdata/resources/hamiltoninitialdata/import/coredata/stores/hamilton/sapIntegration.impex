@@ -1,0 +1,81 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# SAP Base Store / CPI outbound connectivity (US_001).
+#
+# Hamilton's ERP is Microsoft D365, reached through SAP CPI as integration middleware - not a direct
+# SAP-to-SAP (RFC/IDoc) connection. This file therefore uses SAP Commerce Cloud's Integration
+# Extension Pack framework (ConsumedDestination / DestinationTarget / credential - delivered by the
+# core apiregistryservices/integrationservices extensions that the CPI adapter extensions
+# (sapcpiadapter, sapcpiorderexchange, sapcpiorderexchangeb2b, sapcpiorderexchangeoms,
+# sapcpiorderexchangeomsb2b, ysapcpiomsfulfillment, sapcpiproductexchange, sapcpicustomerexchange,
+# sapcpicustomerexchangeb2b - see config/localextensions.xml) build on. This is deliberately NOT the
+# classic RFC/JCo-based SAPConfiguration/logical-system model (sapcore, sapcorejco,
+# sapcoreconfiguration), which targets a direct connection to an SAP-native ERP - D365 is not that.
+#
+# NEEDS INTEGRATION-TEAM CONFIRMATION (high priority, before this goes near a real environment):
+#  1. Whether the classic RFC extensions (sapcore, sapcorebol, sapcoreconfiguration,
+#     sapcoreconfigurationbackoffice, sapcorejco, sapcorejcorec, sapcoretest) declared in
+#     localextensions.xml are actually required for this D365-via-CPI architecture, or can be dropped.
+#     This file does NOT configure them - their SAPConfiguration/logical-system schema could not be
+#     verified against source, because none of those extensions ship in this repo checkout (they are
+#     pulled in from the SAP recipe/add-on at CCv2 build time, not committed here).
+#  2. The real CPI endpoint URL and auth model (Basic vs OAuth2) for each flow. url is a mandatory
+#     attribute on ConsumedDestination, so it cannot be left blank here without failing impex import -
+#     it is set to an obviously-fake ".invalid" placeholder (RFC 2606 reserved TLD, never resolvable)
+#     below, and the destination is left inactive, so it cannot be mistaken for a working endpoint or
+#     used by accident before the integration team supplies the real one.
+#  3. Directionality of each feed. This file only wires the ORDER-export leg (Commerce -> CPI -> D365
+#     via sapcpiorderexchange/sapcpiorderexchangeoms), since that is unambiguously outbound. Product
+#     (US_001: "feed comes from ERP") is inbound (CPI -> Commerce, via sapcpiproductexchange's exposed
+#     IntegrationObject endpoint, not a ConsumedDestination) and is intentionally NOT configured here.
+#     Customer/B2B unit sync direction (sapcpicustomerexchange/sapcpicustomerexchangeb2b) is not yet
+#     decided and is also NOT configured here - add a matching ConsumedDestination once confirmed.
+#  4. Credential values: clientSecret and oAuthUrl are intentionally omitted from this file - per
+#     ISO 27001 access-control practice, do not commit client secrets, passwords, or tokens to source
+#     control. clientId IS a mandatory attribute on ConsumedOAuthCredential (impex import fails if
+#     blank), so it is set to an obviously-fake placeholder below, alongside url/clientSecret/oAuthUrl,
+#     which must all be overwritten per-environment via CCv2 Cloud Portal secure properties or directly
+#     in Backoffice - never by editing this file with real values.
+#
+$storeUid=hamilton
+
+# Outbound destination target for the order-export leg (Commerce -> SAP CPI -> D365).
+INSERT_UPDATE DestinationTarget;id[unique=true]
+;cpiOrderExport-$storeUid
+
+# OAuth2 client credential shell. clientId is a mandatory attribute, so it holds an obviously-fake
+# placeholder; clientSecret/oAuthUrl are left unset here and must be supplied per-environment (CCv2
+# secure properties or Backoffice) - never committed to source control.
+INSERT_UPDATE ConsumedOAuthCredential;id[unique=true];clientId
+;cpiOrderExportCredential-$storeUid;REPLACE_WITH_REAL_CLIENT_ID
+
+$cpiOrderExportUrlPlaceholder=https://REPLACE-WITH-REAL-CPI-ENDPOINT.invalid/REPLACE_ME
+
+# Left inactive (active=false) with a placeholder, non-resolvable url until the integration team
+# confirms the real CPI endpoint - activating a destination pointed at this placeholder would fail
+# outbound calls at runtime, which is intentional (fail loud, not silently point at nothing real).
+INSERT_UPDATE ConsumedDestination;id[unique=true];url;destinationTarget(id);credential(id);active
+;cpiOrderExportDestination-$storeUid;$cpiOrderExportUrlPlaceholder;cpiOrderExport-$storeUid;cpiOrderExportCredential-$storeUid;false
+
+# -----------------------------------------------------------------------
+# Real-time ERP tax lookup leg (Commerce -> SAP CPI -> D365), backing com.hamilton.core.externaltax.impl.
+# CpiErpTaxLookupService (currently unused - see hamilton.erp.tax.cpi.enabled=false in hamiltoncore's
+# project.properties, which keeps HamiltonErpTaxLookupServiceSwitch routed to MockErpTaxLookupService instead).
+# Same NEEDS INTEGRATION-TEAM CONFIRMATION status and same placeholder conventions as the order-export
+# destination above: obviously-fake ids/URL, inactive, clientSecret/oAuthUrl omitted per ISO 27001 access
+# control practice.
+INSERT_UPDATE DestinationTarget;id[unique=true]
+;cpiTaxLookup-$storeUid
+
+INSERT_UPDATE ConsumedOAuthCredential;id[unique=true];clientId
+;cpiTaxLookupCredential-$storeUid;REPLACE_WITH_REAL_CLIENT_ID
+
+$cpiTaxLookupUrlPlaceholder=https://REPLACE-WITH-REAL-CPI-ENDPOINT.invalid/REPLACE_ME_TAX
+
+# Left inactive (active=false) with a placeholder, non-resolvable url until the integration team confirms
+# the real CPI tax-determination endpoint - CpiErpTaxLookupService additionally throws IllegalStateException
+# outright if this destination is missing or inactive, rather than attempting the call.
+INSERT_UPDATE ConsumedDestination;id[unique=true];url;destinationTarget(id);credential(id);active
+;cpiTaxLookupDestination-$storeUid;$cpiTaxLookupUrlPlaceholder;cpiTaxLookup-$storeUid;cpiTaxLookupCredential-$storeUid;false

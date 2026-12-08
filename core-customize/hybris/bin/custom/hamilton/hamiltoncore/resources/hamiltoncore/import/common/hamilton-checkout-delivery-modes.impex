@@ -1,0 +1,46 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Checkout EPIC (US_133) - "As a buyer, I want to choose from named carrier and speed-tier shipping
+# options...". Adds Hamilton-specific ZoneDeliveryMode entries that each name a carrier AND a speed
+# tier (e.g. "DHL Ground", "DHL 2-Day Air", "DHL Overnight"), on top of the generic
+# premium/standard/pickup sample data already imported by delivery-modes.impex (that OOTB accelerator
+# sample data is left untouched - these are additive, separate codes).
+#
+# NEEDS PO CONFIRMATION / NEEDS VERIFICATION: the story's own note states "exact carriers/tiers are
+# config/product data, not a fixed build list" - DHL was chosen here only as a plausible placeholder
+# carrier for the DE/EUR base site (US_003), since no carrier name was specified anywhere in the
+# discovery notes or PRL. Confirm the real carrier name(s)/pricing with the business before go-live;
+# swapping the carrier label is a data-only change (re-run this impex), no code change needed.
+#
+#% impex.setLocale(Locale.GERMAN)
+
+$europeCurrency=EUR
+
+# Zone Delivery Modes - carrier + speed tier, scoped to the continentalEurope zone (covers DE; see
+# delivery-modes.impex for the Zone->country mapping already imported).
+INSERT_UPDATE ZoneDeliveryMode  ; code[unique=true]     ; net[default=true] ; active[default=true]
+                                ; hamilton-ground        ;                   ;
+                                ; hamilton-2day          ;                   ;
+                                ; hamilton-overnight     ;                   ;
+
+UPDATE ZoneDeliveryMode;code[unique=true];name[lang=en];description[lang=en]
+ ;hamilton-ground     ;"DHL Ground"       ;"5-7 business days"
+ ;hamilton-2day       ;"DHL 2-Day Air"    ;"2 business days"
+ ;hamilton-overnight  ;"DHL Overnight"    ;"Next business day"
+
+UPDATE ZoneDeliveryMode;code[unique=true];name[lang=de];description[lang=de]
+ ;hamilton-ground     ;"DHL Ground"       ;"5-7 Werktage"
+ ;hamilton-2day       ;"DHL 2-Day Air"    ;"2 Werktage"
+ ;hamilton-overnight  ;"DHL Overnight"    ;"Nächster Werktag"
+
+INSERT_UPDATE ZoneDeliveryModeValue ; deliveryMode(code)[unique=true] ; zone(code)[default='continentalEurope'][unique=true] ; currency(isocode)[unique=true] ; value ; minimum[unique=true]
+                                    ; hamilton-ground                 ;                                                       ; $europeCurrency                 ; 9,99  ; 0,00
+                                    ; hamilton-2day                   ;                                                       ; $europeCurrency                 ; 19,99 ; 0,00
+                                    ; hamilton-overnight              ;                                                       ; $europeCurrency                 ; 39,99 ; 0,00
+
+INSERT_UPDATE ProductTaxCode ; productCode[unique=true] ; taxCode  ; taxArea[unique=true]
+                             ; hamilton-ground           ; FR000000 ; DE
+                             ; hamilton-2day              ; FR000000 ; DE
+                             ; hamilton-overnight         ; FR000000 ; DE

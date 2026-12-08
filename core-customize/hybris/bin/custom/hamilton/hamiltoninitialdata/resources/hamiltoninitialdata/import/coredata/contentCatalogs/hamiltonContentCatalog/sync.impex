@@ -1,0 +1,54 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# hamiltonContentCatalog:Staged -> hamiltonContentCatalog:Online sync job - the "publish to live
+# storefront" step for CMS content (site structure/navigation/CMS component data imported by
+# cms-content*.impex, cms-responsive-content.impex, email-content*.impex, and cms-navigation*.impex -
+# see InitialDataSystemSetup#createProjectData). Per US_002's CMS platform boundary, this catalog
+# holds only the commerce-platform-owned CMS scaffolding (site structure, component wiring,
+# navigation) that SAP Commerce Cloud itself requires to render the storefront - marketing/content-page
+# authoring and governance stay with CraftCMS (managed by Happy Cog), outside this platform and this
+# sync job's scope entirely.
+#
+# Defined explicitly for the same reason given in productCatalogs/hamiltonProductCatalog/sync.impex
+# (this catalog's own same-catalog Staged->Online job): the platform auto-creates one via
+# CoreDataImportService/DefaultSetupSyncJobService during system setup, but its `code` is not
+# user-controlled/known ahead of time, so a Trigger for it cannot be reliably wired up from project
+# impex. This file's INSERT_UPDATE is idempotent by its explicit `code` below.
+#
+# syncPrincipals includes both employeegroup (internal/back-office visibility) and customergroup
+# (storefront visibility) - NEEDS VERIFICATION, same caveat as the product catalog sync job.
+#
+# Runs after hamiltonContentCatalog exists (created as a side effect of
+# CoreDataImportService#execute() - see InitialDataSystemSetup#createProjectData, which passes
+# HAMILTON_CONTENT_CATALOG_NAME via ImportData#setContentCatalogNames()).
+#
+# NEEDS PO CONFIRMATION: cadence/activation of the Trigger below - same stance as the product
+# catalog sync job's Trigger (left inactive, relative interval only scaffolded in). Until the
+# business confirms an unattended publish schedule, running "Synchronize" manually (HAC/Backoffice)
+# is the supported way to publish a Staged CMS change to Online.
+#
+# BUG FIX (/pages OCC endpoint returning content pages with blank/empty ContentSlots): this job's
+# CatalogVersionSyncJob previously declared NO rootTypes at all. Per the same
+# DefaultSyncJobApplicableTypesStrategy#isTypeInRootTypes mechanism documented in this project's
+# productCatalogs/hamiltonProductCatalog/sync.impex (rootTypes is the only mechanism scoping a
+# CatalogVersionSyncJob/SyncItemJob to specific item types - this platform version has no
+# TypeSyncConfig item type at all), an empty rootTypes list means the applicable-types check fails
+# for every item - i.e. this job as originally written synced NOTHING, so hamiltonContentCatalog:Online
+# never actually received any CMS component/slot data even when "Synchronize" was run manually.
+# Fixed by setting rootTypes(code)[mode=append]=CMSItem,CMSRelation,Media,MediaContainer, matching
+# the verified working OOTB precedent in spartacussampledata's own cross-catalog CMS sync job
+# (bin/custom/spartacussampledata/resources/spartacussampledata/import/contentCatalogs/
+# powertoolsContentCatalog/catalog.impex, lines 29-30) - CMSItem covers ContentSlot/
+# AbstractCMSComponent/ContentPage etc. (all CMSItem subtypes), CMSRelation covers the
+# ContentSlot<->component relations that make components actually appear IN a slot, and
+# Media/MediaContainer cover component-referenced assets.
+#
+$contentCatalog=hamiltonContentCatalog
+
+INSERT_UPDATE CatalogVersionSyncJob;code[unique=true];sourceVersion(catalog(id),version)[unique=true];targetVersion(catalog(id),version)[unique=true];createNewItems;removeMissingItems;syncPrincipals(uid)[mode=append];syncPrincipalsOnly[default=false];rootTypes(code)[mode=append]
+;sync $contentCatalog:Staged->$contentCatalog:Online;$contentCatalog:Staged;$contentCatalog:Online;true;true;employeegroup,customergroup;false;CMSItem,CMSRelation,Media,MediaContainer
+
+INSERT_UPDATE Trigger;cronJob(code)[unique=true];second;minute;hour;day;month;year;relative;active;maxAcceptableDelay
+;sync $contentCatalog:Staged->$contentCatalog:Online;0;30;3;-1;-1;-1;true;false;-1

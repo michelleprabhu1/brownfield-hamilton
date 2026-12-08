@@ -1,0 +1,11 @@
+{
+  "/occ": {
+    "target": "https://cxstore.knackintradev.com:9002/",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug",
+    "pathRewrite": {
+      "^/occ": "/occ"
+    }
+  }
+}

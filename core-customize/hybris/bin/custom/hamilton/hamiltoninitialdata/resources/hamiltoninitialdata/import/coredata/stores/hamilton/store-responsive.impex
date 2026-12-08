@@ -1,0 +1,69 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Create the BaseStore (responsive/Spartacus variant)
+#
+# BUG FIX (found post-initialization: hamilton BaseStore came up "almost blank" - no
+# defaultLanguage/defaultCurrency/warehouse/catalogs, and the CMS site wasn't tagged to it).
+# Root cause: de.hybris.platform.commerceservices.dataimport.impl.CoreDataImportService
+# #importStore() checks ResponsiveUtils.isResponsive() (true whenever
+# commerceservices.default.desktop.ui.experience=responsive, which is this project's own default -
+# see commerceservices/project.properties, never overridden in config/*.properties) AND whether
+# this file exists; if both are true, THIS file is imported INSTEAD OF store.impex, not in
+# addition to it. This project is Spartacus-based (composable storefront is always "responsive"),
+# so this file - not store.impex - is the one that actually runs during initialization.
+# Previously this file only set checkoutFlowGroup, leaving every other BaseStore attribute unset.
+# Fixed by mirroring store.impex's full BaseStore configuration here, keeping only the
+# responsive-specific checkoutFlowGroup override (responsiveCheckoutGroup, not
+# defaultCheckoutGroup - already a real, valid FlowGroup used elsewhere in this project, see
+# hamiltoncore/resources/test/testQuoteProcessFlow.impex). store.impex is left as-is/unchanged for
+# any non-responsive (legacy accelerator UI) fallback scenario where isResponsive() is false or
+# this file is absent.
+
+$productCatalog=hamiltonProductCatalog
+$classificationCatalog=hamiltonClassification
+# US_003: base store's default market, currency and language = Germany / EUR / German. Multi-market
+# and multi-currency are explicitly out of scope this phase, so EUR is the only configured currency.
+$currencies=EUR
+# US_005: base store's core config controls net vs. gross price display consistently across the
+# storefront. Defaulted to net (net=true) as the standard convention for German B2B pricing, where
+# buyers are businesses transacting excl. VAT and tax is shown/added separately at checkout.
+# NEEDS PO CONFIRMATION - this story is flagged "Needs PO input" in discovery; flip to false here
+# if Hamilton's tax approach requires gross (VAT-inclusive) display instead.
+$net=true
+$storeUid=hamilton
+$defaultCurrency=EUR
+$languages=de
+$defaultLanguage=de
+# US_003: Germany is the only configured base-site market this phase.
+$deliveryCountries=DE
+$billingCountries=DE
+$orderProcessCode=order-process
+$pickupInStoreMode=BUY_AND_COLLECT
+$customerAllowedToIgnoreSuggestions=true
+$paymentProvider=Mockup
+$promoGrp=hamiltonPromotionGroup
+# Responsive/Spartacus checkout flow group - the one difference from store.impex's
+# $checkoutFlowGroup=defaultCheckoutGroup.
+$checkoutFlowGroup=responsiveCheckoutGroup
+# US_004: native SAP Commerce Cloud Tax Group/Zone baseline (no 3rd-party tax engine assumed in
+# scope). de-taxes is defined in essential-data.impex and wired to the German VAT ProductTaxGroups
+# (de-vat-full 19%, de-vat-half 7%) via the default TaxRow in
+# productCatalogs/hamiltonProductCatalog/catalog.impex.
+$taxGroup=de-taxes
+
+INSERT_UPDATE PromotionGroup;Identifier[unique=true];
+;$promoGrp;
+
+# Base Store
+# US_001: initial setup intentionally does NOT configure a native/manual inventory or price-list
+# module here - D365 is the system of record for inventory and pricing, consumed continuously via
+# the SAP CPI feed (see hamiltonintegration / SAP Integrations EPIC; feed mechanics are out of scope
+# for this story). The sample products-prices.impex / products-stocklevels.impex under
+# .../import/sampledata are local-dev/demo convenience data only (toggled via the "Import Sample
+# Data" system-setup checkbox) and must stay OFF in any environment where the D365 feed is live.
+INSERT_UPDATE BaseStore;uid[unique=true];catalogs(id);currencies(isocode);net;taxGroup(code);storelocatorDistanceUnit(code);defaultCurrency(isocode);languages(isocode);defaultLanguage(isocode);deliveryCountries(isocode);billingCountries(isocode);submitOrderProcessCode;pickupInStoreMode(code);customerAllowedToIgnoreSuggestions;paymentProvider;checkoutFlowGroup;
+;$storeUid;$productCatalog,$classificationCatalog;$currencies;$net;$taxGroup;km;$defaultCurrency;$languages;$defaultLanguage;$deliveryCountries;$billingCountries;$orderProcessCode;$pickupInStoreMode;$customerAllowedToIgnoreSuggestions;$paymentProvider;$checkoutFlowGroup;
+
+INSERT_UPDATE BaseStore2DeliveryModeRel;source(uid)[unique=true];target(code)[unique=true]

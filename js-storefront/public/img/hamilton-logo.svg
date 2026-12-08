@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="100%" height="100%">
+  <g fill="#FFFFFF">
+    <!-- H -->
+    <path d="M 35,25 H 53 V 53 H 73 V 25 H 91 V 95 H 73 V 67 H 53 V 95 H 35 Z" />
+
+    <!-- A -->
+    <path d="M 115,25 H 137 L 157,95 H 138 L 133,78 H 119 L 114,95 H 95 Z M 126,39 L 122,64 H 130 Z" fill-rule="evenodd" />
+
+    <!-- M -->
+    <path d="M 162,25 H 178 L 190,68 L 202,25 H 218 V 95 H 202 V 50 L 193,82 H 187 L 178,50 V 95 H 162 Z" />
+
+    <!-- I -->
+    <path d="M 224,25 H 240 V 95 H 224 Z" />
+
+    <!-- L -->
+    <path d="M 246,25 H 262 V 80 H 288 V 95 H 246 Z" />
+
+    <!-- T -->
+    <path d="M 293,25 H 347 V 39 H 328 V 95 H 312 V 39 H 293 Z" />
+
+    <!-- O (Circle with Monogram) -->
+    <circle cx="388" cy="60" r="35" />
+    
+    <!-- N -->
+    <path d="M 429,25 H 445 L 467,72 V 25 H 483 V 95 H 467 L 445,48 V 95 H 429 Z" />
+  </g>
+
+  <!-- Script Monogram 'H' inside the 'O' -->
+  <g stroke="#1d2c4d" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Main cursive swirls -->
+    <path d="M 374,48 C 371,45 376,42 380,44 C 383,46 381,51 378,56 C 375,61 373,68 376,72 C 378,74 382,72 380,68" stroke-width="2.2" />
+    <path d="M 398,46 C 395,49 392,55 390,62 C 388,69 387,74 391,75 C 395,76 398,71 396,67" stroke-width="2.2" />
+    <path d="M 372,60 C 378,58 386,57 395,60 C 390,63 382,68 377,72 C 375,74 377,76 380,75 C 385,73 392,67 398,63" stroke-width="2.0" />
+  </g>
+</svg>

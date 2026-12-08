@@ -1,0 +1,2160 @@
+{
+	"info": {
+		"_postman_id": "79baa571-45e8-4ef8-9c78-66bd6b82ac85",
+		"name": "Knack CXStore - Hamilton (OCC v2 API)",
+		"description": "SAP Commerce (hybris) OCC v2 REST API collection for Hamilton's own B2B storefront, baseSiteId `hamilton` (CMSSite uid=hamilton, channel=B2B, see hamiltoninitialdata/.../stores/hamilton/site-responsive.impex), running at https://cxstore.knackintradev.com:4200/hamilton/de/EUR (Spartacus SPA). CORRECTION (this collection was originally generated against the OOTB `powertools-spa` reference site/client by mistake, which caused every call to fail with a \"channel not supported\" error against this environment - all baseSiteId/client_id/lang/currency values below have been corrected to Hamilton's actual seeded config): backend host and OAuth client id were confirmed from this project's own js-storefront config (site-context.config.ts / environment.ts / proxy.conf.json) plus the vendored spartacussampledata oauth-clients.impex, which points this Spartacus app at occBaseUrl https://cxstore.knackintradev.com:9002 with prefix /occ/v2 and OAuth client_id `mobile_android_public_hamilton` (a public client, no client_secret, registeredRedirectUri scoped to /hamilton). The hamilton BaseStore is configured for EUR/German only (store.impex: $currencies=EUR, $languages=de) - multi-currency/multi-language are out of scope this phase - so lang/currency below are fixed at de/EUR rather than the powertools sample's en/USD.\n\nRECOMMENDED RUN ORDER:\n1. Auth > Login (Authorization Code + PKCE)  (interactive: obtains a full user token via the hosted login page in a browser popup; sets userId=current - use this, NOT 'Guest/Anonymous Token', which cannot work on hamilton: mobile_android_public_hamilton is a public OAuth client and the platform structurally forbids the client_credentials grant for public clients, so that request will always return invalid_client here. The 'password' (Resource Owner Password Credentials) grant is NOT a working alternative either, despite an earlier version of this collection assuming otherwise: this environment's authorizationserver extension is built on Spring Authorization Server (spring-security-oauth2-authorization-server-1.4.0.jar), which never implements the password grant at all - there is no ResourceOwnerPassword*/OAuth2Password* AuthenticationProvider anywhere in that library, so the token endpoint rejects grant_type=password with unsupported_grant_type no matter what the client's authorizedGrantTypes lists. Authorization Code + PKCE is the only grant this public client can use to obtain a full user token - the same flow Spartacus itself uses. Requires an already-active test account; see that request's own description for the interactive steps.)\n2. Auth > Register New User  (optional - creates an instantly-usable B2BCustomer account, no approval step needed; skip if you already have an active test account. Do NOT use the OOTB `/orgUsers` endpoint for hamilton - see this request's own description for why), then Auth > Get B2B User Profile / Get My Org Units to confirm the account's B2BCustomer/B2BUnit context\n3. Catalog > PLP - Product Search  (also auto-captures a sample productCode + categoryCode into collection variables)\n5. Catalog > SLP - Category Listing, Catalog > PDP - Product Details\n6. Cart > Create Cart, Add Entry to Cart  (uses the B2B `orgUsers` cart-entry endpoints - see each request's description)\n7. Checkout > Add Delivery Address, Get Delivery Modes, Set Delivery Mode, Get Active Cost Centers (B2B) + Set Cart Cost Center (B2B), Set Payment Type - Account/PO (B2B) (or Create Payment Details as a B2C fallback), Set Additional Confirmation Emails (Hamilton custom), Use Shipping Address for Billing (Hamilton custom)\n8. Order Placement > Place Order, Get Order Details\n9. Order Placement > Reorder Past Order (Hamilton custom), Export Order to CSV (Hamilton custom), Get Branch Order History/Detail (B2B, org unit - needs a unitorderviewergroup/manager account)\n10. Favorites / Wishlist (OOTB - commercewebservices WishlistsController) > Get Wishlists, Get Default Wishlist, Create Wishlist, Get Wishlist Entries, Add Product to Wishlist, Remove Product from Wishlist, Get All Wishlist Product Codes, Update Wishlist, Bulk Add Products to Wishlist, Delete Wishlist, Search Wishlist Entries  (this folder is the full third-party-consumable wishlist API surface: 100% OOTB WishlistsController endpoints, secured the same way as every other request in this collection - the caller reuses the signed-in customer's own OAuth access token ({{access_token}}), there is no separate third-party credential or Hamilton-custom controller)\n11. My Account / Favorites / Organization (Hamilton custom + B2B) > Record Recently Viewed Product, Get Recently Viewed Products, List Active Cost Centers, List My Budgets (admin/manager), List Pending Order Approvals + Submit Order Approval Decision (b2bapprovergroup)\n\nHAMILTON-CUSTOM ENDPOINTS: requests labeled \"(Hamilton custom)\" throughout this collection are NOT part of the OOTB SAP Commerce OCC v2 contract - they're additive endpoints built for this project's Checkout, Order Management (US_143), and My Account (US_152) EPICs, backed by HamiltonoccController/HamiltonOrderController/HamiltonRecentlyViewedController in the hamiltonocc extension. CORRECTION (second correction, superseding an earlier one): the \"Favorites / Wishlist\" folder is fully OOTB after all. A prior pass on this collection added a custom com.hamilton.occ.controllers.WishlistsController in hamiltonocc, believing the REST controller layer for wishlists was missing from this repo. That was wrong, and it caused a real production incident: commercewebservices (already active) already vendors its own de.hybris.platform.commercewebservices.core.v2.controller.WishlistsController at the identical /{baseSiteId}/users/{userId}/wishlists path, backed by the same wishlistFacade/wishlistService beans. Both classes shared the same simple name and default Spring bean id, so registering both in the same OCC v2 web application context broke the entire /occ/v2/* DispatcherServlet on startup - not just wishlist endpoints, but every OCC v2 endpoint including /basesites. The duplicate controller and its now-unnecessary wishlistfacades requires-extension have been removed; the folder is labeled \"(OOTB - commercewebservices WishlistsController)\" - see hamiltonocc/OOTB-COVERAGE-NOTES-MY-ACCOUNT.md, US_150, and each request's own description for details.\n\nNOTES / ASSUMPTIONS (please verify against your own catalog data):\n- `productCode` and `categoryCode` collection variables are placeholders; the PLP request's test script overwrites them from real search results automatically, so run PLP at least once before PDP/SLP/Cart requests.\n- Hamilton is a B2B storefront (CMSSite channel=B2B), so Checkout includes both the B2B \"Account/PO\" payment-type flow (paymenttype=ACCOUNT, the flow this project's Checkout EPIC actually implements - no card/PaymentInfo capture) and the OOTB card-based `paymentdetails` flow as a documented fallback - use the Account/PO flow for this environment.\n- No requests were executed against the live environment to produce this collection (no test account credentials or write access were used); endpoint paths and payloads follow the standard, publicly documented SAP Commerce OCC v2 contract used by every Spartacus reference store, cross-checked against this repo's own OCC usage and controller source. Treat field-level specifics (e.g. exact address schema, extra required consent fields) as needing a live smoke-test pass in Postman before relying on this for automation.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25358174"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Guest/Anonymous Token (Client Credentials)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"  const json = pm.response.json();",
+									"  pm.collectionVariables.set('access_token', json.access_token);",
+									"  pm.collectionVariables.set('userId', 'anonymous');",
+									"  console.log('Stored anonymous access_token');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{client_id}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{client_secret}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/authorizationserver/oauth/token",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"authorizationserver",
+								"oauth",
+								"token"
+							]
+						},
+						"description": "WILL FAIL on hamilton with `invalid_client` / \"Client authentication failed: client_secret\". Root cause: {{client_id}} (mobile_android_public_hamilton) is a public OAuth client (no secret, `public=true` in oauth-clients.impex) - the platform hard-codes a rule (authorizationserver-locales_en.properties: exception.defaultoauthclientdetailsvalidator.public.client.client.credentials.not.allowed) that a public client can NEVER be granted the client_credentials grant type, no matter how authorizedGrantTypes is configured. This isn't a config bug to fix here - it's a structural constraint. Use 'Login (Authorization Code + PKCE)' instead to obtain a working user token for the rest of the collection - it's the only grant this public client can actually use (see that request's description for why 'password' grant doesn't work here either, despite being listed in oauth-clients.impex's authorizedGrantTypes). If a truly anonymous/pre-login token is genuinely required for a flow, that needs a dedicated confidential client with a securely-managed secret (never hardcoded here) - raise that with the team/DPO rather than adding one ad hoc."
+					},
+					"response": []
+				},
+				{
+					"name": "Register New User (self-registration, B2BCustomer)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"  const json = pm.response.json();",
+									"  if (json.uid) { pm.collectionVariables.set('userId', json.uid); }",
+									"  console.log('userId set to ' + json.uid);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titleCode\": \"mr\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Buyer\",\n  \"uid\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users?fields=FULL&lang={{lang}}&curr={{currency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "lang",
+									"value": "{{lang}}"
+								},
+								{
+									"key": "curr",
+									"value": "{{currency}}"
+								}
+							]
+						},
+						"description": "Plain OOTB self-registration endpoint (`UsersController.createUser`, commercewebservices v2 OCC), body shape is `UserSignUpWsDTO`: `uid` (email, required), `firstName`/`lastName` (required), `titleCode` (optional), `password` (required), plus `verificationTokenId`/`verificationTokenCode` only if OTP-for-registration is enabled (it's disabled for hamilton - see `otp.customer.registration.enabled.hamilton=false` in hamiltoncore/project.properties). THIS is the correct endpoint for hamilton, not `/orgUsers`: `HamiltonCustomerFacade.register()` (hamiltonfacades) overrides the OOTB `DefaultCustomerFacade.register(RegisterData)` method this endpoint calls, so it creates a real `B2BCustomerModel` (not a plain `Customer`) and immediately assigns it to the `b2bcustomergroup` usergroup and the shared `hamilton-self-registered` B2BUnit - no approval workflow, account is instantly usable via 'Login (Authorization Code + PKCE)' right after this call succeeds. DO NOT use `/orgUsers` (`B2BUsersController.createRegistrationRequest`, b2bocc) for hamilton: that endpoint hits the unmodified vendor `DefaultB2BRegistrationFacade.register()`, which by design creates only a temporary, login-disabled plain `CustomerModel` (see its own source comment: 'we can't create a B2BCustomer since we don't even have a B2BUnit') and requires a manual org-admin approval step in Backoffice - which would also need hamilton-specific approval-email CMS content that was never seeded - before any usable account exists. hamiltonfacades deliberately does not depend on b2bacceleratorfacades/b2bapprovalprocess for exactly this reason (see HamiltonCustomerFacade's class Javadoc: PO direction was 'B2BCustomer/B2BUnit only, no approval flows'). NOTE: 'Guest/Anonymous Token' cannot be used to obtain a token here on hamilton (client_credentials is structurally forbidden for the public mobile_android_public_hamilton client - see that request's description); this endpoint does not require a bearer token (self-registration is anonymous), so call it without auth."
+					},
+					"response": []
+				},
+				{
+					"name": "Get B2B User Profile (org-aware)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}?fields=FULL&lang={{lang}}&curr={{currency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "lang",
+									"value": "{{lang}}"
+								},
+								{
+									"key": "curr",
+									"value": "{{currency}}"
+								}
+							]
+						},
+						"description": "Use this instead of the plain OOTB `GET /users/{{userId}}` on hamilton: `B2BUsersController.getOrgUser` (b2bocc) is registered with a HIGHER `RequestMappingOverride` priority than the plain `UsersController.getUser`, at the same rewritten `orgUsers` path (`OCC_REWRITE_OVERLAPPING_BASE_SITE_USER_PATH`, active because `occ.rewrite.overlapping.paths.enabled=true`) - so on this B2B channel, hitting `/users/{{userId}}` is effectively already routed here under the hood. Calling `/orgUsers/{{userId}}` directly is the explicit, unambiguous B2B equivalent and returns the same `UserWsDTO` (B2BCustomer profile: uid, name, plus org fields once populated). @Secured: ROLE_CUSTOMERGROUP, ROLE_TRUSTED_CLIENT, ROLE_CUSTOMERMANAGERGROUP - a signed-in {{userId}}=current from 'Login (Authorization Code + PKCE)' satisfies this."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Org Units (org-aware)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}/orgUnits?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}",
+								"orgUnits"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`B2BUsersController.getOrgUnits()` (b2bocc) - lists the B2BUnit(s) the signed-in B2B customer belongs to/has access to (for hamilton's self-registration flow this is just the single shared `hamilton-self-registered` unit, per `HamiltonCustomerFacade.register()`). @Secured: ROLE_B2BGROUP, ROLE_CUSTOMERMANAGERGROUP - both satisfied by any signed-in B2BCustomer (b2bcustomergroup is a member of b2bgroup)."
+					},
+					"response": []
+				},
+				{
+					"name": "Login (Authorization Code + PKCE)",
+					"request": {
+						"auth": {
+							"type": "oauth2",
+							"oauth2": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code_with_pkce",
+									"type": "string"
+								},
+								{
+									"key": "authUrl",
+									"value": "{{baseUrl}}/authorizationserver/oauth/authorize",
+									"type": "string"
+								},
+								{
+									"key": "accessTokenUrl",
+									"value": "{{baseUrl}}/authorizationserver/oauth/token",
+									"type": "string"
+								},
+								{
+									"key": "clientId",
+									"value": "{{client_id}}",
+									"type": "string"
+								},
+								{
+									"key": "clientSecret",
+									"value": "{{client_secret}}",
+									"type": "string"
+								},
+								{
+									"key": "redirect_uri",
+									"value": "{{redirect_uri}}",
+									"type": "string"
+								},
+								{
+									"key": "scope",
+									"value": "basic",
+									"type": "string"
+								},
+								{
+									"key": "state",
+									"value": "hamilton-postman",
+									"type": "string"
+								},
+								{
+									"key": "challengeAlgorithm",
+									"value": "S256",
+									"type": "string"
+								},
+								{
+									"key": "client_authentication",
+									"value": "body",
+									"type": "string"
+								},
+								{
+									"key": "addTokenTo",
+									"value": "header",
+									"type": "string"
+								},
+								{
+									"key": "tokenName",
+									"value": "hamilton_user_token",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/current?fields=BASIC&lang={{lang}}&curr={{currency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"current"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "BASIC"
+								},
+								{
+									"key": "lang",
+									"value": "{{lang}}"
+								},
+								{
+									"key": "curr",
+									"value": "{{currency}}"
+								}
+							]
+						},
+						"description": "Logs in a registered customer via the OAuth2 Authorization Code grant with PKCE - the only grant type mobile_android_public_hamilton (a public client) can actually use for a full user token on this environment. Do NOT use the password grant here: this environment's authorizationserver extension is built on Spring Authorization Server, which never implements grant_type=password at all (confirmed by inspecting spring-security-oauth2-authorization-server-1.4.0.jar - no password-grant AuthenticationProvider exists in it), so it always returns unsupported_grant_type regardless of oauth-clients.impex config. No client_secret is needed or used - PKCE (code_verifier/code_challenge) is the public-client substitute for a secret, per this client's requireProofKey=true default.\n\nHOW TO RUN (interactive, one-time per session - this is a real user login, it can't be scripted the way client_credentials/password grants could):\n1. Open this request's Authorization tab in Postman and click 'Get New Access Token'.\n2. A browser popup opens the hosted SAP login page (authorizationserver's login.jsp, at {{baseUrl}}/authorizationserver/...). Log in with a real, already-active hamilton customer account (use 'Register New User' first if you don't have one - {{username}}/{{password}} collection variables hold the values used there).\n3. After the redirect back to {{redirect_uri}} completes, Postman shows the retrieved token - click 'Use Token' to attach it to this request, then click Send; a 200 with your profile confirms login worked.\n4. To make the rest of the collection's requests (which read the bearer token from the {{access_token}} collection variable) work too, open Postman's token manager for this request (Authorization tab > manage tokens), copy the access token value, and paste it into the {{access_token}} collection variable (collection settings > Variables). This manual copy step is unavoidable - Postman does not expose a script hook into the interactive OAuth2 popup flow the way it does for a normal request/response pair."
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/forgottenpasswordtokens?userId={{username}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"forgottenpasswordtokens"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{username}}"
+								}
+							]
+						},
+						"description": "Triggers the forgotten-password email for {{username}}. NOTE: 'Guest/Anonymous Token' cannot be used to obtain a token here on hamilton (client_credentials is structurally forbidden for the public mobile_android_public_hamilton client - see that request's description); if this endpoint turns out to require a bearer token, use one from 'Login (Authorization Code + PKCE)' with an already-active account instead - otherwise try this call unauthenticated. The token embedded in the emailed reset link should be copied into the {{forgottenToken}} variable for the next request."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"{{forgottenToken}}\",\n  \"newPassword\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/resetpassword",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"resetpassword"
+							]
+						},
+						"description": "Completes the reset using the token from the forgotten-password email (paste into {{forgottenToken}}). {{password}} doubles as the new password here - change it to a distinct value if you want to keep the original test password intact."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Catalog (PLP / SLP / PDP)",
+			"item": [
+				{
+					"name": "PLP - Product Search",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"  const json = pm.response.json();",
+									"  const first = json.products && json.products[0];",
+									"  if (first && first.code) {",
+									"    pm.collectionVariables.set('productCode', first.code);",
+									"    console.log('Captured productCode=' + first.code);",
+									"  }",
+									"  const facets = json.facets || [];",
+									"  const catFacet = facets.find(f => /categor/i.test(f.code || f.name || ''));",
+									"  if (catFacet && catFacet.values && catFacet.values[0]) {",
+									"    pm.collectionVariables.set('categoryCode', catFacet.values[0].code || catFacet.values[0].name);",
+									"    console.log('Captured categoryCode=' + pm.collectionVariables.get('categoryCode'));",
+									"  }",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/products/search?query={{searchQuery}}&pageSize=20&currentPage=0&fields=FULL&lang={{lang}}&curr={{currency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"products",
+								"search"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "{{searchQuery}}"
+								},
+								{
+									"key": "pageSize",
+									"value": "20"
+								},
+								{
+									"key": "currentPage",
+									"value": "0"
+								},
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "lang",
+									"value": "{{lang}}"
+								},
+								{
+									"key": "curr",
+									"value": "{{currency}}"
+								}
+							]
+						},
+						"description": "Product Listing Page free-text search (also backs the header search box). Requires a bearer token (client or user) - run an Auth request first."
+					},
+					"response": []
+				},
+				{
+					"name": "SLP - Category Listing",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/products/search?query=:relevance:allCategories:{{categoryCode}}&pageSize=20&currentPage=0&fields=FULL&lang={{lang}}&curr={{currency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"products",
+								"search"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": ":relevance:allCategories:{{categoryCode}}"
+								},
+								{
+									"key": "pageSize",
+									"value": "20"
+								},
+								{
+									"key": "currentPage",
+									"value": "0"
+								},
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "lang",
+									"value": "{{lang}}"
+								},
+								{
+									"key": "curr",
+									"value": "{{currency}}"
+								}
+							]
+						},
+						"description": "Search Listing Page / category browsing - same OCC search endpoint as PLP, scoped with a category facet query. Run 'PLP - Product Search' first so {{categoryCode}} is populated from a real facet, or set it manually to a known Powertools category code."
+					},
+					"response": []
+				},
+				{
+					"name": "PDP - Product Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/products/{{productCode}}?fields=FULL&lang={{lang}}&curr={{currency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"products",
+								"{{productCode}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "lang",
+									"value": "{{lang}}"
+								},
+								{
+									"key": "curr",
+									"value": "{{currency}}"
+								}
+							]
+						},
+						"description": "Product Detail Page data (images, price, classification/spec attributes, stock, variants). {{productCode}} is auto-captured by the PLP request's test script."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cart",
+			"item": [
+				{
+					"name": "Create Cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"  const json = pm.response.json();",
+									"  if (json.code) { pm.collectionVariables.set('cartId', json.code); }",
+									"  if (json.guid) { pm.collectionVariables.set('cartGuid', json.guid); }",
+									"  console.log('cartId=' + json.code + ' guid=' + json.guid);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Creates a new cart for the current session (works for {{userId}}=anonymous guest carts or =current logged-in carts, depending on which Auth token is active). Stays at the plain `/users/` path deliberately - no `POST /carts` override exists anywhere in b2bocc, so this OOTB endpoint is the only one available for hamilton too."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Cart",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "For an anonymous cart, {{cartId}} typically needs to be the cart's guid rather than its code - if this 404s, try {{cartGuid}} in place of {{cartId}} in the path. Stays at the plain `/users/` path deliberately - no B2B/`orgUsers` override exists for single-cart retrieval by id (b2bocc's only cart-GET override is the literal `/users/{userId}/carts/current` convenience path, which is a different lookup)."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Entry to Cart",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}/carts/{{cartId}}/entries?code={{productCode}}&quantity=1&fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"entries"
+							],
+							"query": [
+								{
+									"key": "code",
+									"value": "{{productCode}}"
+								},
+								{
+									"key": "quantity",
+									"value": "1"
+								},
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Uses the B2B-specific `orgUsers` path (query params, no JSON body) rather than the plain OOTB `/{baseSiteId}/users/{userId}/carts/{cartId}/entries` path. The plain `CartEntriesController.createCartEntry` is annotated `@SiteChannelRestriction(allowedSiteChannelsProperty = \"api.compatibility.b2c.channels\")` (commercewebservices) and is B2C-only by design, so it 403s with \"It's not allowed to execute this call from the current channel\" against hamilton (channel=B2B). The B2B-safe equivalent is `B2BCartsController.addCartEntry` (b2bocc), mapped at `OCC_REWRITE_OVERLAPPING_BASE_SITE_USER_PATH + \"/carts/{cartId}/entries\"`, which resolves to `/{baseSiteId}/orgUsers/{userId}/...` because hamilton sets `occ.rewrite.overlapping.paths.enabled=true` (local.properties / common.properties) - the same path this project's own Spartacus storefront uses via SiteAwareOccEndpointsService for B2B sites. It takes `code`/`quantity` as request params, not a JSON body."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Cart Entry Quantity",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}/carts/{{cartId}}/entries/{{entryNumber}}?quantity=2&fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"entries",
+								"{{entryNumber}}"
+							],
+							"query": [
+								{
+									"key": "quantity",
+									"value": "2"
+								},
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Uses the B2B `orgUsers` endpoint (`B2BCartsController.updateCartEntry`, b2bocc) - PUT with `quantity` as a query param, not a JSON body. The plain OOTB `PATCH .../users/{userId}/carts/{cartId}/entries/{entryNumber}` still works for hamilton too (that PATCH method has no `@SiteChannelRestriction`), but this collection standardizes on the B2B-specific endpoint since hamilton is B2B-only end to end."
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Cart Entry",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/entries/{{entryNumber}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"entries",
+								"{{entryNumber}}"
+							]
+						},
+						"description": "Stays at the plain `/users/` path deliberately - confirmed there is no B2B/`orgUsers` override for cart-entry removal anywhere in the b2bocc extension, and the plain `CartEntriesController.removeCartEntry` carries no `@SiteChannelRestriction`, so it works as-is for hamilton."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User's Carts (Saved Carts / Cart List)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Only meaningful for {{userId}}=current (logged-in) - lists that customer's active and saved carts. Stays at the plain `/users/` path deliberately - no B2B/`orgUsers` override exists for cart listing anywhere in b2bocc."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Checkout",
+			"item": [
+				{
+					"name": "Set Payment Type - Account/PO (B2B)",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/paymenttype?paymentType=ACCOUNT&purchaseOrderNumber=PO-TEST-0001",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"paymenttype"
+							],
+							"query": [
+								{
+									"key": "paymentType",
+									"value": "ACCOUNT"
+								},
+								{
+									"key": "purchaseOrderNumber",
+									"value": "PO-TEST-0001"
+								}
+							]
+						},
+						"description": "B2B invoice/purchase-order checkout path - use this instead of 'Create Payment Details' if this environment doesn't collect card details at checkout. Deliberately kept at the literal `/users/` path: `B2BCartsController.setPaymentType` (b2bocc) itself is mapped at the literal `/{baseSiteId}/users/{userId}/carts/{cartId}/paymenttype` (not the `orgUsers` rewrite constant) despite living in the B2B controller, so this is already the correct B2B-safe path."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Delivery Address to Cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"  const json = pm.response.json();",
+									"  if (json.id) { pm.collectionVariables.set('addressId', json.id); }",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titleCode\": \"mr\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Buyer\",\n  \"line1\": \"123 Main St\",\n  \"town\": \"Austin\",\n  \"postalCode\": \"78701\",\n  \"country\": { \"isocode\": \"DE\" },\n  \"region\": { \"isocode\": \"DE-BE\" },\n  \"phone\": \"5551234567\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/addresses/delivery?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"addresses",
+								"delivery"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Creates a delivery address AND sets it as the cart's delivery address in one call (standard OOTB behavior). Adjust region/country for your test data - hamilton's B2B org may also expect the buyer's B2BUnit address instead of an ad-hoc one. Stays at the plain `/users/` path deliberately - `CartAddressesController.createCartDeliveryAddress` (POST) has no `@SiteChannelRestriction`, so it works as-is for hamilton. (Note: the OOTB `PUT .../addresses/delivery` variant - setting an *existing* address id as delivery address - IS B2C-restricted and has a B2B equivalent at `PUT /orgUsers/{{userId}}/carts/{{cartId}}/addresses/delivery?addressId=...`; not needed here since this request creates-and-sets in one call.)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Delivery Modes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/deliverymodes?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"deliverymodes"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Only returns options once a delivery address is set on the cart. Copy a `code` from the response into {{deliveryModeId}}. Stays at the plain `/users/` path deliberately - no B2B/`orgUsers` override exists for delivery modes anywhere in b2bocc."
+					},
+					"response": []
+				},
+				{
+					"name": "Set Delivery Mode",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/deliverymode?deliveryModeId={{deliveryModeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"deliverymode"
+							],
+							"query": [
+								{
+									"key": "deliveryModeId",
+									"value": "{{deliveryModeId}}"
+								}
+							]
+						},
+						"description": "Stays at the plain `/users/` path deliberately - no B2B/`orgUsers` override exists for setting the delivery mode anywhere in b2bocc."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Active Cost Centers (B2B)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/costcenters?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"costcenters"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`B2BCostCentersController.getActiveCostCenters()` (b2bocc) - the cost centers the signed-in B2B customer's unit(s) can charge against at checkout. Copy a `code` from the response into {{costCenterCode}} before 'Set Cart Cost Center'. @Secured: ROLE_CUSTOMERGROUP, ROLE_GUEST, ROLE_CUSTOMERMANAGERGROUP, ROLE_TRUSTED_CLIENT."
+					},
+					"response": []
+				},
+				{
+					"name": "Set Cart Cost Center (B2B)",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/costcenter?costCenterId={{costCenterCode}}&fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"costcenter"
+							],
+							"query": [
+								{
+									"key": "costCenterId",
+									"value": "{{costCenterCode}}"
+								},
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`B2BCartsController.setCartCostCenter()` (b2bocc, operationId `replaceOrgCartCostCenter`) - assigns the cost center to charge for this order, a core part of a B2B (invoice/PO) checkout that has no B2C equivalent. Mapped at the literal `/users/{userId}/carts/{cartId}/costcenter` path (not rewritten to `orgUsers`), so no path change needed despite living in the B2B controller. Run 'Get Active Cost Centers (B2B)' first to populate {{costCenterCode}}. Do this before 'Set Payment Type - Account/PO (B2B)' in the checkout flow."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Available Payment Types (B2B)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/paymenttypes?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"paymenttypes"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "B2B Accelerator storefronts (hamilton is B2B, channel=B2B) typically offer 'card' and 'account' (invoice/PO) payment types; hamilton's own Checkout EPIC (US_136) uses the Account/PO flow only - no online card capture."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Payment Details - Card (B2C fallback)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"accountHolderName\": \"Test Buyer\",\n  \"cardType\": { \"code\": \"visa\" },\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryMonth\": \"12\",\n  \"expiryYear\": \"2030\",\n  \"issueNumber\": \"\",\n  \"saved\": false,\n  \"defaultPayment\": true,\n  \"billingAddress\": {\n    \"firstName\": \"Test\",\n    \"lastName\": \"Buyer\",\n    \"line1\": \"123 Main St\",\n    \"town\": \"Austin\",\n    \"postalCode\": \"78701\",\n    \"country\": { \"isocode\": \"US\" }\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/paymentdetails?fields=FULL&saveInAccount=false",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"paymentdetails"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "saveInAccount",
+									"value": "false"
+								}
+							]
+						},
+						"description": "Standard OOTB card-payment flow (test card number, no real payment gateway data). Only needed if this environment is configured for card capture instead of the B2B Account/PO flow above - use whichever matches how the live storefront's checkout actually behaves."
+					},
+					"response": []
+				},
+				{
+					"name": "Use Shipping Address for Billing (Hamilton custom)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/hamilton/billingaddress/samesasshipping",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"hamilton",
+								"billingaddress",
+								"samesasshipping"
+							]
+						},
+						"description": "Hamilton-custom endpoint (US_132, Checkout EPIC) - not part of the OOTB OCC contract. Copies the cart's existing delivery/shipping address onto the cart's paymentAddress (billing address), appropriate here since hamilton's checkout is Account/PO only (no card PaymentInfo). Run 'Add Delivery Address to Cart' first - this call fails with an error if the cart has no delivery address set yet. Backed by HamiltonoccController.useShippingAddressForBilling() in hamiltonocc."
+					},
+					"response": []
+				},
+				{
+					"name": "Set Additional Confirmation Emails (Hamilton custom)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"additionalConfirmationEmails\": \"cc1@example.com,cc2@example.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/hamilton/confirmationemails",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"hamilton",
+								"confirmationemails"
+							]
+						},
+						"description": "Hamilton-custom endpoint (US_135, Checkout EPIC) - not part of the OOTB OCC contract. Persists a comma-separated list of extra email addresses onto the cart's additionalConfirmationEmails attribute (see hamiltoncore-items.xml), so HamiltonEmailGenerationService can CC them on the order-confirmation email once the order is placed. Run this before 'Place Order'. Backed by HamiltonoccController.setAdditionalConfirmationEmails() in hamiltonocc."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Order Placement",
+			"item": [
+				{
+					"name": "Place Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"  const json = pm.response.json();",
+									"  if (json.code) {",
+									"    pm.collectionVariables.set('orderCode', json.code);",
+									"    console.log('Captured orderCode=' + json.code);",
+									"  }",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}/orders?cartId={{cartId}}&fields=FULL&termsChecked=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "cartId",
+									"value": "{{cartId}}"
+								},
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "termsChecked",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Converts the cart into an order. Requires a delivery address, delivery mode, and payment (Account/PO type) to already be set on the cart, plus termsChecked=true. Uses the B2B `orgUsers` path: the plain OOTB `OrdersController.placeOrder` (`POST /{baseSiteId}/users/{userId}/orders`) is `@SiteChannelRestriction(\"api.compatibility.b2c.channels\")` (B2C-only), so it 403s on hamilton (channel=B2B) the same way the old 'Add Entry to Cart' call did. `B2BOrdersController.placeOrgOrder` (b2bocc) is the B2B-safe equivalent, same `cartId`/`termsChecked`/`fields` params, resolved to `/orgUsers/` because hamilton has `occ.rewrite.overlapping.paths.enabled=true`."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/orders/{{orderCode}}?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"orders",
+								"{{orderCode}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Order confirmation lookup - {{orderCode}} is auto-captured by 'Place Order'. Stays at the plain `/users/` path deliberately - b2bocc has no personal order-detail override (only org-branch order visibility exists, at `/orgUsers/{{userId}}/orgUnits/orders/{code}`, role-gated to ROLE_TRUSTED_CLIENT/ROLE_UNITORDERVIEWERGROUP - a different feature, not a per-user replacement)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/orders?fields=FULL&pageSize=10&currentPage=0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "currentPage",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Only meaningful for {{userId}}=current (logged-in) - a placed guest order won't appear here. Stays at the plain `/users/` path deliberately - b2bocc has no personal order-history override (only org-branch order history exists, at `/orgUsers/{{userId}}/orgUnits/orders`, role-gated to ROLE_TRUSTED_CLIENT/ROLE_UNITORDERVIEWERGROUP)."
+					},
+					"response": []
+				},
+				{
+					"name": "Reorder Past Order (Hamilton custom)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/carts/{{cartId}}/hamilton/reorder?orderCode={{orderCode}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"carts",
+								"{{cartId}}",
+								"hamilton",
+								"reorder"
+							],
+							"query": [
+								{
+									"key": "orderCode",
+									"value": "{{orderCode}}"
+								}
+							]
+						},
+						"description": "Hamilton-custom endpoint (US_143, Order Management EPIC) - not part of the OOTB OCC contract. Re-adds every line item of the order in {{orderCode}} onto the cart in {{cartId}} via the OOTB add-to-cart primitive, skipping any line that fails (e.g. a discontinued product) rather than aborting the whole reorder. Run 'Create Cart' first so {{cartId}} points at the cart you want the items reordered into, and make sure {{orderCode}} is set (e.g. from 'Place Order' or 'Get Order History'). Backed by HamiltonoccController.reorder() in hamiltonocc; response body is HamiltonReorderResultWsDTO: { orderCode, addedEntryCount, skippedProductCodes[] }."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Order to CSV (Hamilton custom)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/orders/{{orderCode}}/hamilton/export",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"orders",
+								"{{orderCode}}",
+								"hamilton",
+								"export"
+							]
+						},
+						"description": "Hamilton-custom endpoint (US_143, Order Management EPIC) - not part of the OOTB OCC contract. Returns a text/csv download (Content-Disposition: attachment) of the order in {{orderCode}}: a summary line (code, placed date, status, total) followed by one row per line item (product code, name, quantity, unit price, line total). No OOTB order-export mechanism exists, so this was added as new backend code. Backed by HamiltonOrderController.exportOrderCsv() in hamiltonocc. In Postman, use 'Send and Download' to save the CSV response to disk."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Branch Order History (B2B, org unit)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}/orgUnits/orders?fields=FULL&pageSize=10&currentPage=0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}",
+								"orgUnits",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "currentPage",
+									"value": "0"
+								}
+							]
+						},
+						"description": "B2B-only feature with no B2C equivalent: org-wide order visibility across the signed-in user's whole B2BUnit (branch), not just their own personal orders (which is what 'Get Order History' above returns). Role-gated to ROLE_TRUSTED_CLIENT/ROLE_UNITORDERVIEWERGROUP - the self-registered test buyer (plain b2bcustomergroup) will 403 here; use a seeded unitorderviewergroup/manager account."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Branch Order Detail (B2B, org unit)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/orgUsers/{{userId}}/orgUnits/orders/{{orderCode}}?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"orgUsers",
+								"{{userId}}",
+								"orgUnits",
+								"orders",
+								"{{orderCode}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "Detail view for a single order surfaced by 'Get Branch Order History (B2B, org unit)' - same ROLE_TRUSTED_CLIENT/ROLE_UNITORDERVIEWERGROUP gate, may belong to a different B2B user on the same unit than {{userId}}."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Favorites / Wishlist (OOTB - commercewebservices WishlistsController)",
+			"item": [
+				{
+					"name": "Get Wishlists",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists"
+							]
+						},
+						"description": "Fully OOTB: de.hybris.platform.commercewebservices.core.v2.controller.WishlistsController.getWishlists() (US_150, My Account EPIC) - list of the current signed-in customer's wishlists, paginated. Backed by the wishlist/wishlistfacades extensions (active in localextensions.xml) via WishlistFacadeProvider - no Hamilton custom code needed; a prior custom controller duplicating this path was removed after it was found to collide with this OOTB one and break the whole OCC v2 servlet. See hamiltonocc/OOTB-COVERAGE-NOTES-MY-ACCOUNT.md, US_150. Requires signed-in {{userId}}=current. Supports a 'fields' query param like other OOTB OCC endpoints."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Default Wishlist",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/default",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"default"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.getWishlist() called with the literal 'default' wishlistId; the underlying facade auto-creates it on first access (Wishlist2Service.createDefaultWishlist) rather than 404ing, so a new customer's first favorite always has somewhere to land."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Wishlist",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"My Second Wishlist\",\n  \"description\": \"Created via Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.createWishlist() - creates an additional named wishlist beyond the default one. Body matches WishlistInputWsDTO: 'name' required, 'description' optional."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Wishlist Entries",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/default/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"default",
+								"entries"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.getWishlistEntries() called with wishlistId='default' - entries in the default wishlist, paginated. For a non-default wishlist, swap 'default' for the wishlistId from 'Create Wishlist''s response."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Product to Wishlist",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCode\": \"{{productCode}}\",\n  \"comment\": \"Added via Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/default/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"default",
+								"entries"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.addWishlistEntry() called with wishlistId='default' - saves {{productCode}} to the default wishlist (auto-created if needed). Body matches WishlistEntryInputWsDTO: 'productCode' required, 'comment' optional - there is no 'quantity' field on this DTO. Run PLP - Product Search first so {{productCode}} is populated. Returns 409 Conflict if the product is already in the wishlist."
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Product from Wishlist",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/default/entries/{{wishlistEntryId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"default",
+								"entries",
+								"{{wishlistEntryId}}"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.removeWishlistEntry() called with wishlistId='default' - {{wishlistEntryId}} is auto-captured by 'Add Product to Wishlist'. Removes the entry by its own id, not by product code."
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Wishlist Product Codes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/productCodes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"productCodes"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.getAllWishlistProductCodes() - every product code saved across all of the customer's wishlists, flattened, de-duplicated, and ETag-cacheable - handy for PLP/PDP 'is this favorited' checks."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Wishlist",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"My Second Wishlist (renamed)\",\n  \"description\": \"Updated via Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/{{wishlistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"{{wishlistId}}"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.updateWishlist() - updates name/description (and optionally isDefault) of an existing wishlist. Body matches WishlistUpdateWsDTO: 'name' required, 'description' and 'isDefault' optional. {{wishlistId}} is auto-captured by 'Create Wishlist' from the response 'id' field - run that request first. Third-party OCC consumers authenticate with the customer's own OAuth access token, same as every other request in this folder - no separate credential or Hamilton-custom controller is involved."
+					},
+					"response": []
+				},
+				{
+					"name": "Bulk Add Products to Wishlist",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"values\": [\n    { \"productCode\": \"{{productCode}}\", \"comment\": \"Added via Postman bulk add\" }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/default/multiEntries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"default",
+								"multiEntries"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.bulkAddWishlistEntries() called with wishlistId='default' - adds multiple products in one call. Body matches SAPWishlistEntryListInputWsDTO: 'values' is a list of WishlistEntryInputWsDTO ('productCode' required, 'comment' optional per entry). Response (SAPWishlistEntriesWithOperationResultWsDTO) includes per-entry results plus '_messages' noting any entries skipped (e.g. duplicates). Run PLP - Product Search first so {{productCode}} is populated."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Wishlist",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/{{wishlistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"{{wishlistId}}"
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.removeWishlist() - permanently deletes a non-default wishlist and its entries. The default wishlist cannot be removed this way (controller-enforced). {{wishlistId}} is auto-captured by 'Create Wishlist' from the response 'id' field - run that request first so this doesn't delete a wishlist you still need."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Wishlist Entries",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCodes\": [\"{{productCode}}\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/wishlists/entries/search?currentPage=0&pageSize=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"wishlists",
+								"entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "currentPage",
+									"value": "0"
+								},
+								{
+									"key": "pageSize",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Fully OOTB - WishlistsController.searchInWishlists() - given a list of product codes, returns the matching entries across ALL of the customer's wishlists (not scoped to one wishlistId), paginated. Body matches SAPWishlistSearchInputWsDTO: 'productCodes' (list of String). Useful for a third-party app doing a bulk 'which of these products has this customer already favorited' check in one call instead of walking getWishlistEntries per wishlist."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "My Account / Favorites / Organization (Hamilton custom + B2B)",
+			"item": [
+				{
+					"name": "Record Recently Viewed Product (Hamilton custom)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/hamilton/recentlyviewed?productCode={{productCode}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"hamilton",
+								"recentlyviewed"
+							],
+							"query": [
+								{
+									"key": "productCode",
+									"value": "{{productCode}}"
+								}
+							]
+						},
+						"description": "Hamilton-custom endpoint (US_152, My Account EPIC) - not part of the OOTB OCC contract. Records that the current signed-in customer just viewed {{productCode}}, persisting a HamiltonRecentlyViewedEntry row (dedupes by product - repeat views just bump viewDate - and trims to the 20 most-recent rows per customer). Fills a genuine gap: the only OOTB-adjacent mechanism (sapymktrecommendation's RecentViewedItemsService) is session-scoped only and never persisted or REST-exposed. Requires signed-in {{userId}}=current. Backed by HamiltonRecentlyViewedController.recordView() in hamiltonocc."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Recently Viewed Products (Hamilton custom)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/hamilton/recentlyviewed?maxResults=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"hamilton",
+								"recentlyviewed"
+							],
+							"query": [
+								{
+									"key": "maxResults",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Hamilton-custom endpoint (US_152, My Account EPIC) - not part of the OOTB OCC contract. Returns the current signed-in customer's up-to-{{maxResults}} most recently viewed products (ProductData, most-recent-first), persisted across sessions via HamiltonRecentlyViewedEntry. Requires signed-in {{userId}}=current. Run 'Record Recently Viewed Product' at least once first to have data to return. Backed by HamiltonRecentlyViewedController.getRecentlyViewed() in hamiltonocc."
+					},
+					"response": []
+				},
+				{
+					"name": "List Active Cost Centers (B2B org)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/costcenters?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"costcenters"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`B2BCostCentersController.getActiveCostCenters()` (b2bocc) - same endpoint as Checkout's cost-center step, surfaced here too so a signed-in B2B customer can review their unit's cost centers from an account/organization view outside of an active checkout. @Secured: ROLE_CUSTOMERGROUP, ROLE_GUEST, ROLE_CUSTOMERMANAGERGROUP, ROLE_TRUSTED_CLIENT."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Cost Center Detail (B2B org)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/costcenters/{{costCenterCode}}?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"costcenters",
+								"{{costCenterCode}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`B2BCostCentersController.getCostCenter()` (b2bocc) - detail for one cost center, including its assigned budgets. Populate {{costCenterCode}} from 'List Active Cost Centers (B2B org)' first."
+					},
+					"response": []
+				},
+				{
+					"name": "List My Budgets (B2B org, admin/manager)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/budgets?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"budgets"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`BudgetManagementController.getBudgets()` (b2bocc) - budgets the signed-in user's organization manages (spend limits attachable to cost centers via 'Set Cart Cost Center'). Requires an admin/manager-level account (b2badmingroup/b2bmanagergroup/customermanagergroup) - the plain self-registered b2bcustomergroup buyer will likely 403 here, per this controller's own @Secured list."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Budget Detail (B2B org, admin/manager)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/budgets/{{budgetCode}}?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"budgets",
+								"{{budgetCode}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`BudgetManagementController.getBudget()` (b2bocc). Populate {{budgetCode}} from 'List My Budgets (B2B org, admin/manager)' first."
+					},
+					"response": []
+				},
+				{
+					"name": "List Pending Order Approvals (B2B approver)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/orderapprovals?fields=FULL&pageSize=10&currentPage=0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"orderapprovals"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "currentPage",
+									"value": "0"
+								}
+							]
+						},
+						"description": "`OrderApprovalsController.getOrderApprovals()` (b2bocc) - orders placed by this user's org that are awaiting a decision from an approver. B2B-only workflow: a plain B2C customer never sees this. @Secured: ROLE_B2BADMINGROUP, ROLE_B2BAPPROVERGROUP, ROLE_CUSTOMERMANAGERGROUP, ROLE_TRUSTED_CLIENT - requires a b2bapprovergroup (or admin/manager) account, not the plain self-registered buyer."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order Approval Detail (B2B approver)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/orderapprovals/{{orderApprovalCode}}?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"orderapprovals",
+								"{{orderApprovalCode}}"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`OrderApprovalsController.getOrderApproval()` (b2bocc). Populate {{orderApprovalCode}} from 'List Pending Order Approvals (B2B approver)' first."
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Order Approval Decision (B2B approver)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"approvalDecision\": \"APPROVE\",\n  \"statusText\": \"Approved via Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/occ/v2/{{baseSiteId}}/users/{{userId}}/orderapprovals/{{orderApprovalCode}}/decision?fields=FULL",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"occ",
+								"v2",
+								"{{baseSiteId}}",
+								"users",
+								"{{userId}}",
+								"orderapprovals",
+								"{{orderApprovalCode}}",
+								"decision"
+							],
+							"query": [
+								{
+									"key": "fields",
+									"value": "FULL"
+								}
+							]
+						},
+						"description": "`OrderApprovalsController.decideOrderApproval()` (b2bocc) - `approvalDecision` is `APPROVE` or `REJECT`; `statusText` is an optional approver comment. Completes the B2B order-approval workflow that Order Placement's 'Place Order' can trigger when the buyer's spend exceeds their budget/permission threshold."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://cxstore.knackintradev.com:9002",
+			"type": "string"
+		},
+		{
+			"key": "occPrefix",
+			"value": "/occ/v2",
+			"type": "string"
+		},
+		{
+			"key": "baseSiteId",
+			"value": "hamilton",
+			"type": "string"
+		},
+		{
+			"key": "lang",
+			"value": "de",
+			"type": "string"
+		},
+		{
+			"key": "currency",
+			"value": "EUR",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "mobile_android_public_hamilton",
+			"type": "string"
+		},
+		{
+			"key": "client_secret",
+			"value": "",
+			"type": "secret"
+		},
+		{
+			"key": "redirect_uri",
+			"value": "https://cxstore.knackintradev.com:4200/hamilton",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "test.buyer@example.com",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "ReplaceWithTestPassword1!",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "current",
+			"type": "string"
+		},
+		{
+			"key": "searchQuery",
+			"value": "drill",
+			"type": "string"
+		},
+		{
+			"key": "productCode",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "categoryCode",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "cartId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "cartGuid",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "entryNumber",
+			"value": "0",
+			"type": "string"
+		},
+		{
+			"key": "addressId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "deliveryModeId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "forgottenToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "orderCode",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "wishlistEntryId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "wishlistId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "costCenterCode",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "budgetCode",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "orderApprovalCode",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

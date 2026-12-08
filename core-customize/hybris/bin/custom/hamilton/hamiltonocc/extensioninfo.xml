@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+--><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+        	
+    
+    <extension abstractclassprefix="Generated" classprefix="Hamiltonocc" description="hamiltonocc extension" jaloLogicFree="true" managername="HamiltonoccManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="hamiltonocc">
+                		
+        
+        <!-- you should add all required extensions to this list, except platform extensions which are automatically required -->
+
+
+        <requires-extension name="commercewebservices"/>
+
+        <!-- Checkout EPIC customization (Hamilton-specific cost-center bypass + default ACCOUNT
+             payment type on cart creation, hamilton site only). Requires b2bocc for
+             de.hybris.platform.b2bocc.validators.B2BPlaceOrderCartValidator (base class this
+             extension's HamiltonB2BPlaceOrderCartValidator mirrors) and b2bcommerce for
+             CheckoutPaymentType/B2BCustomerModel. See com.hamilton.occ.validators and
+             com.hamilton.occ.interceptors packages. -->
+        <requires-extension name="b2bocc"/>
+        <requires-extension name="b2bcommerce"/>
+
+        <!-- Checkout EPIC customization (Hamilton-specific delivery-address lookup override).
+             Required for com.hamilton.occ.strategies.HamiltonB2BDeliveryAddressesLookupStrategy, which
+             extends com.sap.hybris.sapcustomerb2b.inbound.DefaultSAPB2BDeliveryAddressesLookupStrategy to
+             fall back to the cart's own delivery address (hamilton site + ACCOUNT payment type only) when
+             the inherited cost-center/B2BUnit-address-book lookup finds nothing - see that class's javadoc
+             for the full root-cause explanation. -->
+        <requires-extension name="sapcustomerb2b"/>
+
+        <!-- Checkout EPIC customization (Hamilton-specific bypass of the B2B multi-level approval
+             workflow, hamilton site only). Required for
+             com.hamilton.occ.strategies.HamiltonB2BApprovalBusinessProcessStrategy, which extends
+             de.hybris.platform.b2b.strategies.impl.DefaultB2BApprovalBusinessProcessStrategy to skip
+             starting an approval business process for hamilton orders - consistent with cost-center
+             gating already being bypassed for this site (see
+             com.hamilton.occ.validators.HamiltonB2BPlaceOrderCartValidator). -->
+        <requires-extension name="b2bapprovalprocess"/>
+
+        <!-- My Account EPIC (US_152 - recently viewed products REST endpoint). Not part of the
+             original spec's explicit file list, but required for HamiltonRecentlyViewedController
+             to resolve com.hamilton.core.services.recentlyviewed.HamiltonRecentlyViewedService at
+             compile time / for the hamiltonRecentlyViewedService Spring bean (registered in
+             hamiltoncore-spring.xml) to be visible to this extension's own Spring context - added
+             as a minimal, necessary wiring correction rather than a scope change. -->
+        <requires-extension name="hamiltoncore"/>
+
+        <!-- Favorites EPIC (US_123, US_150 - wishlist REST endpoint). CORRECTION: a prior pass on
+             this extension added a custom WishlistsController here plus this requires-extension,
+             believing no REST controller layer shipped for wishlists. That premise was wrong -
+             de.hybris.platform.commercewebservices.core.v2.controller.WishlistsController (in the
+             already-active commercewebservices extension, see requires-extension above) already
+             implements the full /{baseSiteId}/users/{userId}/wishlists REST surface, backed by the
+             same wishlistFacade/wishlistService beans from the wishlistfacades/wishlist extensions
+             (active via localextensions.xml). The duplicate controller here had an identical
+             @RequestMapping and default (unqualified) Spring bean id to the OOTB one, which collided
+             in the same OCC v2 web application context and broke the ENTIRE /occ/v2/* DispatcherServlet
+             on startup (including totally unrelated endpoints like /basesites) - not just wishlists.
+             Removed the duplicate controller and this now-unnecessary dependency; OOTB coverage is
+             complete as-is. See OOTB-COVERAGE-NOTES-MY-ACCOUNT.md for the corrected write-up. -->
+
+
+        <coremodule generated="true" manager="com.hamilton.occ.jalo.HamiltonoccManager" packageroot="com.hamilton.occ"/>
+                		
+        
+        	
+    
+    </extension>
+        
+
+</extensioninfo>

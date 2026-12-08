@@ -1,0 +1,68 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# 
+# Create the BaseStore
+#
+
+$productCatalog=hamiltonProductCatalog
+$classificationCatalog=hamiltonClassification
+# US_003: base store's default market, currency and language = Germany / EUR / German. Multi-market
+# and multi-currency are explicitly out of scope this phase, so EUR is the only configured currency.
+$currencies=EUR
+# US_005: base store's core config controls net vs. gross price display consistently across the
+# storefront. Defaulted to net (net=true) as the standard convention for German B2B pricing, where
+# buyers are businesses transacting excl. VAT and tax is shown/added separately at checkout.
+# NEEDS PO CONFIRMATION - this story is flagged "Needs PO input" in discovery; flip to false here
+# if Hamilton's tax approach requires gross (VAT-inclusive) display instead.
+$net=true
+$storeUid=hamilton
+$defaultCurrency=EUR
+$languages=de
+$defaultLanguage=de
+# US_003: Germany is the only configured base-site market this phase.
+$deliveryCountries=DE
+$billingCountries=DE
+$orderProcessCode=order-process
+$pickupInStoreMode=BUY_AND_COLLECT
+$customerAllowedToIgnoreSuggestions=true
+$paymentProvider=Mockup
+$promoGrp=hamiltonPromotionGroup
+$checkoutFlowGroup=defaultCheckoutGroup
+# US_004: native SAP Commerce Cloud Tax Group/Zone baseline (no 3rd-party tax engine assumed in
+# scope). de-taxes is defined in essential-data.impex and wired to the German VAT ProductTaxGroups
+# (de-vat-full 19%, de-vat-half 7%) via the default TaxRow in
+# productCatalogs/hamiltonProductCatalog/catalog.impex.
+$taxGroup=de-taxes
+
+INSERT_UPDATE PromotionGroup;Identifier[unique=true];
+;$promoGrp;
+
+# Base Store
+# US_001: initial setup intentionally does NOT configure a native/manual inventory or price-list
+# module here - D365 is the system of record for inventory and pricing, consumed continuously via
+# the SAP CPI feed (see hamiltonintegration / SAP Integrations EPIC; feed mechanics are out of scope
+# for this story). The sample products-prices.impex / products-stocklevels.impex under
+# .../import/sampledata are local-dev/demo convenience data only (toggled via the "Import Sample
+# Data" system-setup checkbox) and must stay OFF in any environment where the D365 feed is live.
+INSERT_UPDATE BaseStore;uid[unique=true];catalogs(id);currencies(isocode);net;taxGroup(code);storelocatorDistanceUnit(code);defaultCurrency(isocode);languages(isocode);defaultLanguage(isocode);deliveryCountries(isocode);billingCountries(isocode);submitOrderProcessCode;pickupInStoreMode(code);customerAllowedToIgnoreSuggestions;paymentProvider;checkoutFlowGroup;
+;$storeUid;$productCatalog,$classificationCatalog;$currencies;$net;$taxGroup;km;$defaultCurrency;$languages;$defaultLanguage;$deliveryCountries;$billingCountries;$orderProcessCode;$pickupInStoreMode;$customerAllowedToIgnoreSuggestions;$paymentProvider;$checkoutFlowGroup;
+
+# Bug fix: newly self-registered accounts were created with login disabled. Root cause -
+# sap-customer-lookup's CustomerDoubleOptInRegistrationEventListener (sapcustomerlookupservice-spring.xml,
+# aliased into the shared "customerRegistrationEventListener" RegisterEvent listener slot) fires on every
+# registration and, when BaseStore.cmsEmailVerificationEnabled is true, calls
+# registerEvent.getCustomer().setLoginDisabled(true) to hold the account for double opt-in email
+# verification (see sapcustomerlookupservice-items.xml, where this attribute defaults to
+# java.lang.Boolean.TRUE and Hamilton's store.impex never previously overrode it). That verification
+# flow's counterpart - DefaultVerifyAccountFromLinkFacade/verifyEmailFacade, which would re-enable the
+# account once the customer clicks the emailed link - is never wired to any controller/endpoint anywhere
+# in hamiltonocc, hamiltonfacades, or js-storefront, so accounts stayed disabled permanently with no way
+# to complete verification. This SAP Customer Master Lookup (CMS) add-on targets SAP-ERP customer-master
+# matching and is unrelated to Hamilton's actual D365-via-CPI integration - it was never intentionally
+# enabled. Disabling it for hamilton restores HamiltonCustomerFacade's explicit "Keep open
+# self-registration (Recommended)" design decision (see that class's javadoc).
+INSERT_UPDATE BaseStore;uid[unique=true];cmsEmailVerificationEnabled
+;$storeUid;false
+
+INSERT_UPDATE BaseStore2DeliveryModeRel;source(uid)[unique=true];target(code)[unique=true]

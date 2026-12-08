@@ -1,0 +1,28 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Import the Solr CronJob Trigger configuration for the Product Catalog
+#
+# Dynamic Solr search indexing (setup-package request). This file is auto-imported by
+# de.hybris.platform.commerceservices.dataimport.impl.CoreDataImportService#importSolrIndex()
+# immediately after solr.impex and the framework's own
+# getSetupSolrIndexerService().createSolrIndexerCronJobs("hamiltonIndex") call (see solr.impex's
+# $facetSearchConfigName header note), which auto-creates a full and an update SolrIndexerCronJob
+# named by de.hybris.platform.solrfacetsearch.config.impl.DefaultSetupSolrIndexerService
+# #buildSolrCronJobCode(): "<operation>-<facetSearchConfigName>-cronJob", i.e.
+# full-hamiltonIndex-cronJob and update-hamiltonIndex-cronJob. Only the incremental "update" job is
+# scheduled here (re-running a full reindex on a timer is unnecessary and expensive; "update" only
+# picks up Products modified since the last run, per the ?lastIndexTime-filtered
+# hamiltonProductUpdateIndex SolrIndexerQuery in solr.impex) - the full job remains available to
+# trigger manually/on deploy.
+# relative=true (matching this project's existing recurring-job convention - see
+# hamiltoncore/import/common/cronjobs.impex / site.impex's UncollectedOrdersJob/SiteMapMediaJob
+# triggers) makes minute=30 a 30-minute recurring interval measured from each run's completion,
+# not a fixed time-of-day. active=true here only starts the CronJob's own schedule; whether the
+# indexer cron jobs are additionally force-activated at system-setup time is controlled
+# separately by InitialDataSystemSetup's ACTIVATE_SOLR_CRON_JOBS parameter.
+# NEEDS PO/DEV CONFIRMATION: 30-minute interval is an illustrative default: adjust to match real
+# catalog update frequency/ERP feed cadence once confirmed.
+INSERT_UPDATE Trigger;cronJob(code)[unique=true];second;minute;hour;day;month;year;relative;active;maxAcceptableDelay
+;update-hamiltonIndex-cronJob;0;30;0;-1;-1;-1;true;true;-1

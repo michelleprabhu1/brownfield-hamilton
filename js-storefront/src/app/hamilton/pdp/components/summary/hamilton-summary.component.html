@@ -1,0 +1,43 @@
+<ng-container *ngIf="product$ | async as product">
+  <div class="hamilton-summary">
+    <div class="hamilton-summary__media">
+      <cx-product-images></cx-product-images>
+    </div>
+
+    <div class="hamilton-summary__details">
+      <h1 class="hamilton-summary__name">{{ product.name }}</h1>
+
+      <div class="hamilton-summary__code">
+        {{ 'productSummary.id' | cxTranslate }} {{ product.code }}
+      </div>
+
+      <div class="hamilton-summary__manufacturer" *ngIf="product.manufacturer">
+        {{ product.manufacturer }}
+      </div>
+
+      <p class="hamilton-summary__summary" *ngIf="product.summary" [innerHTML]="product.summary"></p>
+
+      <div class="hamilton-summary__price" *ngIf="product.price?.formattedValue">
+        {{ product.price?.formattedValue }}
+      </div>
+
+      <div class="hamilton-summary__stock" *ngIf="product.stock?.stockLevelStatus">
+        <!-- TODO i18n: translate the raw stockLevelStatus enum value -->
+        {{ product.stock?.stockLevelStatus }}
+      </div>
+
+      <!-- TODO i18n -->
+      <div class="hamilton-summary__pickup" *ngIf="product.availableForPickup">
+        Available for in-store pickup
+      </div>
+
+      <div class="hamilton-summary__add-to-cart" *ngIf="product.code as code">
+        <cx-add-to-cart
+          [productCode]="code"
+          [product]="product"
+          [options]="addToCartOptions"
+        ></cx-add-to-cart>
+      </div>
+    </div>
+  </div>
+</ng-container>

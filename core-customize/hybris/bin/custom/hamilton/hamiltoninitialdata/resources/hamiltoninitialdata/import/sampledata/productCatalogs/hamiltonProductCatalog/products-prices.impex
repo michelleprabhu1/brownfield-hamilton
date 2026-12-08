@@ -1,0 +1,33 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Prices
+#
+# List (EUR, net) PriceRows for the 10 sample products defined in products.impex - see that file's
+# header for sourcing/catalog-tagging rationale. Hamilton does not publish list prices for these
+# products on its public site (quote-based sales model), so these EUR figures are illustrative
+# sample/demo values only, not real published prices. NEEDS PO CONFIRMATION if real contract/list
+# price data should replace these placeholders. No UserPriceGroup rows exist yet in this project's
+# sample data (same gap already flagged in the Cart/Checkout EPIC OOTB-COVERAGE-NOTES for
+# contract-vs-list pricing), so the PTG column is left blank here - these are plain list prices only.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default='$productCatalog:Staged']
+$prices=Europe1prices[translator=de.hybris.platform.europe1.jalo.impex.Europe1PricesTranslator]
+
+# Set product approval status to Approved only for those products that have prices.
+$approved=approvalstatus(code)[default='approved']
+
+UPDATE Product;code[unique=true];$prices;$approved;$catalogVersion;Europe1PriceFactory_PTG(code)
+;STARLET-8CH;45000.00|EUR|true;;;
+;NIMBUS-4CH;32000.00|EUR|true;;;
+;235449;85.00|EUR|true;;;
+;81020;65.00|EUR|true;;;
+;79538;620.00|EUR|true;;;
+;VENUS-SW;8500.00|EUR|true;;;
+;10070760-1111;1450.00|EUR|true;;;
+;238633-1473;610.00|EUR|true;;;
+;96424-02;45.00|EUR|true;;;
+;35083;25.00|EUR|true;;;

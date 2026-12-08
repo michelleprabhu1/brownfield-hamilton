@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:annotation-config/>
+
+    <!-- Restricts Add to Cart for any product flagged quoteOnly=true (Product Comparison EPIC,
+         US_120's read-side purchasability flag - see hamiltoncore-items.xml's Product.quoteOnly
+         attribute and com.hamilton.facades.product.populators.ProductQuoteOnlyPopulator for the
+         existing read side of this same flag). Registered in the global (non-web) context, not the
+         OCC-web-only context, so the restriction also applies to any add-to-cart call triggered
+         outside an OCC v2 request (e.g. Backoffice, batch/import jobs) - consistent with
+         hamiltonCartDefaultPaymentTypePrepareInterceptor's scoping below. Added to the OOTB
+         addToCartValidators list bean (see commerceservices-spring.xml) via the repo's own
+         established listMergeDirective convention (same pattern as e.g. sapproductconfigservices-
+         spring.xml's sapProductConfigAddToCartValidatorMergeDirective) rather than a same-id
+         util:list override, so every other entry already in that list (currently none OOTB, but
+         any added by other extensions later) is preserved rather than replaced. Consulted by
+         DefaultCommerceAddToCartStrategy on every add-to-cart call; a quote-only product throws
+         CommerceCartModificationException (mapped to HTTP 400 for OCC clients - see
+         commercewebservices/project.properties - no new exception-resolver config needed). See
+         com.hamilton.occ.validators.HamiltonQuoteOnlyAddToCartValidator for the full rationale,
+         including why this is add-to-cart-time (AddToCartValidator) rather than place-order-time
+         (the different hook HamiltonB2BPlaceOrderCartValidator below already customizes for an
+         unrelated cost-center bypass concern). -->
+    <bean id="hamiltonQuoteOnlyAddToCartValidator"
+          class="com.hamilton.occ.validators.HamiltonQuoteOnlyAddToCartValidator"/>
+    <bean id="hamiltonQuoteOnlyAddToCartValidatorMergeDirective"
+          depends-on="addToCartValidators" parent="listMergeDirective">
+        <property name="add" ref="hamiltonQuoteOnlyAddToCartValidator"/>
+    </bean>
+
+    <!-- Defaults new carts' payment type to ACCOUNT for B2B customers on the hamilton site only.
+         Registered in the global (non-web) context, not the OCC-web-only context, so it also applies
+         to cart creation triggered outside an OCC v2 request (e.g. Backoffice, batch/import jobs).
+         See com.hamilton.occ.interceptors.HamiltonCartDefaultPaymentTypePrepareInterceptor for the
+         full scoping rules (new carts only, hamilton site only, B2BCustomerModel users only). -->
+    <bean id="hamiltonCartDefaultPaymentTypePrepareInterceptor"
+          class="com.hamilton.occ.interceptors.HamiltonCartDefaultPaymentTypePrepareInterceptor">
+        <property name="baseSiteService" ref="baseSiteService"/>
+    </bean>
+    <bean id="hamiltonCartDefaultPaymentTypePrepareInterceptorMapping"
+          class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+        <property name="interceptor" ref="hamiltonCartDefaultPaymentTypePrepareInterceptor"/>
+        <property name="typeCode" value="Cart"/>
+    </bean>
+
+    <!-- Fixes B2B ACCOUNT-payment delivery-address resolution for the hamilton site only: OOTB/SAP
+         DeliveryAddressesLookupStrategy only recognizes cost-center or B2BUnit-address-book addresses
+         for ACCOUNT-type orders, which always yields an empty list for hamilton (no cost centers, every
+         cart defaults to ACCOUNT) and incorrectly rejects a valid ad-hoc checkout address (US_131) with
+         "cart.deliveryAddress.invalid", and separately rejected selecting an EXISTING saved address with
+         "cart.deliveryAddressInvalid" ("Ungültige Adress-ID für aktuellen Warenkorb") because the old
+         fallback only ever recognized the address already on the cart. See
+         com.hamilton.occ.strategies.HamiltonB2BDeliveryAddressesLookupStrategy for the full scoping rules
+         (falls back to the customer's own personal delivery address book - the same list the storefront
+         itself offers for selection - then the cart's own delivery address, hamilton site only, ACCOUNT
+         payment type only, and only when the OOTB/SAP lookup found nothing). customerAccountService is the
+         plain (non-B2B) bean since B2BCustomerModel is itself a CustomerModel. -->
+    <alias alias="b2bDeliveryAddressesLookupStrategy" name="hamiltonB2BDeliveryAddressesLookupStrategy"/>
+    <bean id="hamiltonB2BDeliveryAddressesLookupStrategy"
+          class="com.hamilton.occ.strategies.HamiltonB2BDeliveryAddressesLookupStrategy"
+          parent="defaultSAPB2BDeliveryAddressesLookupStrategy">
+        <property name="baseSiteService" ref="baseSiteService"/>
+        <property name="customerAccountService" ref="customerAccountService"/>
+    </bean>
+
+    <!-- Skips the OOTB B2B multi-level approval workflow for the hamilton site only. Without this,
+         every hamilton order placement fails post-creation with
+         "NoSuchProcessDefinitionException: No process definition known by name 'accApproval'." because
+         that static process definition is not registered in this environment's process-engine cache -
+         and even if it were, starting a real approval workflow would contradict hamilton's whole premise
+         of bypassing cost-center/approval gating (see HamiltonB2BPlaceOrderCartValidator and
+         HamiltonCartDefaultPaymentTypePrepareInterceptor above). Parented off the accelerator's own
+         "accApproval"-configured bean (see b2bacceleratorservices-spring.xml) so every other property
+         (businessProcessService, processCodeGenerator, b2bUnitService, modelService, processCode,
+         processName) is inherited unchanged - only the bean class and the hamilton-site no-op behavior
+         differ. Every other site keeps the exact inherited approval-workflow behavior. See
+         com.hamilton.occ.strategies.HamiltonB2BApprovalBusinessProcessStrategy for the full explanation.
+
+         IMPORTANT: do NOT wire this in by re-aliasing the shared "b2bApprovalBusinessProcessStrategy"
+         alias. That alias is also used in OOTB b2bapprovalprocess-spring.xml as a parent= template for
+         the unrelated b2bQuoteApprovalBusinessProcessStrategy bean (plain DefaultB2BApprovalBusinessProcessStrategy,
+         no baseSiteService setter); rebinding the alias to this bean leaks the baseSiteService property
+         into that sibling via bean-definition inheritance and throws NotWritablePropertyException,
+         breaking the entire Spring Global Context at startup. Instead, this bean is referenced directly
+         by id below, in a same-id override of defaultB2BCreateOrderFromCartStrategy, so the shared alias
+         and every other one of its consumers (b2bQuoteApprovalBusinessProcessStrategy, b2bPlaceOrderStrategy,
+         etc.) are left completely untouched. -->
+    <bean id="hamiltonB2BApprovalBusinessProcessStrategy"
+          class="com.hamilton.occ.strategies.HamiltonB2BApprovalBusinessProcessStrategy"
+          parent="defaultAcceleratorB2BApprovalBusinessProcessStrategy">
+        <property name="baseSiteService" ref="baseSiteService"/>
+    </bean>
+
+    <!-- Same-id override of the OOTB defaultB2BCreateOrderFromCartStrategy bean (see
+         b2bapprovalprocess-spring.xml), redirecting only the order-approval entry in its
+         businessProcessStrategies list to hamiltonB2BApprovalBusinessProcessStrategy above. The
+         b2bQuoteBusinessProcessStrategy and b2bQuoteApprovalBusinessProcessStrategy entries are left
+         pointing at their original OOTB beans - only hamilton's order-approval bypass changes, quote
+         approval behavior is untouched on every site including hamilton. -->
+    <bean id="defaultB2BCreateOrderFromCartStrategy"
+          class="de.hybris.platform.b2b.strategies.impl.DefaultB2BCreateOrderFromCartStrategy"
+          parent="createOrderFromCartStrategy">
+        <property name="businessProcessStrategies">
+            <list>
+                <ref bean="hamiltonB2BApprovalBusinessProcessStrategy"/>
+                <ref bean="b2bQuoteBusinessProcessStrategy"/>
+                <ref bean="b2bQuoteApprovalBusinessProcessStrategy"/>
+            </list>
+        </property>
+    </bean>
+
+</beans>

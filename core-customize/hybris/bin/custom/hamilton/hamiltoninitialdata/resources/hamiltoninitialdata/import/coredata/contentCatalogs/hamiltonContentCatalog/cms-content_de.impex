@@ -1,0 +1,54 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Import CMS content for the site
+#
+
+$contentCatalog=hamiltonContentCatalog
+$contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Staged])[default=$contentCatalog:Staged]
+
+# Language
+$lang=de
+
+# Content Pages
+UPDATE ContentPage;$contentCV[unique=true];uid[unique=true];title[lang=$lang]
+ ;;account;"Ihr Konto"
+ ;;add-edit-address;"Adresse hinzufügen/bearbeiten"
+ ;;address-book;"Adressbuch"
+ ;;cartPage;"Ihr Einkaufskorb"
+ ;;checkout-login;"Zur Kasse gehen"
+ ;;homepage;"Homepage"
+ ;;login;"Anmelden"
+ ;;multiStepCheckoutSummaryPage;"Kasse"
+ ;;notFound;"Nicht gefunden"
+ ;;order;"Bestelldetails"
+ ;;orderConfirmationPage;"Bestellbestätigung"
+ ;;orders;"Bestellverlauf"
+ ;;payment-details;"Zahlungsdetails"
+ ;;profile;"Profil"
+ ;;searchEmpty;"Keine Ergebnisse"
+ ;;storefinderPage;"Händlersuche"
+ ;;updatePassword;"Vergessenes Kennwort aktualisieren"
+
+# Copied from powertoolsContentCatalog per user request (merge missing pages), 2026-08-31.
+# Titles for the 16 B2B ContentPage uids added to cms-content.impex/cms-responsive-content.impex
+# in that same pass (unitLevelOrders excluded - powertoolsContentCatalog's own cms-content_de.impex
+# has no title row for it either, so there was nothing to copy).
+ ;;importCSVSavedCartPage;"Gespeicherten Warenkorb importieren"
+ ;;my-quotes;"Angebote"
+ ;;my-replenishment-cancel-confirmation;"Bestätigung der Nachbestellungsstornierung"
+ ;;my-replenishment-details;"Nachbestelldetails"
+ ;;my-replenishment-orders;"Nachbestellungen"
+ ;;order-approval-dashboard;"Seite ""Bestellgenehmigungsdashboard"""
+ ;;order-approval-details;"Seite ""Bestellgenehmigungsdashboard"""
+ ;;quickOrderPage;"Schnellbestellung"
+ ;;quote-detail;"Details zu meinen Angeboten"
+ ;;quoteEditPage;"Angebotsbearbeitung"
+# Product Comparison EPIC (US_118-121)
+ ;;comparePage;"Produkte vergleichen"
+ ;;replenishmentConfirmationPage;"Nachbestellungsbestätigung"
+ ;;saved-carts;"Gespeicherte Warenkörbe"
+ ;;savedCartDetailsPage;"Details des gespeicherten Warenkorbs"
+ ;;searchAdvancedEmpty;"Bestellformulare"
+ ;;searchGrid;"Seite ""Suchergebnisraster"""

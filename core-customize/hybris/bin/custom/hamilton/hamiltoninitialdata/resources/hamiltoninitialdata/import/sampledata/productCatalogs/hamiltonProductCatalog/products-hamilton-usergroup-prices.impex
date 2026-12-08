@@ -1,0 +1,131 @@
+# -----------------------------------------------------------------------
+# ImpEx for Importing User-Group-Specific (Contract) Prices - "hamilton" UserGroup
+#
+# Creates a new demo/sample contract-pricing tier: a UserPriceGroup enum value and a UserGroup
+# principal both with code/uid "hamilton", then adds one additional PriceRow per existing sample
+# product/variant, scoped to that UserPriceGroup, at 90% of the product's existing plain list price
+# (i.e. a flat 10% discount for any buyer resolved into this group). This is the same OOTB Europe1
+# contract-pricing mechanism already CONSUMED by com.hamilton.facades.order.populators.
+# CartEntryContractPricingPopulator (via UserModel.getEurope1PriceFactory_UPG() or
+# UserGroupModel.getUserPriceGroup()) - that populator already knows how to resolve a buyer's
+# UserPriceGroup-tagged PriceRow in preference to the plain list PriceRow, so no facade/populator
+# code changes are needed here, only data. This also closes the gap explicitly flagged in this
+# project's own products-prices.impex header comment ("No UserPriceGroup rows exist yet in this
+# project's sample data").
+#
+# Any real User assigned to the "hamilton" UserGroup (via UserModel.groups, e.g. through a
+# UserGroupModel(uid=hamilton) B2B/B2C customer assignment), or any User with
+# Europe1PriceFactory_UPG directly set to UserPriceGroup(code=hamilton), will see these
+# discounted prices instead of the plain list price wherever contract pricing is resolved.
+#
+# Grammar for the $prices column below (Europe1PricesTranslator, confirmed against platform
+# Europe1PricesTranslatorTest.java): "<userLoginOrUserPriceGroupCode> <minQty> <unit> = <price>
+# <currency> <N|B>" - here always "hamilton 1 pieces = <90%-of-list> EUR N" (N = net price, this
+# base store/catalog is net-priced, same as every other PriceRow in this project's sample data).
+# This ADDS a new PriceRow per product (distinct UserPriceGroup qualifier) - it does not overwrite
+# the existing plain list-price PriceRow already imported by products-hamiltoncompany-import-
+# prices.impex / products-prices.impex, both of which must run before this file (see
+# InitialDataSystemSetup.java import ordering).
+#
+# Source list prices are taken as-is from this project's own existing sample data (both
+# products-hamiltoncompany-import-prices.impex and products-prices.impex); 90%-of-list figures
+# below are computed to 2 decimals, standard round-half-up. Same "illustrative sample/demo values
+# only" caveat as those two source files applies here.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default='$productCatalog:Staged']
+$prices=Europe1prices[translator=de.hybris.platform.europe1.jalo.impex.Europe1PricesTranslator]
+
+# New contract-pricing tier: UserPriceGroup enum value + UserGroup principal, both code/uid
+# "hamilton". groups(uid)[mode=append]=customergroup makes it a usable customer group (same
+# pattern as this project's other custom UserGroup rows, e.g. hamiltoncore's cscockpit-users.impex),
+# without disturbing any pre-existing group membership on that parent group.
+INSERT_UPDATE UserPriceGroup;code[unique=true]
+;hamilton
+
+INSERT_UPDATE UserGroup;uid[unique=true];groups(uid)[mode=append];userPriceGroup(code);locname[lang=en]
+;hamilton;customergroup;hamilton;"Hamilton Contract Pricing Group"
+
+# ---- 10% discount PriceRows: products-hamiltoncompany-import-prices.impex Product codes (49) ----
+UPDATE Product;code[unique=true];$prices;$catalogVersion
+;65458-01;hamilton 1 pieces = 492.30 EUR N;
+;80320;hamilton 1 pieces = 37.80 EUR N;
+;202643;hamilton 1 pieces = 47.70 EUR N;
+;93898-01;hamilton 1 pieces = 46.80 EUR N;
+;203141;hamilton 1 pieces = 198.90 EUR N;
+;209683;hamilton 1 pieces = 203.40 EUR N;
+;87908;hamilton 1 pieces = 82.80 EUR N;
+;80508;hamilton 1 pieces = 89.10 EUR N;
+;80408;hamilton 1 pieces = 81.00 EUR N;
+;209221;hamilton 1 pieces = 27.90 EUR N;
+;210547;hamilton 1 pieces = 287.10 EUR N;
+;210543;hamilton 1 pieces = 287.10 EUR N;
+;210555;hamilton 1 pieces = 287.10 EUR N;
+;210551;hamilton 1 pieces = 287.10 EUR N;
+;210546;hamilton 1 pieces = 287.10 EUR N;
+;210542;hamilton 1 pieces = 287.10 EUR N;
+;238400;hamilton 1 pieces = 267.30 EUR N;
+;10146924;hamilton 1 pieces = 613.80 EUR N;
+;10116586;hamilton 1 pieces = 898.20 EUR N;
+;10201317;hamilton 1 pieces = 521.10 EUR N;
+;10107102;hamilton 1 pieces = 521.10 EUR N;
+;10076282;hamilton 1 pieces = 43.20 EUR N;
+;79937;hamilton 1 pieces = 315.00 EUR N;
+;79936;hamilton 1 pieces = 315.00 EUR N;
+;79935;hamilton 1 pieces = 3735.00 EUR N;
+;79934;hamilton 1 pieces = 2295.00 EUR N;
+;79933;hamilton 1 pieces = 2115.00 EUR N;
+;6612387-01;hamilton 1 pieces = 468.00 EUR N;
+;240000;hamilton 1 pieces = 25.20 EUR N;
+;240130;hamilton 1 pieces = 29.70 EUR N;
+;240360;hamilton 1 pieces = 29.70 EUR N;
+;240310;hamilton 1 pieces = 27.00 EUR N;
+;62572-01;hamilton 1 pieces = 6.75 EUR N;
+;55470-01;hamilton 1 pieces = 14.36 EUR N;
+;10191038;hamilton 1 pieces = 18.08 EUR N;
+;10190134;hamilton 1 pieces = 405.00 EUR N;
+;10190133;hamilton 1 pieces = 508.50 EUR N;
+;10099311-V;hamilton 1 pieces = 67.50 EUR N;
+;36782;hamilton 1 pieces = 203.40 EUR N;
+;36766;hamilton 1 pieces = 199.80 EUR N;
+;235537;hamilton 1 pieces = 207.00 EUR N;
+;235543;hamilton 1 pieces = 162.00 EUR N;
+;10190141;hamilton 1 pieces = 1035.00 EUR N;
+;10190135;hamilton 1 pieces = 264.60 EUR N;
+;36798;hamilton 1 pieces = 922.50 EUR N;
+;10147075-10;hamilton 1 pieces = 226.80 EUR N;
+;75827;hamilton 1 pieces = 53.10 EUR N;
+;ML615-DIS;hamilton 1 pieces = 4905.00 EUR N;
+;SSKIT-01;hamilton 1 pieces = 566.06 EUR N;
+
+# ---- 10% discount PriceRows: products-hamiltoncompany-import-prices.impex variant SKUs (14) ----
+UPDATE HamiltonVariantProduct;code[unique=true];$prices;$catalogVersion
+;80300;hamilton 1 pieces = 35.10 EUR N;
+;CAL80300;hamilton 1 pieces = 221.40 EUR N;
+;DS80300;hamilton 1 pieces = 2242.80 EUR N;
+;80366;hamilton 1 pieces = 193.50 EUR N;
+;CAL80366;hamilton 1 pieces = 1323.00 EUR N;
+;6611770-01;hamilton 1 pieces = 10.80 EUR N;
+;6611769-06;hamilton 1 pieces = 7.20 EUR N;
+;6611769-05;hamilton 1 pieces = 7.20 EUR N;
+;6611769-04;hamilton 1 pieces = 7.20 EUR N;
+;6611769-03;hamilton 1 pieces = 7.20 EUR N;
+;6611769-02;hamilton 1 pieces = 7.20 EUR N;
+;6611769-01;hamilton 1 pieces = 7.20 EUR N;
+;242540;hamilton 1 pieces = 139.50 EUR N;
+;242563;hamilton 1 pieces = 144.00 EUR N;
+
+# ---- 10% discount PriceRows: products-prices.impex Product codes (10) ----
+UPDATE Product;code[unique=true];$prices;$catalogVersion
+;STARLET-8CH;hamilton 1 pieces = 40500.00 EUR N;
+;NIMBUS-4CH;hamilton 1 pieces = 28800.00 EUR N;
+;235449;hamilton 1 pieces = 76.50 EUR N;
+;81020;hamilton 1 pieces = 58.50 EUR N;
+;79538;hamilton 1 pieces = 558.00 EUR N;
+;VENUS-SW;hamilton 1 pieces = 7650.00 EUR N;
+;10070760-1111;hamilton 1 pieces = 1305.00 EUR N;
+;238633-1473;hamilton 1 pieces = 549.00 EUR N;
+;96424-02;hamilton 1 pieces = 40.50 EUR N;
+;35083;hamilton 1 pieces = 22.50 EUR N;

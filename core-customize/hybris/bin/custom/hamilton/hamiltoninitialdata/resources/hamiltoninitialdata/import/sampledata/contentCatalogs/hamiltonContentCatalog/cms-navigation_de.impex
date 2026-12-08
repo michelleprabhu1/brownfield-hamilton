@@ -1,0 +1,208 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# German localization for cms-navigation.impex. Hamilton is a DE/German-only storefront (US_003)
+# so this companion file supplies the customer-facing display text: linkName[lang=de] on
+# CMSLinkComponent (NOT the internal-only 'name' field) and title[lang=de] on CMSNavigationNode
+# (NOT 'name') - both conventions confirmed already in use by this project's own
+# sampledata/contentCatalogs/hamiltonContentCatalog/cms-content_de.impex (lines ~21 and ~53).
+# Must be imported after cms-navigation.impex (same ordering convention as cms-content.impex /
+# cms-content_de.impex).
+
+$contentCatalog=hamiltonContentCatalog
+$contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Staged])[default=$contentCatalog:Staged]
+$lang=de
+
+# CMSLinkComponent German display names - Products & Services category links
+UPDATE CMSLinkComponent;$contentCV[unique=true];uid[unique=true];linkName[lang=$lang]
+;;AutomatedLiquidHandlingCategoryLink;Automatisierte Flüssigkeitshandhabung
+;;MicrolabPrepCategoryLink;Microlab Prep
+;;MicrolabNimbusCategoryLink;Microlab NIMBUS
+;;MicrolabStarCategoryLink;Microlab STAR
+;;MicrolabStarVCategoryLink;Microlab STAR V
+;;MicrolabVantageCategoryLink;Microlab VANTAGE
+;;PreconfiguredSolutionsCategoryLink;Vorkonfigurierte Lösungen
+;;IntegratedDevicesCategoryLink;Integrierte Geräte
+;;TemperatureControlCategoryLink;Temperaturregelung
+;;ShakingCentrifugationCategoryLink;Schütteln & Zentrifugation
+;;ReadingMonitoringCategoryLink;Lesen & Überwachen
+;;VacuumPositivePressureCategoryLink;Vakuum & Überdruck
+;;PipettingAccessoriesCategoryLink;Pipettierzubehör
+;;PlateHandlingSealingCategoryLink;Plattenhandhabung & Versiegelung
+;;BenchtopHandheldSolutionsCategoryLink;Tischgeräte & Handgeräte-Lösungen
+;;DiluterDispensersCategoryLink;Diluter-Dispenser
+;;PipettingCategoryLink;Pipettieren
+;;BarcodeReadingCategoryLink;Barcode-Lesegeräte
+;;CappingDecappingCategoryLink;Verschließen & Entkappen
+;;GeneralLabEquipmentCategoryLink;Allgemeine Laborausrüstung
+;;ConsumablesLabwareAccessoriesCategoryLink;Verbrauchsmaterial, Laborgeräte & Zubehör
+;;CoreTipsCategoryLink;CO-RE & CO-RE II Spitzen
+;;TipBoxesCategoryLink;Spitzenboxen
+;;ReagentReservoirsCategoryLink;Reagenzienreservoirs
+;;PlatesTubesCapsCategoryLink;Platten, Röhrchen & Verschlüsse
+;;AutomationAccessoriesCategoryLink;Automatisierungszubehör
+;;SealingConsumablesCategoryLink;Versiegelungsmaterial
+;;LabSyringesCategoryLink;Laborspritzen
+;;SyringeTypeCategoryLink;Spritzentyp
+;;SyringeSeriesCategoryLink;Spritzenserie
+;;SyringeApplicationsCategoryLink;Spritzenanwendungen
+;;SyringeAccessoriesCategoryLink;Spritzenzubehör
+;;SyringeCareCleaningCategoryLink;Spritzenpflege & -reinigung
+;;LabNeedlesCategoryLink;Laborkanülen
+;;LuerLockNeedlesCategoryLink;Luer-Lock-Kanülen
+;;MetalHubNeedlesCategoryLink;Kanülen mit Metallansatz
+;;KelFHubNeedlesCategoryLink;Kel-F-Ansatzkanülen
+;;RemovableNeedlesCategoryLink;Abnehmbare Kanülen
+;;SpecialtyNeedlesCategoryLink;Spezialkanülen
+;;NeedleCleaningCategoryLink;Kanülenreinigung
+;;HplcColumnsCategoryLink;HPLC-Säulen
+;;ReversedPhaseColumnsCategoryLink;Umkehrphase
+;;AnionExchangeColumnsCategoryLink;Anionenaustausch
+;;CationExchangeColumnsCategoryLink;Kationenaustausch
+;;IonExclusionColumnsCategoryLink;Ionenausschluss
+;;BuildYourOwnColumnCategoryLink;HPLC-Säule selbst konfigurieren
+;;GcSeptaCategoryLink;Septen für die Gaschromatographie
+;;ThreeLayerSeptaCategoryLink;Dreischichtig
+;;HighTemperatureSeptaCategoryLink;Hochtemperatur
+;;LongLifeSeptaCategoryLink;Langlebig
+;;LowBleedSeptaCategoryLink;Niedrige Ausgasung
+;;ValvesFittingsTubingCategoryLink;Ventile, Fittings & Schläuche
+;;ValvesCategoryLink;Ventile
+;;FittingsCategoryLink;Fittings
+;;TubingAssembliesCategoryLink;Schlauchbaugruppen
+;;SensorsProcessAnalyticsCategoryLink;Sensoren für die Prozessanalytik
+;;GlucoseSensorsCategoryLink;Glukosesensoren
+;;DissolvedOxygenSensorsCategoryLink;Sauerstoffsensoren
+;;PhSensorsCategoryLink;pH-Sensoren
+;;CellDensitySensorsCategoryLink;Zelldichtesensoren
+;;ConductivitySensorsCategoryLink;Leitfähigkeitssensoren
+;;OrpSensorsCategoryLink;ORP-Sensoren
+;;SingleUseSensorsCategoryLink;Einwegsensoren
+;;SoftwareCategoryLink;Software
+;;VenusSoftwareCategoryLink;VENUS-Software
+;;RevolutionSoftwareCategoryLink;Revolution-Software
+;;HamiltonApisCategoryLink;Hamilton-APIs
+;;ServicesTrainingCategoryLink;Dienstleistungen & Schulungen
+;;PipettingExcellenceProgramCategoryLink;Hamilton Pipettier-Excellence-Programm
+;;IntegratedSolutionsTrainingCategoryLink;Schulung für integrierte Lösungen
+;;TechnicalSupportServiceContractsCategoryLink;Technischer Support & Serviceverträge
+;;CustomerTrainingCategoryLink;Kundenschulung
+
+# CMSLinkComponent German display names - non-commerce top-level nav shell links
+UPDATE CMSLinkComponent;$contentCV[unique=true];uid[unique=true];linkName[lang=$lang]
+;;ApplicationsLink;Anwendungen
+;;KnowledgeCenterLink;Wissenszentrum
+;;PartneringLink;Partnerschaften
+;;CompanyLink;Unternehmen
+
+# CMSLinkComponent German display names - footer links
+UPDATE CMSLinkComponent;$contentCV[unique=true];uid[unique=true];linkName[lang=$lang]
+;;ResourceCenterLink;Ressourcenzentrum
+;;NeedHelpLink;Brauchen Sie Hilfe? Sprechen Sie mit unseren Experten
+;;ServicesLink;Dienstleistungen
+;;AboutUsLink;Über Hamilton
+;;NewsLink;Neuigkeiten
+;;CareersLink;Karriere
+;;PrivacyCookiePolicyLink;Datenschutz- & Cookie-Richtlinie
+;;TermsOfUseLink;Nutzungsbedingungen
+;;GeneralTermsConditionsLink;Allgemeine Geschäftsbedingungen
+
+# CMSNavigationNode German titles - top-level header/footer roots and shell entries
+UPDATE CMSNavigationNode;$contentCV[unique=true];uid[unique=true];title[lang=$lang]
+;;HamiltonSiteRootNode;Hamilton Website
+;;HamiltonMainNavNode;Hauptnavigation
+;;HamiltonFooterNavNode;Fußnavigation
+;;ProductsServicesNavNode;Produkte & Services
+;;ApplicationsNavNode;Anwendungen
+;;KnowledgeCenterNavNode;Wissenszentrum
+;;PartneringNavNode;Partnerschaften
+;;CompanyNavNode;Unternehmen
+
+# CMSNavigationNode German titles - Products & Services category nodes (top-level + sub-family)
+UPDATE CMSNavigationNode;$contentCV[unique=true];uid[unique=true];title[lang=$lang]
+;;AutomatedLiquidHandlingNavNode;Automatisierte Flüssigkeitshandhabung
+;;MicrolabPrepNavNode;Microlab Prep
+;;MicrolabNimbusNavNode;Microlab NIMBUS
+;;MicrolabStarNavNode;Microlab STAR
+;;MicrolabStarVNavNode;Microlab STAR V
+;;MicrolabVantageNavNode;Microlab VANTAGE
+;;PreconfiguredSolutionsNavNode;Vorkonfigurierte Lösungen
+;;IntegratedDevicesNavNode;Integrierte Geräte
+;;TemperatureControlNavNode;Temperaturregelung
+;;ShakingCentrifugationNavNode;Schütteln & Zentrifugation
+;;ReadingMonitoringNavNode;Lesen & Überwachen
+;;VacuumPositivePressureNavNode;Vakuum & Überdruck
+;;PipettingAccessoriesNavNode;Pipettierzubehör
+;;PlateHandlingSealingNavNode;Plattenhandhabung & Versiegelung
+;;BenchtopHandheldSolutionsNavNode;Tischgeräte & Handgeräte-Lösungen
+;;DiluterDispensersNavNode;Diluter-Dispenser
+;;PipettingNavNode;Pipettieren
+;;BarcodeReadingNavNode;Barcode-Lesegeräte
+;;CappingDecappingNavNode;Verschließen & Entkappen
+;;GeneralLabEquipmentNavNode;Allgemeine Laborausrüstung
+;;ConsumablesLabwareAccessoriesNavNode;Verbrauchsmaterial, Laborgeräte & Zubehör
+;;CoreTipsNavNode;CO-RE & CO-RE II Spitzen
+;;TipBoxesNavNode;Spitzenboxen
+;;ReagentReservoirsNavNode;Reagenzienreservoirs
+;;PlatesTubesCapsNavNode;Platten, Röhrchen & Verschlüsse
+;;AutomationAccessoriesNavNode;Automatisierungszubehör
+;;SealingConsumablesNavNode;Versiegelungsmaterial
+;;LabSyringesNavNode;Laborspritzen
+;;SyringeTypeNavNode;Spritzentyp
+;;SyringeSeriesNavNode;Spritzenserie
+;;SyringeApplicationsNavNode;Spritzenanwendungen
+;;SyringeAccessoriesNavNode;Spritzenzubehör
+;;SyringeCareCleaningNavNode;Spritzenpflege & -reinigung
+;;LabNeedlesNavNode;Laborkanülen
+;;LuerLockNeedlesNavNode;Luer-Lock-Kanülen
+;;MetalHubNeedlesNavNode;Kanülen mit Metallansatz
+;;KelFHubNeedlesNavNode;Kel-F-Ansatzkanülen
+;;RemovableNeedlesNavNode;Abnehmbare Kanülen
+;;SpecialtyNeedlesNavNode;Spezialkanülen
+;;NeedleCleaningNavNode;Kanülenreinigung
+;;HplcColumnsNavNode;HPLC-Säulen
+;;ReversedPhaseColumnsNavNode;Umkehrphase
+;;AnionExchangeColumnsNavNode;Anionenaustausch
+;;CationExchangeColumnsNavNode;Kationenaustausch
+;;IonExclusionColumnsNavNode;Ionenausschluss
+;;BuildYourOwnColumnNavNode;HPLC-Säule selbst konfigurieren
+;;GcSeptaNavNode;Septen für die Gaschromatographie
+;;ThreeLayerSeptaNavNode;Dreischichtig
+;;HighTemperatureSeptaNavNode;Hochtemperatur
+;;LongLifeSeptaNavNode;Langlebig
+;;LowBleedSeptaNavNode;Niedrige Ausgasung
+;;ValvesFittingsTubingNavNode;Ventile, Fittings & Schläuche
+;;ValvesNavNode;Ventile
+;;FittingsNavNode;Fittings
+;;TubingAssembliesNavNode;Schlauchbaugruppen
+;;SensorsProcessAnalyticsNavNode;Sensoren für die Prozessanalytik
+;;GlucoseSensorsNavNode;Glukosesensoren
+;;DissolvedOxygenSensorsNavNode;Sauerstoffsensoren
+;;PhSensorsNavNode;pH-Sensoren
+;;CellDensitySensorsNavNode;Zelldichtesensoren
+;;ConductivitySensorsNavNode;Leitfähigkeitssensoren
+;;OrpSensorsNavNode;ORP-Sensoren
+;;SingleUseSensorsNavNode;Einwegsensoren
+;;SoftwareNavNode;Software
+;;VenusSoftwareNavNode;VENUS-Software
+;;RevolutionSoftwareNavNode;Revolution-Software
+;;HamiltonApisNavNode;Hamilton-APIs
+;;ServicesTrainingNavNode;Dienstleistungen & Schulungen
+;;PipettingExcellenceProgramNavNode;Hamilton Pipettier-Excellence-Programm
+;;IntegratedSolutionsTrainingNavNode;Schulung für integrierte Lösungen
+;;TechnicalSupportServiceContractsNavNode;Technischer Support & Serviceverträge
+;;CustomerTrainingNavNode;Kundenschulung
+
+# CMSNavigationNode German titles - footer leaf nodes
+UPDATE CMSNavigationNode;$contentCV[unique=true];uid[unique=true];title[lang=$lang]
+;;ResourceCenterNavNode;Ressourcenzentrum
+;;NeedHelpNavNode;Brauchen Sie Hilfe? Sprechen Sie mit unseren Experten
+;;ServicesNavNode;Dienstleistungen
+;;AboutUsNavNode;Über Hamilton
+;;NewsNavNode;Neuigkeiten
+;;CareersNavNode;Karriere
+;;PrivacyCookiePolicyNavNode;Datenschutz- & Cookie-Richtlinie
+;;TermsOfUseNavNode;Nutzungsbedingungen
+;;GeneralTermsConditionsNavNode;Allgemeine Geschäftsbedingungen
+

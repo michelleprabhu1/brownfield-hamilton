@@ -1,0 +1,42 @@
+.hamilton-product-classification__title {
+  margin: 0 0 1rem 0;
+}
+
+.hamilton-product-classification__columns {
+  // Native CSS multi-column flow rather than manually splitting the classification list in
+  // TypeScript - simpler, and each group is kept intact (not split across columns) via
+  // `break-inside: avoid` below.
+  // column-count: 2;
+  // column-gap: 2rem;
+
+  @media (max-width: 767.98px) {
+    column-count: 1;
+  }
+}
+
+.hamilton-product-classification__group {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+
+.hamilton-product-classification__group-title {
+  margin: 0 0 0.5rem 0;
+  color: var(--cx-color-secondary);
+}
+
+.hamilton-product-classification__feature-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.35rem;
+  margin: 0;
+}
+
+.hamilton-product-classification__feature-name {
+  font-weight: 600;
+}
+
+.hamilton-product-classification__feature-value {
+  margin: 0;
+  color: var(--cx-color-secondary);
+}

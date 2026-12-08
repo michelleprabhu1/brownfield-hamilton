@@ -1,0 +1,61 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Import CMS content for the site (responsive variant)
+#
+# BUG FIX companion file: added alongside cms-responsive-content.impex's rewrite (see that
+# file's header comment for the full root-cause writeup). isResponsive()=true means
+# InitialDataSystemSetup's content-catalog language-variant auto-discovery looks for
+# "cms-responsive-content_<lang>.impex", not "cms-content_<lang>.impex" - so without this file,
+# the German title translations below were unreachable in a real (responsive) initialization
+# even though cms-content_de.impex already defined them. Content mirrored 1:1 from
+# cms-content_de.impex; keep both in sync if either changes. hamiltonContentCatalog is de/EUR
+# primary (per catalog.impex $languages=de,en, US_003 scope), so this file matters most in
+# practice.
+#
+
+$contentCatalog=hamiltonContentCatalog
+$contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Staged])[default=$contentCatalog:Staged]
+
+# Language
+$lang=de
+
+# Content Pages
+UPDATE ContentPage;$contentCV[unique=true];uid[unique=true];title[lang=$lang]
+ ;;account;"Ihr Konto"
+ ;;add-edit-address;"Adresse hinzufügen/bearbeiten"
+ ;;address-book;"Adressbuch"
+ ;;cartPage;"Ihr Einkaufskorb"
+ ;;checkout-login;"Zur Kasse gehen"
+ ;;homepage;"Homepage"
+ ;;login;"Anmelden"
+ ;;multiStepCheckoutSummaryPage;"Kasse"
+ ;;notFound;"Nicht gefunden"
+ ;;order;"Bestelldetails"
+ ;;orderConfirmationPage;"Bestellbestätigung"
+ ;;orders;"Bestellverlauf"
+ ;;payment-details;"Zahlungsdetails"
+ ;;profile;"Profil"
+ ;;searchEmpty;"Keine Ergebnisse"
+ ;;storefinderPage;"Händlersuche"
+ ;;updatePassword;"Vergessenes Kennwort aktualisieren"
+
+# Copied from powertoolsContentCatalog per user request (merge missing pages), 2026-08-31.
+# Mirrors cms-content_de.impex's identical addition - see that file's comment for the
+# unitLevelOrders exclusion note.
+ ;;importCSVSavedCartPage;"Gespeicherten Warenkorb importieren"
+ ;;my-quotes;"Angebote"
+ ;;my-replenishment-cancel-confirmation;"Bestätigung der Nachbestellungsstornierung"
+ ;;my-replenishment-details;"Nachbestelldetails"
+ ;;my-replenishment-orders;"Nachbestellungen"
+ ;;order-approval-dashboard;"Seite ""Bestellgenehmigungsdashboard"""
+ ;;order-approval-details;"Seite ""Bestellgenehmigungsdashboard"""
+ ;;quickOrderPage;"Schnellbestellung"
+ ;;quote-detail;"Details zu meinen Angeboten"
+ ;;quoteEditPage;"Angebotsbearbeitung"
+ ;;replenishmentConfirmationPage;"Nachbestellungsbestätigung"
+ ;;saved-carts;"Gespeicherte Warenkörbe"
+ ;;savedCartDetailsPage;"Details des gespeicherten Warenkorbs"
+ ;;searchAdvancedEmpty;"Bestellformulare"
+ ;;searchGrid;"Seite ""Suchergebnisraster"""

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+--><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+        	
+    
+    <extension abstractclassprefix="Generated" classprefix="HamiltonCore" managername="HamiltonCoreManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="hamiltoncore">
+                		
+        
+        <!-- you should add all required extensions to this list, except platform 
+			extensions which are automatically required -->
+                		
+        
+        <requires-extension name="acceleratorcms"/>
+
+        <!-- Real-time ERP tax lookup (SAP CPI -> D365): destinationService (apiregistryservices) and
+             integrationRestTemplateFactory (outboundservices) back com.hamilton.core.externaltax.impl.
+             CpiErpTaxLookupService. Both extensions are already project-registered in
+             config/localextensions.xml, but hamiltoncore's own Java code needs them declared here too in
+             order to compile against them. -->
+        <requires-extension name="apiregistryservices"/>
+        <requires-extension name="outboundservices"/>
+
+
+        <coremodule generated="true" manager="com.hamilton.core.jalo.HamiltonCoreManager" packageroot="com.hamilton.core"/>
+                		
+        
+        		
+	
+    
+    </extension>
+        
+
+</extensioninfo>

@@ -1,0 +1,119 @@
+<nav
+  [attr.aria-label]="navAriaLabel"
+  [class.is-hover-suppressed]="hoverSuppressed"
+  (keydown.escape)="close()"
+>
+  <ul class="top-level-menu" role="menubar">
+    <!-- LEVEL 1: Main Navigation Items (always visible) -->
+    <li
+      *ngFor="let level1 of node?.children; let i = index"
+      class="nav-level-1"
+      [class.is-open]="openIndex === i"
+      (mouseenter)="onLevel1Enter(level1)"
+      (mouseleave)="onLevel1Leave(i)"
+    >
+      <!-- Level 1: Menu Button (has children) -->
+      <button
+        *ngIf="hasChildren(level1); else level1Link"
+        type="button"
+        class="menu-button level-1-btn"
+        aria-haspopup="true"
+        [attr.aria-expanded]="openIndex === i"
+        (click)="toggleLevel1(i, level1)"
+      >
+        {{ level1.title }}
+      </button>
+
+      <!-- Level 1: Simple Link (no children) -->
+      <ng-template #level1Link>
+        <cx-generic-link
+          [url]="level1.url ?? ''"
+          [target]="getTarget(level1)"
+          [class]="'nav-link level-1-link'"
+          (click)="onLinkClick()"
+        >
+          {{ level1.title }}
+        </cx-generic-link>
+      </ng-template>
+
+      <!-- MEGA MENU PANEL: Level 2 & 3 (hidden until Level 1 hover) -->
+      <div class="mega-menu-wrapper" *ngIf="hasChildren(level1)">
+        <div class="mega-menu-panel">
+          <div class="menu-level-2-column">
+            <ul class="level-2-list" role="menu">
+              <li
+                *ngFor="let level2 of level1.children; let j = index"
+                class="nav-level-2-item"
+                [class.has-children]="hasChildren(level2)"
+                [class.is-active]="activeLevel2 === j"
+                (mouseenter)="onLevel2Enter(level2, j)"
+              >
+                <!-- Level 2: Heading (has Level 3 children) -->
+                <h4 *ngIf="hasChildren(level2)" class="menu-heading level-2-heading">
+                  {{ level2.title }}
+                </h4>
+
+                <!-- Level 2: Link (no Level 3 children) -->
+                <cx-generic-link
+                  *ngIf="!hasChildren(level2)"
+                  [url]="level2.url ?? ''"
+                  [target]="getTarget(level2)"
+                  [class]="'menu-link level-2-link'"
+                  (click)="onLinkClick()"
+                >
+                  {{ level2.title }}
+                </cx-generic-link>
+
+                <!-- LEVEL 3: Submenu (shown in the Level 3 area for the active Level 2 item) -->
+                <div class="level-3-submenu" *ngIf="hasChildren(level2)">
+                  <ul class="level-3-list" role="menu">
+                    <li *ngFor="let level3 of level2.children" class="nav-level-3-item">
+                      <cx-generic-link
+                        [url]="level3.url ?? ''"
+                        [target]="getTarget(level3)"
+                        [class]="'menu-link level-3-link'"
+                        (click)="onLinkClick()"
+                      >
+                        {{ level3.title }}
+                      </cx-generic-link>
+                    </li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- LEVEL 3 AREA: Level 3 submenus are positioned into this space -->
+          <div class="menu-level-3-area" aria-hidden="true"></div>
+          <!-- BANNER COLUMN: Custom promo banner(s), last column of the panel -->
+          <aside
+            *ngIf="getPromos(level1, i) as promos"
+            class="menu-banner-column"
+            [class.is-empty]="!promos.length"
+          >
+            <cx-generic-link
+              *ngFor="let promo of promos"
+              [url]="promo.href"
+              [class]="'mega-menu-banner'"
+              (click)="onLinkClick()"
+            >
+              <img
+                *ngIf="promo.imageUrl"
+                class="mega-menu-banner__image"
+                [src]="promo.imageUrl"
+                [alt]="promo.title"
+                loading="lazy"
+                (error)="onPromoImageError($event)"
+              />
+              <span class="mega-menu-banner__body">
+                <span class="mega-menu-banner__title">{{ promo.title }}</span>
+                <span class="mega-menu-banner__blurb">{{ promo.blurb }}</span>
+                <span class="mega-menu-banner__cta">{{ promo.cta }}</span>
+              </span>
+            </cx-generic-link>
+          </aside>
+        </div>
+      </div>
+    </li>
+  </ul>
+</nav>

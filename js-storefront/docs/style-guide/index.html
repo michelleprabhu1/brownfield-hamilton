@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamilton Storefront — Style Guide (powertools-spa)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — mirrors src/styles/theme/_root.scss
+       Source of truth: SCSS file; this file is a derived copy.
+       ============================================================ */
+    :root {
+      /* --- Brand Colors --- */
+      --color-primary-navy:        #1c2d57;
+      --color-primary-navy-rgb:    28, 45, 87;
+      --color-primary-green:       #00f091;
+      --color-primary-green-rgb:   0, 240, 145;
+      --color-primary-green-dark:  #00727a;
+      --color-primary-green-dark-rgb: 0, 114, 122;
+      --color-secondary-yellow:    #eeaf21;
+      --color-secondary-yellow-rgb: 238, 175, 33;
+
+      /* --- Neutral Colors --- */
+      --color-neutral-white:       #ffffff;
+      --color-neutral-black:       #000000;
+      --color-neutral-gray-50:     #f9fafa;
+      --color-neutral-gray-100:    #efefef;
+      --color-neutral-gray-300:    #bcbdbd;
+      --color-neutral-gray-700:    #4b5563;
+      --color-neutral-gray-800:    #374151;
+
+      /* --- Semantic / Status Colors --- */
+      --color-success:             #10b981;
+      --color-success-light:       #d1fae5;
+      --color-success-dark:        #065f46;
+      --color-warning:             #f59e0b;
+      --color-warning-light:       #fef3c7;
+      --color-warning-dark:        #92400e;
+      --color-error:               #ef4444;
+      --color-error-light:         #fee2e2;
+      --color-error-dark:          #7f1d1d;
+      --color-info:                #3b82f6;
+      --color-info-light:          #dbeafe;
+      --color-info-dark:           #1e3a8a;
+
+      /* --- Focus & Interactive States --- */
+      --focus-ring-color:          var(--color-primary-green);
+      --focus-ring-width:          4px;
+      --focus-ring-offset:         1px;
+      --opacity-disabled:          0.3;
+      --opacity-hover:             0.8;
+      --opacity-active:            0.9;
+
+      /* --- Typography — Font Families --- */
+      --font-family-primary:       'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-family-mono:          'Menlo', 'Monaco', 'Courier New', monospace;
+
+      /* --- Typography — Sizes --- */
+      --font-size-xs:   0.9375rem;   /* 15px */
+      --font-size-sm:   0.875rem;    /* 14px */
+      --font-size-base: 1rem;        /* 16px */
+      --font-size-lg:   1.0625rem;   /* 17px */
+      --font-size-xl:   1.125rem;    /* 18px */
+      --font-size-2xl:  1.5rem;      /* 24px */
+      --font-size-3xl:  1.875rem;    /* 30px */
+      --font-size-4xl:  2.25rem;     /* 36px */
+
+      /* --- Typography — Weights --- */
+      --font-weight-light:    300;
+      --font-weight-normal:   400;
+      --font-weight-semibold: 600;
+      --font-weight-bold:     700;
+
+      /* --- Typography — Line Heights --- */
+      --line-height-tight:   1.2;
+      --line-height-normal:  1.4;
+      --line-height-relaxed: 1.6;
+      --line-height-loose:   1.8;
+
+      /* --- Typography — Letter Spacing --- */
+      --letter-spacing-tight:  -0.025em;
+      --letter-spacing-normal: 0;
+      --letter-spacing-wide:   0.05em;
+
+      /* --- Spacing Scale (8px base) --- */
+      --space-0:  0;
+      --space-1:  0.25rem;   /*  4px */
+      --space-2:  0.5rem;    /*  8px */
+      --space-3:  0.75rem;   /* 12px */
+      --space-4:  1rem;      /* 16px */
+      --space-5:  1.25rem;   /* 20px */
+      --space-6:  1.5rem;    /* 24px */
+      --space-8:  2rem;      /* 32px */
+      --space-10: 2.5rem;    /* 40px */
+      --space-12: 3rem;      /* 48px */
+      --space-16: 4rem;      /* 64px */
+      --space-20: 5rem;      /* 80px */
+      --space-24: 6rem;      /* 96px */
+
+      /* --- Named Padding / Margin / Gap --- */
+      --padding-xs: var(--space-2);
+      --padding-sm: var(--space-4);
+      --padding-md: var(--space-6);
+      --padding-lg: var(--space-8);
+      --padding-xl: var(--space-10);
+
+      --margin-xs: var(--space-2);
+      --margin-sm: var(--space-4);
+      --margin-md: var(--space-6);
+      --margin-lg: var(--space-8);
+      --margin-xl: var(--space-12);
+
+      --gap-xs: var(--space-2);
+      --gap-sm: var(--space-4);
+      --gap-md: var(--space-6);
+      --gap-lg: var(--space-8);
+      --gap-xl: var(--space-12);
+
+      /* --- Breakpoints --- */
+      --breakpoint-sm:  640px;
+      --breakpoint-md:  768px;
+      --breakpoint-lg:  1024px;
+      --breakpoint-xl:  1280px;
+      --breakpoint-2xl: 1536px;
+      --breakpoint-3xl: 1920px;
+
+      /* --- Container Widths --- */
+      --container-default: 1200px;
+      --container-narrow:   960px;
+      --container-wide:    1400px;
+      --grid-columns: 12;
+      --grid-gap: var(--gap-md);
+
+      /* --- Border Radius --- */
+      --radius-none: 0;
+      --radius-sm:   0.25rem;   /*  4px */
+      --radius-base: 0.375rem;  /*  6px */
+      --radius-md:   0.5rem;    /*  8px */
+      --radius-lg:   0.75rem;   /* 12px */
+      --radius-xl:   1rem;      /* 16px */
+      --radius-2xl:  1.5rem;    /* 24px */
+      --radius-full: 9999px;
+
+      /* --- Border Widths / Colors --- */
+      --border-width-0: 0;
+      --border-width-1: 1px;
+      --border-width-2: 2px;
+      --border-width-4: 4px;
+
+      --border-color-default: var(--color-neutral-gray-300);
+      --border-color-light:   var(--color-neutral-gray-100);
+      --border-color-dark:    var(--color-neutral-gray-800);
+
+      /* --- Shadows --- */
+      --shadow-none: none;
+      --shadow-sm:   0 1px 2px 0 rgba(0,0,0,0.05);
+      --shadow-base: 0 1px 3px 0 rgba(0,0,0,0.10);
+      --shadow-md:   0 4px 6px -1px rgba(0,0,0,0.10);
+      --shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.10);
+      --shadow-xl:   0 20px 25px -5px rgba(0,0,0,0.10);
+      --shadow-2xl:  0 25px 50px -12px rgba(0,0,0,0.25);
+
+      /* --- Z-Index Scale --- */
+      --z-index-hide:            -1;
+      --z-index-base:             0;
+      --z-index-docked:          10;
+      --z-index-dropdown:        20;
+      --z-index-sticky:          20;
+      --z-index-fixed:           30;
+      --z-index-modal-backdrop:  40;
+      --z-index-modal:           50;
+      --z-index-popover:         60;
+      --z-index-tooltip:         70;
+      --z-index-notification:    80;
+
+      /* --- Motion / Transitions --- */
+      --duration-fast:   100ms;
+      --duration-base:   200ms;
+      --duration-slow:   300ms;
+      --duration-slower: 500ms;
+
+      --easing-linear: linear;
+      --easing-in:     cubic-bezier(0.4, 0, 1, 1);
+      --easing-out:    cubic-bezier(0, 0, 0.2, 1);
+      --easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+      --transition-fast: all 100ms linear;
+      --transition-base: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       STYLE GUIDE SHELL STYLES (not part of the design system)
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family-primary);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-normal);
+      color: var(--color-neutral-gray-800);
+      background-color: var(--color-neutral-gray-50);
+    }
+
+    /* Side nav */
+    .sg-sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px;
+      height: 100vh;
+      background-color: var(--color-primary-navy);
+      overflow-y: auto;
+      padding: var(--space-6) 0;
+      z-index: var(--z-index-fixed);
+    }
+    .sg-sidebar-logo {
+      padding: 0 var(--space-6) var(--space-6);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: var(--space-4);
+    }
+    .sg-sidebar-logo h2 {
+      color: var(--color-primary-green);
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-tight);
+    }
+    .sg-sidebar-logo p {
+      color: rgba(255,255,255,0.5);
+      font-size: var(--font-size-sm);
+      margin-top: var(--space-1);
+    }
+    .sg-sidebar nav a {
+      display: block;
+      padding: var(--space-2) var(--space-6);
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      transition: var(--transition-fast);
+      border-left: 3px solid transparent;
+    }
+    .sg-sidebar nav a:hover,
+    .sg-sidebar nav a.active {
+      color: var(--color-primary-green);
+      border-left-color: var(--color-primary-green);
+      background: rgba(0, 240, 145, 0.06);
+    }
+    .sg-sidebar-section-label {
+      padding: var(--space-4) var(--space-6) var(--space-1);
+      color: rgba(255,255,255,0.35);
+      font-size: 0.6875rem;
+      font-weight: var(--font-weight-bold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Switch banner */
+    .sg-switch-banner {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(0,240,145,0.2);
+      border-radius: var(--radius-md);
+      margin: 0 var(--space-4) var(--space-4);
+      padding: var(--space-3) var(--space-4);
+    }
+    .sg-switch-banner p {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.6875rem;
+      margin-bottom: var(--space-2);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: var(--font-weight-semibold);
+    }
+    .sg-switch-banner a {
+      display: block;
+      color: rgba(255,255,255,0.6);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      text-decoration: none;
+      padding: var(--space-1) 0;
+      border-left: none !important;
+      background: none !important;
+    }
+    .sg-switch-banner a:hover { color: var(--color-primary-green); }
+    .sg-switch-banner a.sg-active-guide {
+      color: var(--color-primary-green);
+      font-weight: var(--font-weight-bold);
+    }
+
+    /* Main content */
+    .sg-main {
+      margin-left: 240px;
+      padding: var(--space-8) var(--space-10);
+      max-width: calc(var(--container-wide) - 240px);
+    }
+
+    /* Section headers */
+    .sg-section {
+      margin-bottom: var(--space-16);
+      scroll-margin-top: var(--space-8);
+    }
+    .sg-section-title {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-primary-navy);
+      border-bottom: 2px solid var(--color-primary-green);
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-8);
+    }
+    .sg-subsection-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-primary-navy);
+      margin-bottom: var(--space-4);
+      margin-top: var(--space-8);
+    }
+
+    /* Page hero */
+    .sg-hero {
+      background: linear-gradient(135deg, var(--color-primary-navy) 0%, #2d4a9e 100%);
+      border-radius: var(--radius-xl);
+      padding: var(--space-10) var(--space-12);
+      margin-bottom: var(--space-12);
+      color: var(--color-neutral-white);
+    }
+    .sg-hero h1 {
+      font-size: var(--font-size-4xl);
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-tight);
+      color: var(--color-neutral-white);
+    }
+    .sg-hero h1 span { color: var(--color-primary-green); }
+    .sg-hero p {
+      margin-top: var(--space-3);
+      color: rgba(255,255,255,0.7);
+      font-size: var(--font-size-lg);
+    }
+    .sg-meta-row {
+      display: flex; gap: var(--space-4); flex-wrap: wrap;
+      margin-top: var(--space-6);
+    }
+    .sg-meta-badge {
+      background: rgba(0, 240, 145, 0.15);
+      border: 1px solid var(--color-primary-green);
+      color: var(--color-primary-green);
+      border-radius: var(--radius-full);
+      padding: var(--space-1) var(--space-4);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Specimen container */
+    .sg-specimen {
+      background: var(--color-neutral-white);
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      margin-bottom: var(--space-4);
+    }
+    .sg-specimen--dark { background: var(--color-primary-navy); }
+    .sg-specimen--gray { background: var(--color-neutral-gray-100); }
+
+    /* Token label */
+    .sg-token-name {
+      font-family: var(--font-family-mono);
+      font-size: var(--font-size-sm);
+      color: var(--color-neutral-gray-700);
+      margin-top: var(--space-2);
+    }
+
+    /* ============================================================
+       COLOR SWATCHES
+       ============================================================ */
+    .sg-color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: var(--gap-sm);
+    }
+    .sg-color-swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color-light); }
+    .sg-color-swatch__block { height: 80px; }
+    .sg-color-swatch__info { padding: var(--space-3); background: var(--color-neutral-white); }
+    .sg-color-swatch__name { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-neutral-gray-800); }
+    .sg-color-swatch__hex { font-family: var(--font-family-mono); font-size: 0.75rem; color: var(--color-neutral-gray-700); }
+
+    /* ============================================================
+       TYPOGRAPHY SCALE
+       ============================================================ */
+    .sg-type-row {
+      display: flex; align-items: baseline; gap: var(--space-6);
+      padding: var(--space-4) 0; border-bottom: 1px solid var(--border-color-light);
+    }
+    .sg-type-row:last-child { border-bottom: none; }
+    .sg-type-meta { min-width: 200px; font-family: var(--font-family-mono); font-size: 0.75rem; color: var(--color-neutral-gray-700); }
+
+    /* ============================================================
+       SPACING SCALE
+       ============================================================ */
+    .sg-space-row {
+      display: flex; align-items: center; gap: var(--space-4);
+      padding: var(--space-3) 0; border-bottom: 1px solid var(--border-color-light);
+    }
+    .sg-space-row:last-child { border-bottom: none; }
+    .sg-space-bar { background: var(--color-primary-green); height: 16px; border-radius: var(--radius-sm); flex-shrink: 0; }
+    .sg-space-meta { font-family: var(--font-family-mono); font-size: 0.75rem; color: var(--color-neutral-gray-700); min-width: 120px; }
+
+    /* ============================================================
+       RADIUS SHOWCASE
+       ============================================================ */
+    .sg-radius-grid { display: flex; gap: var(--gap-md); flex-wrap: wrap; align-items: flex-end; }
+    .sg-radius-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+    .sg-radius-box { width: 64px; height: 64px; background: var(--color-primary-navy); }
+
+    /* ============================================================
+       SHADOW SHOWCASE
+       ============================================================ */
+    .sg-shadow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--gap-md); }
+    .sg-shadow-item { background: var(--color-neutral-white); border-radius: var(--radius-lg); padding: var(--space-6); text-align: center; }
+
+    /* ============================================================
+       DESIGN SYSTEM COMPONENTS
+       ============================================================ */
+
+    /* --- Buttons --- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-family-primary); font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      padding: var(--padding-sm) var(--padding-md);
+      border-radius: var(--radius-md); letter-spacing: var(--letter-spacing-normal);
+      cursor: pointer; border: 2px solid transparent; transition: var(--transition-base);
+      text-decoration: none;
+    }
+    .btn:focus { outline: none; box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color), 0 0 0 calc(var(--focus-ring-width) + var(--focus-ring-offset)) #fff; }
+    .btn-primary   { background: var(--color-primary-navy); color: var(--color-neutral-white); border-color: var(--color-primary-navy); }
+    .btn-primary:hover { background: var(--color-primary-green); border-color: var(--color-primary-green); color: var(--color-primary-navy); }
+    .btn-secondary { background: transparent; color: var(--color-primary-navy); border-color: var(--color-primary-navy); }
+    .btn-secondary:hover { background: var(--color-primary-navy); color: var(--color-neutral-white); }
+    .btn-success   { background: var(--color-success); color: var(--color-neutral-white); border-color: var(--color-success); }
+    .btn-success:hover { background: var(--color-success-dark); border-color: var(--color-success-dark); }
+    .btn-danger    { background: var(--color-error); color: var(--color-neutral-white); border-color: var(--color-error); }
+    .btn-danger:hover  { background: var(--color-error-dark); border-color: var(--color-error-dark); }
+    .btn-link      { background: transparent; color: var(--color-primary-green-dark); border-color: transparent; text-decoration: underline; padding-left: 0; padding-right: 0; }
+    .btn-link:hover { opacity: var(--opacity-hover); }
+    .btn:disabled  { opacity: var(--opacity-disabled); cursor: not-allowed; }
+    .btn-sm        { font-size: var(--font-size-sm); padding: var(--space-2) var(--space-4); }
+    .btn-lg        { font-size: var(--font-size-xl); padding: var(--space-4) var(--space-8); }
+    .btn-group { display: flex; gap: var(--gap-sm); flex-wrap: wrap; align-items: center; }
+
+    /* --- Forms --- */
+    .form-group { margin-bottom: var(--space-6); }
+    .form-label { display: block; font-weight: var(--font-weight-semibold); color: var(--color-neutral-gray-800); margin-bottom: var(--space-2); }
+    .form-control {
+      width: 100%; padding: var(--padding-sm);
+      border: var(--border-width-1) solid var(--border-color-default);
+      border-radius: var(--radius-md); font-family: var(--font-family-primary);
+      font-size: var(--font-size-base); color: var(--color-neutral-gray-800);
+      background: var(--color-neutral-white); transition: var(--transition-base); outline: none;
+    }
+    .form-control::placeholder { color: var(--color-neutral-gray-700); }
+    .form-control:focus { border-color: var(--color-primary-green); box-shadow: 0 0 0 3px rgba(0, 240, 145, 0.15); }
+    .form-control:disabled { background: var(--color-neutral-gray-50); color: var(--color-neutral-gray-700); cursor: not-allowed; }
+    .form-control.is-error { border-color: var(--color-error); }
+    .form-control.is-success { border-color: var(--color-success); }
+    .form-hint { font-size: var(--font-size-sm); color: var(--color-neutral-gray-700); margin-top: var(--space-1); }
+    .form-error-msg { font-size: var(--font-size-sm); color: var(--color-error); margin-top: var(--space-1); }
+    .form-check { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .form-check-input {
+      width: 18px; height: 18px; flex-shrink: 0;
+      border: 2px solid var(--color-neutral-gray-300); border-radius: var(--radius-sm);
+      appearance: none; cursor: pointer; background: var(--color-neutral-white); position: relative;
+    }
+    .form-check-input:checked { background: var(--color-primary-green); border-color: var(--color-primary-green); }
+    .form-check-input:checked::after { content: ''; position: absolute; top: 1px; left: 4px; width: 5px; height: 8px; border: 2px solid var(--color-primary-navy); border-top: none; border-left: none; transform: rotate(45deg); }
+    .form-check-label { font-size: var(--font-size-base); cursor: pointer; }
+
+    /* --- Cards --- */
+    .card { background: var(--color-neutral-white); border: 1px solid var(--border-color-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-base); padding: var(--padding-md); transition: var(--transition-base); margin-bottom: 0; }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-primary-navy); margin-bottom: var(--space-2); }
+    .card-text { color: var(--color-neutral-gray-700); line-height: var(--line-height-relaxed); }
+    .card-footer { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-color-light); display: flex; justify-content: flex-end; gap: var(--gap-sm); }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap-md); }
+
+    /* --- Alerts --- */
+    .alert { border-radius: var(--radius-lg); border: 1px solid; padding: var(--padding-md); margin-bottom: var(--space-4); display: flex; align-items: flex-start; gap: var(--space-3); }
+    .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .alert-body { flex: 1; }
+    .alert-title { font-weight: var(--font-weight-semibold); margin-bottom: var(--space-1); }
+    .alert-success { background: var(--color-success-light); border-color: var(--color-success); color: var(--color-success-dark); }
+    .alert-warning { background: var(--color-warning-light); border-color: var(--color-warning); color: var(--color-warning-dark); }
+    .alert-danger  { background: var(--color-error-light);   border-color: var(--color-error);   color: var(--color-error-dark);   }
+    .alert-info    { background: var(--color-info-light);    border-color: var(--color-info);    color: var(--color-info-dark);    }
+
+    /* --- Badges --- */
+    .badge { display: inline-block; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); border-radius: var(--radius-full); padding: var(--space-1) var(--space-3); }
+    .badge-primary   { background: var(--color-primary-navy);  color: var(--color-neutral-white); }
+    .badge-green     { background: var(--color-primary-green); color: var(--color-primary-navy);  }
+    .badge-success   { background: var(--color-success);       color: var(--color-neutral-white); }
+    .badge-warning   { background: var(--color-warning);       color: var(--color-primary-navy);  }
+    .badge-danger    { background: var(--color-error);         color: var(--color-neutral-white); }
+    .badge-info      { background: var(--color-info);          color: var(--color-neutral-white); }
+    .badge-outline   { background: transparent; border: 1px solid var(--color-primary-navy); color: var(--color-primary-navy); }
+    .badge-group     { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+    /* --- Navigation --- */
+    .nav-demo { background: var(--color-primary-navy); padding: var(--padding-md) var(--padding-lg); border-radius: var(--radius-lg); display: flex; align-items: center; gap: var(--space-2); }
+    .nav-demo a { color: rgba(255,255,255,0.8); font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); text-decoration: none; transition: var(--transition-base); }
+    .nav-demo a:hover { background: var(--color-primary-green); color: var(--color-primary-navy); }
+    .nav-demo a.active { background: var(--color-primary-green); color: var(--color-primary-navy); }
+    .nav-brand { color: var(--color-neutral-white); font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); margin-right: auto; text-decoration: none; }
+
+    /* --- Table --- */
+    .table-wrapper { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border-color-light); }
+    table.sg-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-base); }
+    .sg-table thead { background: var(--color-neutral-gray-50); border-bottom: 2px solid var(--border-color-default); }
+    .sg-table th { font-weight: var(--font-weight-bold); color: var(--color-primary-navy); padding: var(--padding-md); text-align: left; }
+    .sg-table td { padding: var(--padding-md); border-bottom: 1px solid var(--border-color-light); color: var(--color-neutral-gray-800); }
+    .sg-table tbody tr:last-child td { border-bottom: none; }
+    .sg-table tbody tr:hover td { background: var(--color-neutral-gray-50); }
+
+    /* --- Pagination --- */
+    .pagination { display: flex; gap: var(--gap-xs); list-style: none; }
+    .page-link { display: flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border-color-default); border-radius: var(--radius-md); color: var(--color-primary-green-dark); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); text-decoration: none; transition: var(--transition-base); cursor: pointer; background: var(--color-neutral-white); }
+    .page-link:hover { background: var(--color-primary-green); border-color: var(--color-primary-green); color: var(--color-primary-navy); }
+    .page-item.active .page-link { background: var(--color-primary-green); border-color: var(--color-primary-green); color: var(--color-primary-navy); }
+    .page-item.disabled .page-link { color: var(--color-neutral-gray-300); cursor: not-allowed; }
+
+    /* --- Modal --- */
+    .modal-preview { background: rgba(28, 45, 87, 0.35); border-radius: var(--radius-lg); padding: var(--space-8); display: flex; align-items: center; justify-content: center; }
+    .modal-box { background: var(--color-neutral-white); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); width: 100%; max-width: 480px; }
+    .modal-box__header { padding: var(--padding-md); border-bottom: 1px solid var(--border-color-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-box__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: var(--color-primary-navy); }
+    .modal-box__close { font-size: var(--font-size-xl); color: var(--color-neutral-gray-700); cursor: pointer; background: none; border: none; line-height: 1; }
+    .modal-box__body { padding: var(--padding-md); color: var(--color-neutral-gray-800); line-height: var(--line-height-relaxed); }
+    .modal-box__footer { padding: var(--padding-md); border-top: 1px solid var(--border-color-light); display: flex; justify-content: flex-end; gap: var(--gap-sm); }
+
+    /* --- Dropdown --- */
+    .dropdown-menu-demo { background: var(--color-neutral-white); border: 1px solid var(--border-color-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); min-width: 200px; overflow: hidden; }
+    .dropdown-item { display: block; padding: var(--padding-sm) var(--padding-md); color: var(--color-neutral-gray-800); font-size: var(--font-size-base); text-decoration: none; transition: var(--transition-base); border-bottom: 1px solid var(--border-color-light); }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--color-neutral-gray-50); color: var(--color-primary-green-dark); }
+    .dropdown-item.active { background: var(--color-primary-green); color: var(--color-primary-navy); font-weight: var(--font-weight-semibold); }
+
+    /* --- Spinner --- */
+    .spinner { display: inline-block; border-radius: 50%; border-style: solid; border-color: var(--color-neutral-gray-100); border-right-color: var(--color-primary-green); animation: spin 0.75s linear infinite; }
+    .spinner-sm { width: 18px; height: 18px; border-width: 2px; }
+    .spinner-md { width: 32px; height: 32px; border-width: 3px; }
+    .spinner-lg { width: 48px; height: 48px; border-width: 4px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- Tooltip --- */
+    .tooltip-inner-demo { background: var(--color-primary-navy); color: var(--color-neutral-white); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); font-size: var(--font-size-sm); max-width: 200px; }
+
+    /* --- Focus demo --- */
+    .focus-demo:focus { outline: none; box-shadow: 0 0 0 4px var(--color-primary-green), 0 0 0 5px #fff; }
+
+    /* Token table */
+    .token-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+    .token-table th { background: var(--color-neutral-gray-50); padding: var(--space-3) var(--space-4); text-align: left; font-weight: var(--font-weight-bold); color: var(--color-primary-navy); border-bottom: 2px solid var(--border-color-default); }
+    .token-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-color-light); font-family: var(--font-family-mono); }
+    .token-table td:first-child { color: var(--color-primary-green-dark); }
+    .token-table td:last-child  { color: var(--color-neutral-gray-700); font-family: var(--font-family-primary); }
+
+    /* Utils */
+    .flex-row { display: flex; gap: var(--gap-sm); flex-wrap: wrap; align-items: flex-start; }
+    .flex-col { display: flex; flex-direction: column; gap: var(--gap-sm); }
+    .flex-center { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: center; }
+    .mt-4 { margin-top: var(--space-4); }
+    .mt-6 { margin-top: var(--space-6); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); }
+
+    @media (max-width: 767px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .sg-sidebar { width: 200px; } .sg-main { margin-left: 200px; padding: var(--space-6); } }
+    @media (max-width: 640px) { .sg-sidebar { display: none; } .sg-main { margin-left: 0; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sg-sidebar">
+    <div class="sg-sidebar-logo">
+      <h2>Hamilton</h2>
+      <p>Style Guide v2.0</p>
+    </div>
+
+    <!-- Guide switcher -->
+    <div class="sg-switch-banner">
+      <p>Switch guide</p>
+      <a href="index.html" class="sg-active-guide">&#9679; Hamilton Theme</a>
+      <a href="powertools-spa.html">&#9675; powertools-spa (Spartacus)</a>
+    </div>
+
+    <nav>
+      <p class="sg-sidebar-section-label">Foundation</p>
+      <a href="#colors">Colors</a>
+      <a href="#typography">Typography</a>
+      <a href="#spacing">Spacing</a>
+      <a href="#borders">Borders &amp; Radius</a>
+      <a href="#shadows">Shadows</a>
+      <a href="#motion">Motion</a>
+      <a href="#zindex">Z-Index</a>
+
+      <p class="sg-sidebar-section-label">Components</p>
+      <a href="#buttons">Buttons</a>
+      <a href="#forms">Forms</a>
+      <a href="#cards">Cards</a>
+      <a href="#alerts">Alerts</a>
+      <a href="#badges">Badges</a>
+      <a href="#navigation">Navigation</a>
+      <a href="#tables">Tables</a>
+      <a href="#pagination">Pagination</a>
+      <a href="#modals">Modals</a>
+      <a href="#dropdowns">Dropdowns</a>
+      <a href="#spinners">Spinners</a>
+      <a href="#tooltips">Tooltips</a>
+      <a href="#focus">Focus States</a>
+
+      <p class="sg-sidebar-section-label">Reference</p>
+      <a href="#files">File Map</a>
+      <a href="#howto">Using as Template</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="sg-main">
+
+    <div class="sg-hero">
+      <h1>Hamilton <span>Style Guide</span></h1>
+      <p>Custom design system reference for the SAP Composable Storefront — Hamilton brand layer applied over Spartacus defaults. Use this as the authoritative template when applying Hamilton branding to new storefronts.</p>
+      <div class="sg-meta-row">
+        <span class="sg-meta-badge">Base Store: powertools-spa</span>
+        <span class="sg-meta-badge">Channel: B2B</span>
+        <span class="sg-meta-badge">Theme: Hamilton Custom</span>
+        <span class="sg-meta-badge">Tokens v2.0.0</span>
+      </div>
+    </div>
+
+    <!-- ===== COLORS ===== -->
+    <section class="sg-section" id="colors">
+      <h2 class="sg-section-title">Colors</h2>
+
+      <h3 class="sg-subsection-title">Brand / Primary</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#1c2d57;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Primary Navy</div><div class="sg-color-swatch__hex">--color-primary-navy</div><div class="sg-color-swatch__hex">#1c2d57</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#00f091;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Primary Green</div><div class="sg-color-swatch__hex">--color-primary-green</div><div class="sg-color-swatch__hex">#00f091</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#00727a;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Green Dark</div><div class="sg-color-swatch__hex">--color-primary-green-dark</div><div class="sg-color-swatch__hex">#00727a</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#eeaf21;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Secondary Yellow</div><div class="sg-color-swatch__hex">--color-secondary-yellow</div><div class="sg-color-swatch__hex">#eeaf21</div></div></div>
+        </div>
+      </div>
+
+      <h3 class="sg-subsection-title">Neutral</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#ffffff; border-bottom:1px solid #efefef;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">White</div><div class="sg-color-swatch__hex">--color-neutral-white · #ffffff</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#f9fafa;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Gray 50</div><div class="sg-color-swatch__hex">--color-neutral-gray-50 · #f9fafa</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#efefef;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Gray 100</div><div class="sg-color-swatch__hex">--color-neutral-gray-100 · #efefef</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#bcbdbd;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Gray 300</div><div class="sg-color-swatch__hex">--color-neutral-gray-300 · #bcbdbd</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#4b5563;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Gray 700</div><div class="sg-color-swatch__hex">--color-neutral-gray-700 · #4b5563</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#374151;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Gray 800</div><div class="sg-color-swatch__hex">--color-neutral-gray-800 · #374151</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#000000;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Black</div><div class="sg-color-swatch__hex">--color-neutral-black · #000000</div></div></div>
+        </div>
+      </div>
+
+      <h3 class="sg-subsection-title">Semantic / Status</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#10b981;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Success</div><div class="sg-color-swatch__hex">--color-success · #10b981</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#d1fae5;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Success Light</div><div class="sg-color-swatch__hex">--color-success-light · #d1fae5</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#065f46;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Success Dark</div><div class="sg-color-swatch__hex">--color-success-dark · #065f46</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#f59e0b;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Warning</div><div class="sg-color-swatch__hex">--color-warning · #f59e0b</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#fef3c7;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Warning Light</div><div class="sg-color-swatch__hex">--color-warning-light · #fef3c7</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#ef4444;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Error</div><div class="sg-color-swatch__hex">--color-error · #ef4444</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#fee2e2;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Error Light</div><div class="sg-color-swatch__hex">--color-error-light · #fee2e2</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#3b82f6;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Info</div><div class="sg-color-swatch__hex">--color-info · #3b82f6</div></div></div>
+          <div class="sg-color-swatch"><div class="sg-color-swatch__block" style="background:#dbeafe;"></div><div class="sg-color-swatch__info"><div class="sg-color-swatch__name">Info Light</div><div class="sg-color-swatch__hex">--color-info-light · #dbeafe</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TYPOGRAPHY ===== -->
+    <section class="sg-section" id="typography">
+      <h2 class="sg-section-title">Typography</h2>
+      <div class="sg-specimen">
+        <p class="sg-token-name" style="margin-bottom:var(--space-4);">--font-family-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif</p>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-4xl · 2.25rem · 700</div><span style="font-size:2.25rem; font-weight:700; color:#1c2d57; line-height:1.2;">Display Heading</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-3xl · 1.875rem · 700</div><span style="font-size:1.875rem; font-weight:700; color:#1c2d57; line-height:1.2;">Section Heading</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-2xl · 1.5rem · 600</div><span style="font-size:1.5rem; font-weight:600; color:#1c2d57; line-height:1.4;">Sub-Section Heading</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-xl · 1.125rem · 600</div><span style="font-size:1.125rem; font-weight:600; color:#1c2d57;">Component Title</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-lg · 1.0625rem · 400</div><span style="font-size:1.0625rem; color:#374151;">Large Body Text — lead paragraphs</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-base · 1rem · 400</div><span style="font-size:1rem; color:#374151;">Body Text — default paragraph size</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-sm · 0.875rem · 400</div><span style="font-size:0.875rem; color:#4b5563;">Small Text — labels, captions, hints</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-size-xs · 0.9375rem · 600</div><span style="font-size:0.9375rem; font-weight:600; color:#4b5563; text-transform:uppercase; letter-spacing:0.05em;">OVERLINE / BADGE</span></div>
+      </div>
+      <h3 class="sg-subsection-title">Font Weight Reference</h3>
+      <div class="sg-specimen">
+        <div class="sg-type-row"><div class="sg-type-meta">--font-weight-light · 300</div><span style="font-weight:300; font-size:var(--font-size-xl);">Light weight</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-weight-normal · 400</div><span style="font-weight:400; font-size:var(--font-size-xl);">Normal weight — body copy</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-weight-semibold · 600</div><span style="font-weight:600; font-size:var(--font-size-xl);">Semibold — labels, buttons</span></div>
+        <div class="sg-type-row"><div class="sg-type-meta">--font-weight-bold · 700</div><span style="font-weight:700; font-size:var(--font-size-xl);">Bold — headings, emphasis</span></div>
+      </div>
+    </section>
+
+    <!-- ===== SPACING ===== -->
+    <section class="sg-section" id="spacing">
+      <h2 class="sg-section-title">Spacing</h2>
+      <p style="color:var(--color-neutral-gray-700); margin-bottom:var(--space-6);">8px base scale. Token names map directly to rem values.</p>
+      <div class="sg-specimen">
+        <div class="sg-space-row"><div class="sg-space-meta">--space-1 · 4px</div><div class="sg-space-bar" style="width:4px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-2 · 8px</div><div class="sg-space-bar" style="width:8px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-3 · 12px</div><div class="sg-space-bar" style="width:12px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-4 · 16px</div><div class="sg-space-bar" style="width:16px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-6 · 24px</div><div class="sg-space-bar" style="width:24px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-8 · 32px</div><div class="sg-space-bar" style="width:32px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-10 · 40px</div><div class="sg-space-bar" style="width:40px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-12 · 48px</div><div class="sg-space-bar" style="width:48px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-16 · 64px</div><div class="sg-space-bar" style="width:64px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-20 · 80px</div><div class="sg-space-bar" style="width:80px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">--space-24 · 96px</div><div class="sg-space-bar" style="width:96px;"></div></div>
+      </div>
+      <h3 class="sg-subsection-title">Semantic Aliases</h3>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Token</th><th>Maps to</th><th>Use case</th></tr></thead>
+          <tbody>
+            <tr><td>--padding-xs</td><td>--space-2</td><td>Tight internal padding</td></tr>
+            <tr><td>--padding-sm</td><td>--space-4</td><td>Buttons, inputs</td></tr>
+            <tr><td>--padding-md</td><td>--space-6</td><td>Cards, sections</td></tr>
+            <tr><td>--padding-lg</td><td>--space-8</td><td>Large containers</td></tr>
+            <tr><td>--padding-xl</td><td>--space-10</td><td>Hero sections</td></tr>
+            <tr><td>--gap-xs</td><td>--space-2</td><td>Tight flex/grid gaps</td></tr>
+            <tr><td>--gap-sm</td><td>--space-4</td><td>Button groups, badge rows</td></tr>
+            <tr><td>--gap-md</td><td>--space-6</td><td>Card grids (default)</td></tr>
+            <tr><td>--gap-lg</td><td>--space-8</td><td>Section gaps</td></tr>
+            <tr><td>--gap-xl</td><td>--space-12</td><td>Large layout gaps</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== BORDERS & RADIUS ===== -->
+    <section class="sg-section" id="borders">
+      <h2 class="sg-section-title">Borders &amp; Border Radius</h2>
+      <h3 class="sg-subsection-title">Border Radius</h3>
+      <div class="sg-specimen">
+        <div class="sg-radius-grid">
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:0;"></div><div class="sg-token-name">--radius-none · 0</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:0.25rem;"></div><div class="sg-token-name">--radius-sm · 0.25rem</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:0.375rem;"></div><div class="sg-token-name">--radius-base · 0.375rem</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:0.5rem;"></div><div class="sg-token-name">--radius-md · 0.5rem</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:0.75rem;"></div><div class="sg-token-name">--radius-lg · 0.75rem</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:1rem;"></div><div class="sg-token-name">--radius-xl · 1rem</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:1.5rem;"></div><div class="sg-token-name">--radius-2xl · 1.5rem</div></div>
+          <div class="sg-radius-item"><div class="sg-radius-box" style="border-radius:9999px;"></div><div class="sg-token-name">--radius-full · 9999px</div></div>
+        </div>
+      </div>
+      <h3 class="sg-subsection-title">Border Width &amp; Color Tokens</h3>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Token</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>--border-width-1</td><td>1px (default)</td></tr>
+            <tr><td>--border-width-2</td><td>2px (buttons, active states)</td></tr>
+            <tr><td>--border-width-4</td><td>4px (accent borders)</td></tr>
+            <tr><td>--border-color-default</td><td>--color-neutral-gray-300 (#bcbdbd)</td></tr>
+            <tr><td>--border-color-light</td><td>--color-neutral-gray-100 (#efefef)</td></tr>
+            <tr><td>--border-color-dark</td><td>--color-neutral-gray-800 (#374151)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== SHADOWS ===== -->
+    <section class="sg-section" id="shadows">
+      <h2 class="sg-section-title">Shadows</h2>
+      <div class="sg-specimen--gray sg-specimen">
+        <div class="sg-shadow-grid">
+          <div class="sg-shadow-item" style="box-shadow:none;"><div class="sg-token-name">--shadow-none</div></div>
+          <div class="sg-shadow-item" style="box-shadow:0 1px 2px 0 rgba(0,0,0,0.05);"><div class="sg-token-name">--shadow-sm</div></div>
+          <div class="sg-shadow-item" style="box-shadow:0 1px 3px 0 rgba(0,0,0,0.10);"><div class="sg-token-name">--shadow-base</div></div>
+          <div class="sg-shadow-item" style="box-shadow:0 4px 6px -1px rgba(0,0,0,0.10);"><div class="sg-token-name">--shadow-md</div></div>
+          <div class="sg-shadow-item" style="box-shadow:0 10px 15px -3px rgba(0,0,0,0.10);"><div class="sg-token-name">--shadow-lg</div></div>
+          <div class="sg-shadow-item" style="box-shadow:0 20px 25px -5px rgba(0,0,0,0.10);"><div class="sg-token-name">--shadow-xl</div></div>
+          <div class="sg-shadow-item" style="box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);"><div class="sg-token-name">--shadow-2xl</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MOTION ===== -->
+    <section class="sg-section" id="motion">
+      <h2 class="sg-section-title">Motion &amp; Transitions</h2>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>--duration-fast</td><td>100ms</td><td>Micro interactions</td></tr>
+            <tr><td>--duration-base</td><td>200ms</td><td>Standard UI transitions</td></tr>
+            <tr><td>--duration-slow</td><td>300ms</td><td>Modals, drawers</td></tr>
+            <tr><td>--duration-slower</td><td>500ms</td><td>Page transitions</td></tr>
+            <tr><td>--easing-in-out</td><td>cubic-bezier(0.4,0,0.2,1)</td><td>Default (most transitions)</td></tr>
+            <tr><td>--transition-fast</td><td>all 100ms linear</td><td>Hover highlights</td></tr>
+            <tr><td>--transition-base</td><td>all 200ms ease-in-out</td><td>Buttons, links</td></tr>
+            <tr><td>--transition-slow</td><td>all 300ms ease-in-out</td><td>Cards, panels</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Z-INDEX ===== -->
+    <section class="sg-section" id="zindex">
+      <h2 class="sg-section-title">Z-Index Scale</h2>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>--z-index-hide</td><td>-1</td><td>Hidden behind content</td></tr>
+            <tr><td>--z-index-docked</td><td>10</td><td>Sticky sidebars</td></tr>
+            <tr><td>--z-index-dropdown</td><td>20</td><td>Dropdowns, sticky nav</td></tr>
+            <tr><td>--z-index-fixed</td><td>30</td><td>Fixed headers/footers</td></tr>
+            <tr><td>--z-index-modal-backdrop</td><td>40</td><td>Modal overlay</td></tr>
+            <tr><td>--z-index-modal</td><td>50</td><td>Modal content</td></tr>
+            <tr><td>--z-index-tooltip</td><td>70</td><td>Tooltips</td></tr>
+            <tr><td>--z-index-notification</td><td>80</td><td>Toast notifications</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== BUTTONS ===== -->
+    <section class="sg-section" id="buttons">
+      <h2 class="sg-section-title">Buttons</h2>
+      <h3 class="sg-subsection-title">Variants</h3>
+      <div class="sg-specimen">
+        <div class="btn-group">
+          <button class="btn btn-primary">Primary</button>
+          <button class="btn btn-secondary">Secondary</button>
+          <button class="btn btn-success">Success</button>
+          <button class="btn btn-danger">Danger</button>
+          <button class="btn btn-link">Link</button>
+        </div>
+      </div>
+      <h3 class="sg-subsection-title">Sizes</h3>
+      <div class="sg-specimen">
+        <div class="btn-group" style="align-items:center;">
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn btn-primary">Default</button>
+          <button class="btn btn-primary btn-lg">Large</button>
+        </div>
+      </div>
+      <h3 class="sg-subsection-title">Disabled State</h3>
+      <div class="sg-specimen">
+        <div class="btn-group">
+          <button class="btn btn-primary" disabled>Primary Disabled</button>
+          <button class="btn btn-secondary" disabled>Secondary Disabled</button>
+        </div>
+      </div>
+      <h3 class="sg-subsection-title">Token Reference</h3>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Property</th><th>Token</th></tr></thead>
+          <tbody>
+            <tr><td>Background (primary)</td><td>--color-primary-navy (#1c2d57)</td></tr>
+            <tr><td>Background hover (primary)</td><td>--color-primary-green (#00f091)</td></tr>
+            <tr><td>Border radius</td><td>--radius-md (0.5rem)</td></tr>
+            <tr><td>Font weight</td><td>--font-weight-semibold (600)</td></tr>
+            <tr><td>Padding</td><td>--padding-sm --padding-md</td></tr>
+            <tr><td>Transition</td><td>--transition-base</td></tr>
+            <tr><td>Disabled opacity</td><td>--opacity-disabled (0.3)</td></tr>
+            <tr><td>Focus ring color</td><td>--focus-ring-color → --color-primary-green</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== FORMS ===== -->
+    <section class="sg-section" id="forms">
+      <h2 class="sg-section-title">Forms</h2>
+      <div class="sg-specimen">
+        <div class="grid-2">
+          <div>
+            <div class="form-group">
+              <label class="form-label">Text Input</label>
+              <input type="text" class="form-control" placeholder="Enter value..." />
+              <span class="form-hint">Helper text for additional context</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Error State</label>
+              <input type="text" class="form-control is-error" value="Invalid value" />
+              <span class="form-error-msg">This field has an error</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Success State</label>
+              <input type="text" class="form-control is-success" value="Valid entry" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Disabled</label>
+              <input type="text" class="form-control" disabled value="Disabled input" />
+            </div>
+          </div>
+          <div>
+            <div class="form-group">
+              <label class="form-label">Select</label>
+              <select class="form-control"><option>Choose an option</option><option>Option A</option><option>Option B</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Textarea</label>
+              <textarea class="form-control" rows="3" placeholder="Enter text..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Checkboxes</label>
+              <label class="form-check"><input type="checkbox" class="form-check-input" checked /><span class="form-check-label">Checked option</span></label>
+              <label class="form-check"><input type="checkbox" class="form-check-input" /><span class="form-check-label">Unchecked option</span></label>
+              <label class="form-check"><input type="checkbox" class="form-check-input" disabled /><span class="form-check-label" style="opacity:.5;">Disabled option</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CARDS ===== -->
+    <section class="sg-section" id="cards">
+      <h2 class="sg-section-title">Cards</h2>
+      <div class="sg-specimen--gray sg-specimen">
+        <div class="card-grid">
+          <div class="card"><div class="card-title">Product Card</div><p class="card-text">Compact card used on the product listing page for the powertools-spa catalogue.</p><div class="card-footer"><button class="btn btn-secondary btn-sm">Compare</button><button class="btn btn-primary btn-sm">Add to Cart</button></div></div>
+          <div class="card"><div class="card-title">Order Summary</div><p class="card-text">Displays order totals and line items during the B2B checkout flow.</p><div class="card-footer"><button class="btn btn-primary btn-sm">Proceed</button></div></div>
+          <div class="card"><div class="card-title">Account Overview</div><p class="card-text">B2B organisation unit information visible in the My Account section.</p><div class="card-footer"><button class="btn btn-link btn-sm">Edit details</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ALERTS ===== -->
+    <section class="sg-section" id="alerts">
+      <h2 class="sg-section-title">Alerts &amp; Notifications</h2>
+      <div class="sg-specimen">
+        <div class="alert alert-success"><span class="alert-icon">&#10003;</span><div class="alert-body"><div class="alert-title">Order placed successfully</div>Your purchase order has been submitted and is pending approval.</div></div>
+        <div class="alert alert-warning"><span class="alert-icon">&#9888;</span><div class="alert-body"><div class="alert-title">Stock low</div>Only 3 units of this product remain. Order may be partially fulfilled.</div></div>
+        <div class="alert alert-danger"><span class="alert-icon">&#10005;</span><div class="alert-body"><div class="alert-title">Payment failed</div>We could not process your payment. Please check your billing details.</div></div>
+        <div class="alert alert-info" style="margin-bottom:0;"><span class="alert-icon">&#8505;</span><div class="alert-body"><div class="alert-title">Quote pending review</div>Your quote request is being reviewed by an account manager.</div></div>
+      </div>
+    </section>
+
+    <!-- ===== BADGES ===== -->
+    <section class="sg-section" id="badges">
+      <h2 class="sg-section-title">Badges</h2>
+      <div class="sg-specimen">
+        <div class="badge-group">
+          <span class="badge badge-primary">Primary</span>
+          <span class="badge badge-green">Active</span>
+          <span class="badge badge-success">In Stock</span>
+          <span class="badge badge-warning">Pending</span>
+          <span class="badge badge-danger">Rejected</span>
+          <span class="badge badge-info">Quote</span>
+          <span class="badge badge-outline">Outline</span>
+        </div>
+        <div class="badge-group" style="margin-top:var(--space-4);">
+          Order status: <span class="badge badge-warning">Pending Approval</span>
+          &nbsp;&nbsp; Stock: <span class="badge badge-success">In Stock</span>
+          &nbsp;&nbsp; Channel: <span class="badge badge-primary">B2B</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NAVIGATION ===== -->
+    <section class="sg-section" id="navigation">
+      <h2 class="sg-section-title">Navigation</h2>
+      <div class="sg-specimen">
+        <nav class="nav-demo">
+          <a href="#" class="nav-brand">Hamilton</a>
+          <a href="#">Catalog</a>
+          <a href="#" class="active">My Account</a>
+          <a href="#">Orders</a>
+          <a href="#">Quotes</a>
+          <a href="#">Organisation</a>
+        </nav>
+        <div class="mt-4">
+          <table class="token-table">
+            <thead><tr><th>State</th><th>Background</th><th>Text color</th></tr></thead>
+            <tbody>
+              <tr><td>Default</td><td>--color-primary-navy</td><td>rgba(255,255,255,0.8)</td></tr>
+              <tr><td>Hover / Active</td><td>--color-primary-green</td><td>--color-primary-navy</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TABLES ===== -->
+    <section class="sg-section" id="tables">
+      <h2 class="sg-section-title">Tables</h2>
+      <div class="sg-specimen">
+        <div class="table-wrapper">
+          <table class="sg-table">
+            <thead><tr><th>Order #</th><th>Date</th><th>Status</th><th>Items</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>00023541</td><td>28 Aug 2026</td><td><span class="badge badge-warning">Pending</span></td><td>4</td><td>€1,240.00</td><td><a href="#tables" style="color:var(--color-primary-green-dark); text-decoration:none; font-weight:600;">View</a></td></tr>
+              <tr><td>00023398</td><td>15 Aug 2026</td><td><span class="badge badge-success">Approved</span></td><td>12</td><td>€6,890.00</td><td><a href="#tables" style="color:var(--color-primary-green-dark); text-decoration:none; font-weight:600;">View</a></td></tr>
+              <tr><td>00023210</td><td>02 Aug 2026</td><td><span class="badge badge-danger">Rejected</span></td><td>2</td><td>€320.00</td><td><a href="#tables" style="color:var(--color-primary-green-dark); text-decoration:none; font-weight:600;">View</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINATION ===== -->
+    <section class="sg-section" id="pagination">
+      <h2 class="sg-section-title">Pagination</h2>
+      <div class="sg-specimen">
+        <ul class="pagination">
+          <li class="page-item disabled"><a class="page-link">&laquo;</a></li>
+          <li class="page-item"><a class="page-link">1</a></li>
+          <li class="page-item active"><a class="page-link">2</a></li>
+          <li class="page-item"><a class="page-link">3</a></li>
+          <li class="page-item"><a class="page-link">4</a></li>
+          <li class="page-item"><a class="page-link">5</a></li>
+          <li class="page-item"><a class="page-link">&raquo;</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== MODALS ===== -->
+    <section class="sg-section" id="modals">
+      <h2 class="sg-section-title">Modals</h2>
+      <div class="sg-specimen">
+        <div class="modal-preview">
+          <div class="modal-box">
+            <div class="modal-box__header"><span class="modal-box__title">Confirm Purchase Order</span><button class="modal-box__close">&times;</button></div>
+            <div class="modal-box__body">You are about to submit purchase order <strong>#PO-2026-00124</strong> for approval. Once submitted, the order will be routed to your account manager.</div>
+            <div class="modal-box__footer"><button class="btn btn-secondary btn-sm">Cancel</button><button class="btn btn-primary btn-sm">Submit Order</button></div>
+          </div>
+        </div>
+        <p class="sg-token-name" style="margin-top:var(--space-4);">Backdrop: rgba(28,45,87,0.35) · Shadow: --shadow-xl · Radius: --radius-lg</p>
+      </div>
+    </section>
+
+    <!-- ===== DROPDOWNS ===== -->
+    <section class="sg-section" id="dropdowns">
+      <h2 class="sg-section-title">Dropdowns</h2>
+      <div class="sg-specimen">
+        <div class="dropdown-menu-demo">
+          <a class="dropdown-item active" href="#dropdowns">My Profile</a>
+          <a class="dropdown-item" href="#dropdowns">Order History</a>
+          <a class="dropdown-item" href="#dropdowns">Quotes</a>
+          <a class="dropdown-item" href="#dropdowns">Organisation</a>
+          <a class="dropdown-item" href="#dropdowns">Sign Out</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SPINNERS ===== -->
+    <section class="sg-section" id="spinners">
+      <h2 class="sg-section-title">Spinners</h2>
+      <div class="sg-specimen">
+        <div class="flex-center">
+          <div class="flex-col" style="align-items:center;"><div class="spinner spinner-sm"></div><span class="sg-token-name">Small</span></div>
+          <div class="flex-col" style="align-items:center;"><div class="spinner spinner-md"></div><span class="sg-token-name">Default</span></div>
+          <div class="flex-col" style="align-items:center;"><div class="spinner spinner-lg"></div><span class="sg-token-name">Large</span></div>
+        </div>
+        <p class="sg-token-name" style="margin-top:var(--space-4);">Track: --color-neutral-gray-100 · Active: --color-primary-green</p>
+      </div>
+    </section>
+
+    <!-- ===== TOOLTIPS ===== -->
+    <section class="sg-section" id="tooltips">
+      <h2 class="sg-section-title">Tooltips</h2>
+      <div class="sg-specimen">
+        <div class="flex-row">
+          <div class="flex-col"><div class="tooltip-inner-demo">Add item to quote</div><span class="sg-token-name">Navy (default)</span></div>
+          <div class="flex-col"><div class="tooltip-inner-demo" style="background:var(--color-primary-green); color:var(--color-primary-navy);">Item added to cart</div><span class="sg-token-name">Green variant</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOCUS ===== -->
+    <section class="sg-section" id="focus">
+      <h2 class="sg-section-title">Focus States</h2>
+      <div class="sg-specimen">
+        <p style="color:var(--color-neutral-gray-700); margin-bottom:var(--space-4); font-size:var(--font-size-sm);">Tab through elements below to see the Hamilton focus ring.</p>
+        <div class="flex-row">
+          <button class="btn btn-primary focus-demo">Focus me</button>
+          <input type="text" class="form-control focus-demo" placeholder="Focus me" style="width:200px;" />
+          <a href="#focus" class="btn btn-secondary focus-demo" style="text-decoration:none;">Focus link</a>
+        </div>
+        <div style="margin-top:var(--space-6);">
+          <table class="token-table">
+            <thead><tr><th>Token</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>--focus-ring-color</td><td>--color-primary-green (#00f091)</td></tr>
+              <tr><td>--focus-ring-width</td><td>4px</td></tr>
+              <tr><td>--focus-ring-offset</td><td>1px (visible white gap)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FILE MAP ===== -->
+    <section class="sg-section" id="files">
+      <h2 class="sg-section-title">File Map</h2>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>src/styles/theme/_tokens.scss</td><td>All Hamilton design tokens (SCSS vars + CSS custom properties)</td></tr>
+            <tr><td>src/styles/theme/_component-overrides.scss</td><td>Applies Hamilton tokens to Spartacus/Bootstrap components</td></tr>
+            <tr><td>src/styles/theme.scss</td><td>Master import — tokens then component overrides</td></tr>
+            <tr><td>src/styles.scss</td><td>Global import order: Hamilton theme → Spartacus core → Bootstrap → Spartacus styles</td></tr>
+            <tr><td>src/styles-config.scss</td><td>Spartacus feature flags ($useLatestStyles: true)</td></tr>
+            <tr><td>src/app/config/site-context.config.ts</td><td>Site registry — base sites, languages, currencies</td></tr>
+            <tr><td>docs/style-guide/index.html</td><td>This file — Hamilton visual reference</td></tr>
+            <tr><td>docs/style-guide/powertools-spa.html</td><td>Spartacus Santorini Updated (base Spartacus tokens)</td></tr>
+            <tr><td>docs/style-guide/STYLE_GUIDE.md</td><td>Markdown reference for powertools-spa Spartacus tokens</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== HOW TO ===== -->
+    <section class="sg-section" id="howto">
+      <h2 class="sg-section-title">Using as a Template for New Applications</h2>
+      <div class="sg-specimen">
+        <ol style="padding-left:var(--space-6); line-height:var(--line-height-relaxed); color:var(--color-neutral-gray-800);">
+          <li style="margin-bottom:var(--space-4);"><strong>Register the site</strong> — add to <code>SITE_CONTEXT_MAP</code> in <code>src/app/config/site-context.config.ts</code> with <code>baseSite</code>, <code>oAuthClientId</code>, <code>channel</code> (B2B/B2C), and <code>languageCurrencyMap</code>.</li>
+          <li style="margin-bottom:var(--space-4);"><strong>Override brand tokens</strong> — in <code>src/styles/theme/_tokens.scss</code>, update <code>--color-primary-navy</code>, <code>--color-primary-green</code>, and <code>--color-primary-green-dark</code>. Every component updates automatically.</li>
+          <li style="margin-bottom:var(--space-4);"><strong>Update font</strong> — change <code>--font-family-primary</code> and the Google Fonts link in <code>src/index.html</code>.</li>
+          <li style="margin-bottom:var(--space-4);"><strong>Keep import order in styles.scss</strong> — Hamilton theme first, then Spartacus core, Bootstrap vendors, Spartacus styles last.</li>
+          <li><strong>Verify here</strong> — update the CSS custom properties at the top of this file to your new values and open in a browser to confirm all components render correctly before compiling.</li>
+        </ol>
+        <div class="alert alert-info" style="margin-top:var(--space-6); margin-bottom:0;">
+          <span class="alert-icon">&#8505;</span>
+          <div class="alert-body">
+            <div class="alert-title">Automation tip</div>
+            All visual decisions flow from CSS custom properties in <code>_tokens.scss</code>. To automate theming for a new app: replace token values programmatically in that file and recompile — every component updates with no markup changes.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:var(--space-16); padding-top:var(--space-8); border-top:1px solid var(--border-color-light); color:var(--color-neutral-gray-700); font-size:var(--font-size-sm); text-align:center; margin-bottom:var(--space-8);">
+      Hamilton Style Guide v2.0 &mdash; Base store: powertools-spa (B2B) &mdash; Custom design token system
+    </footer>
+
+  </main>
+
+  <script>
+    const sections = document.querySelectorAll('.sg-section[id]');
+    const links    = document.querySelectorAll('.sg-sidebar nav a');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting)
+          links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      });
+    }, { threshold: 0.2 });
+    sections.forEach(s => io.observe(s));
+  </script>
+
+</body>
+</html>

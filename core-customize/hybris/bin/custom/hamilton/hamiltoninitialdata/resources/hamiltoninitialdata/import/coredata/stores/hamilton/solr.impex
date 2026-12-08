@@ -1,0 +1,292 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Import the Solr configuration for the store
+#
+# Populates the OOTB solrfacetsearch template stub for the hamilton site (US_002/US_003 scope:
+# single site, single store, de/EUR only - mirrors site.impex/store.impex, NOT the template's
+# default ja/en/de/zh + JPY/USD).
+#
+# SCOPE REDUCTION (documented deliberately rather than guessing): this config originally only
+# indexed the plain, non-facet Product fields (code/name/summary/description) needed for basic
+# keyword search and name sorting. Category and price FACETS (SolrValueRangeSet/SolrValueRange, the
+# "Category fields"/"Category facets"/"Other facet properties" sections below) were intentionally
+# left empty because populating them safely requires facetType(code)/facetSort(code) enum values
+# and fieldValueProvider/facetDisplayNameProvider Spring bean IDs that could not be confirmed
+# against a live hybris instance or an existing populated reference file (none existed anywhere in
+# this repo at the time - the base-accelerator yacceleratorinitialdata/.../storeName/solr.impex
+# template is itself an empty stub identical to this file's original state).
+#
+# UPDATE 2026-08-31 (user request: "hamilton solr index property don't have categories, images,
+# price, stock etc. This needs to copied from powertools (excluding classification related
+# properties)"): powertoolsstore's solr.impex (bin/modules/b2b-accelerator/powertoolsstore/...),
+# which IS an active extension in this project's localextensions.xml, now serves as that missing
+# populated reference file. It was used to fill in images/price/stock/category fields and facets
+# below (all field-value-provider bean IDs referenced were verified to resolve on this project's
+# classpath - either OOTB commerceservices-spring.xml/solrfacetsearch-spring.xml beans, or
+# hamilton's own hamiltoncore-spring.xml overrides). "Classification related properties" were
+# interpreted as, and excluded: color/fit/size (powertoolsVariantCategoryCodeValueProvider-driven
+# variant classification facets) and brand/brandName (powertoolsBrandCategoryCodeValueProvider/
+# powertoolsBrandCategoryNameValueProvider - a brand-specific category-classification pattern
+# structurally identical to color/fit/size, not explicitly requested, so excluded as a conservative
+# judgment call - NEEDS PO/DEV CONFIRMATION if brand faceting is actually wanted). The
+# availableInStores facet (store pickup/click&collect) was also left out as out of the stated scope
+# ("categories, images, price, stock") and because its facetDisplayNameProvider
+# (electronicsPointOfServiceFacetDisplayNameProvider) is a base-accelerator/electronics-demo-store
+# bean, a mismatched fit for hamilton that would need its own naming/behavior review first.
+#
+# fieldValueProvider was previously left blank on the basic (code/name/summary/description)
+# properties below for the same "no confirmed reference" reason - still left blank as-is (untouched
+# by this update) since powertools' equivalent rows for these same fields either match hamilton's
+# existing simpler shape or introduce FTS-query columns that would require widening this specific
+# block's header (see the new fuller-header block added further below instead, which keeps these
+# original 4 rows untouched).
+#
+# This must be smoke-tested (a manual full Solr index run against the hamilton FacetSearchConfig)
+# before any of this is trusted in production.
+$productCatalog=hamiltonProductCatalog
+$catalogVersions=catalogVersions(catalog(id),version);
+$serverConfigName=hamiltonSolrServerConfig
+$indexConfigName=hamiltonIndexConfig
+$searchConfigName=hamiltonSearchConfig
+# Dynamic Solr search indexing (setup-package request): named "$storeName+Index" - NOT just
+# "hamilton" - because de.hybris.platform.commerceservices.dataimport.impl.CoreDataImportService
+# #importSolrIndex(extensionName, storeName) hardcodes
+# getSetupSolrIndexerService().createSolrIndexerCronJobs(String.format("%sIndex", storeName)) right
+# after this file is imported. That call looks up the SolrFacetSearchConfig by this exact name
+# ("hamiltonIndex" for storeName "hamilton") to auto-create its full/update SolrIndexerCronJobs; a
+# mismatched name (this file previously used the bare store name "hamilton") makes that lookup
+# return null and the framework silently skips cron-job creation - no indexer cron jobs are ever
+# created, and no error is raised. Fixed here to match the framework's naming convention so the
+# full-hamiltonIndex-cronJob/update-hamiltonIndex-cronJob pair get auto-created; solrtrigger.impex
+# (imported immediately after this file, same method) schedules the update job, and
+# InitialDataSystemSetup#createProjectData's ACTIVATE_SOLR_CRON_JOBS parameter (now wired) controls
+# whether they are also activated at setup time.
+$facetSearchConfigName=hamiltonIndex
+$facetSearchConfigDescription=Hamilton Product Catalog Solr Facet Search Configuration
+$searchIndexNamePrefix=hybris
+$solrIndexedType=hamiltonProductType
+$indexBaseSite=hamilton
+$indexLanguages=de
+$indexCurrencies=EUR
+
+
+#
+# Setup the Solr server, indexer, and search configs
+#
+
+# Create the solr server configuration
+INSERT_UPDATE SolrServerConfig;name[unique=true];mode(code)
+;$serverConfigName;embedded
+
+# Create the solr indexer configuration
+INSERT_UPDATE SolrIndexConfig;name[unique=true];batchSize;numberOfThreads;indexMode(code);
+;$indexConfigName;200;4;;
+
+# Create the faceted search configuration
+INSERT_UPDATE SolrSearchConfig;description[unique=true];pageSize
+;$searchConfigName;20
+
+#
+# Setup the indexed types, their properties, and the update queries
+#
+
+# Declare the indexed type Product (sorts wired back on after SolrSort rows are declared below)
+INSERT_UPDATE SolrIndexedType;identifier[unique=true];type(code);variant;sorts(&sortRefID)
+;$solrIndexedType;Product;false;
+
+# FIX (Solr indexing, 1st cause - real, but not sufficient on its own): this row previously
+# listed only "$productCatalog:Online" in the trailing $catalogVersions column. This is a
+# separate, legitimate fix in its own right - it governs which catalog versions this index
+# covers overall (matching the OOTB electronics/powertools accelerator pattern, which lists
+# Online AND Staged here) - but it was NOT the cause of the "missing values for
+# [catalogVersions]" indexing error reported against this store. That error's actual root
+# cause and fix are documented in the "BUG FOUND AND FIXED (Solr indexing failure, 2nd cause)"
+# comment above the SolrIndexerQuery rows below: ?catalogVersions is not a parameter the hybris
+# solr-indexer framework auto-binds from anywhere, including from this column, so no value
+# listed here could ever have satisfied it.
+INSERT_UPDATE SolrFacetSearchConfig;name[unique=true];description;indexNamePrefix;languages(isocode);currencies(isocode);solrServerConfig(name);solrSearchConfig(description);solrIndexConfig(name);solrIndexedTypes(identifier);enabledLanguageFallbackMechanism;$catalogVersions
+;$facetSearchConfigName;$facetSearchConfigDescription;$searchIndexNamePrefix;$indexLanguages;$indexCurrencies;$serverConfigName;$searchConfigName;$indexConfigName;$solrIndexedType;true;$productCatalog:Online,$productCatalog:Staged;
+
+UPDATE BaseSite;uid[unique=true];solrFacetSearchConfiguration(name)
+;$indexBaseSite;$facetSearchConfigName
+
+# Define price range set
+# Copied from powertoolsstore's solr.impex per user request (2026-08-31) - see header note above.
+# Source defines powertoolsPriceRangeUSD/CAD (multi-currency); this project is single-currency
+# ($indexCurrencies=EUR, per site.impex/store.impex), so reduced to one hamiltonPriceRangeEUR set.
+INSERT_UPDATE SolrValueRangeSet;name[unique=true];qualifier;type;solrValueRanges(&rangeValueRefID)
+;hamiltonPriceRangeEUR;EUR;double;rangeRefEUR1,rangeRefEUR2,rangeRefEUR3,rangeRefEUR4,rangeRefEUR5
+
+# Define price ranges
+# Tier boundaries (0/50/200/500/1000) copied verbatim from source's USD tiers, relabeled for EUR.
+# These are placeholder numeric boundaries only, not derived from hamilton's actual product pricing
+# data - NEEDS PO/DEV CONFIRMATION of business-appropriate EUR price bands before go-live.
+INSERT_UPDATE SolrValueRange;&rangeValueRefID;solrValueRangeSet(name)[unique=true];name[unique=true];from;to
+;rangeRefEUR1;hamiltonPriceRangeEUR;      EUR0-EUR49.99;   0;  49.99
+;rangeRefEUR2;hamiltonPriceRangeEUR;    EUR50-EUR199.99;  50; 199.99
+;rangeRefEUR3;hamiltonPriceRangeEUR;   EUR200-EUR499.99; 200; 499.99
+;rangeRefEUR4;hamiltonPriceRangeEUR;   EUR500-EUR999.99; 500; 999.99
+;rangeRefEUR5;hamiltonPriceRangeEUR;EUR1,000-EUR100,000;1000; 100000
+
+# Non-facet properties (plain keyword-searchable/sortable fields only - see header note)
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);sortableType(code);currency[default=false];localized[default=false];multiValue[default=false];useForSpellchecking[default=false];useForAutocomplete[default=false];fieldValueProvider;valueProviderParameter
+;$solrIndexedType;code;string;;false;false;false;false;false;;
+;$solrIndexedType;name;string;;false;true;false;false;false;;
+;$solrIndexedType;summary;text;;false;true;false;false;false;;
+;$solrIndexedType;description;text;;false;true;false;false;false;;
+
+# Non-facet properties (extended set) - copied from powertoolsstore's solr.impex per user request
+# (2026-08-31) - see header note above. Added as a NEW block (rather than widening the 4-row block
+# above) because the source header carries 10 additional FTS query/boost columns
+# (ftsPhraseQuery.../ftsWildcardQuery...) not present on the original 11-column header; keeping the
+# existing 4 rows untouched avoids retrofitting empty FTS columns onto working rows. All
+# fieldValueProvider beans below were verified to resolve on this project's classpath:
+# volumeAwareProductPriceValueProvider/productVolumePricesProvider/image*ValueProvider/
+# productUrlValueProvider/promotionCodeValueProvider/promotionImageValueProvider are hamilton's own
+# overrides in hamiltoncore-spring.xml; the rest are OOTB commerceservices-spring.xml beans.
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);sortableType(code);currency[default=false];localized[default=false];multiValue[default=false];useForSpellchecking[default=false];useForAutocomplete[default=false];fieldValueProvider;valueProviderParameter;ftsPhraseQuery[default=false];ftsPhraseQueryBoost;ftsQuery[default=false];ftsQueryBoost;ftsFuzzyQuery[default=false];ftsFuzzyQueryBoost;ftsWildcardQuery[default=false];ftsWildcardQueryType(code)[default=POSTFIX];ftsWildcardQueryBoost;ftsWildcardQueryMinTermLength
+;$solrIndexedType;itemtype;string;;;;;;;;;;;;;;;;;;
+;$solrIndexedType;manufacturerName;text;;;;;true;true;;;true;80;true;40;true;20;;;;
+;$solrIndexedType;manufacturerAID;string;;;;;;;;;;;;;;;;;;
+;$solrIndexedType;ean;string;;;;;true;true;;;;;true;100;;;true;POSTFIX;50;3
+;$solrIndexedType;priceValue;double;;true;;;;;volumeAwareProductPriceValueProvider;;;;;;;;;;;
+;$solrIndexedType;volumePrices;boolean;;true;;;;;productVolumePricesProvider;;;;;;;;;;;
+;$solrIndexedType;keywords;text;;;true;;true;true;productKeywordsValueProvider;;true;40;true;20;true;10;;;;
+;$solrIndexedType;reviewAvgRating;double;;;true;;;;productReviewAverageRatingValueProvider;;;;;;;;;;;
+;$solrIndexedType;img-515Wx515H;string;;;;;;;image515ValueProvider;;;;;;;;;;;
+;$solrIndexedType;img-300Wx300H;string;;;;;;;image300ValueProvider;;;;;;;;;;;
+;$solrIndexedType;img-96Wx96H;string;;;;;;;image96ValueProvider;;;;;;;;;;;
+;$solrIndexedType;img-65Wx65H;string;;;;;;;image65ValueProvider;;;;;;;;;;;
+;$solrIndexedType;img-30Wx30H;string;;;;;;;image30ValueProvider;;;;;;;;;;;
+;$solrIndexedType;url;string;;;true;;;;productUrlValueProvider;;;;;;;;;;;
+;$solrIndexedType;primaryPromotionCode;string;;;;;;;promotionCodeValueProvider;;;;;;;;;;;
+;$solrIndexedType;primaryPromotionBanner;string;;;;;;;promotionImageValueProvider;;;;;;;;;;;
+;$solrIndexedType;stockLevelStatus;string;;;;;;;productStockLevelStatusValueProvider;;;;;;;;;;;
+;$solrIndexedType;inStockFlag;boolean;;;;;;;productInStockFlagValueProvider;;;;;;;;;;;
+;$solrIndexedType;multidimensional;boolean;;;;;;;multidimentionalProductFlagValueProvider;;;;;;;;;;;
+;$solrIndexedType;priceRange;string;;;;;;;productPriceRangeValueProvider;;;;;;;;;;;
+;$solrIndexedType;firstVariantUrl;string;;;;;;;firstGenericVariantProductUrlValueProvider;;;;;;;;;;;
+;$solrIndexedType;firstCategoryNameList;string;;;;;;;firstVariantCategoryNameListValueProvider;;;;;;;;;;;
+;$solrIndexedType;configurable;boolean;;;;;;;productConfigurableProvider;;;;;;;;;;;
+;$solrIndexedType;configuratorType;string;;;;;;;productConfiguratorTypeProvider;;;;;;;;;;;
+
+# Non-facet properties (baseProductCode) - separate INSERT_UPDATE because this row uses the
+# valueProviderParameters[map-delimiter=|] map syntax instead of the plain valueProviderParameter
+# column. Copied verbatim from powertoolsstore's solr.impex; productAttributesValueResolver is an
+# OOTB commerceservices-spring.xml bean.
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);sortableType(code);currency[default=false];localized[default=false];multiValue[default=false];useForSpellchecking[default=false];useForAutocomplete[default=false];fieldValueProvider;valueProviderParameters[map-delimiter=|];ftsPhraseQuery[default=false];ftsPhraseQueryBoost;ftsQuery[default=false];ftsQueryBoost;ftsFuzzyQuery[default=false];ftsFuzzyQueryBoost;ftsWildcardQuery[default=false];ftsWildcardQueryType(code)[default=POSTFIX];ftsWildcardQueryBoost;ftsWildcardQueryMinTermLength
+;$solrIndexedType;baseProductCode;string;;;;;;;productAttributesValueResolver;attribute->code|skipVariants->TRUE;;;;;;;;;;
+
+# Category fields
+# Copied from powertoolsstore's solr.impex per user request (2026-08-31) - see header note above.
+# brandName excluded (classification-adjacent, see header note); allCategories/categoryName/
+# allPromotions included. categoryCodeValueProvider is an OOTB solrfacetsearch-spring.xml bean;
+# powertoolsCategoryNameValueProvider is defined in powertoolsstore-spring.xml (powertoolsstore is
+# an active extension in this project's localextensions.xml, so this bean resolves) but is a
+# powertoolsstore-owned bean rather than a hamilton one - NEEDS VERIFICATION that relying on another
+# store's extension bean here is acceptable long-term, vs. hamilton defining its own equivalent.
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);localized[default=false];multiValue[default=true];categoryField[default=true];useForSpellchecking[default=false];useForAutocomplete[default=false];fieldValueProvider
+;$solrIndexedType;allCategories;string;;;;;;categoryCodeValueProvider
+;$solrIndexedType;categoryName;text;true;;;true;true;powertoolsCategoryNameValueProvider
+;$solrIndexedType;allPromotions;string;;false;;;;promotionCodeValueProvider
+
+# Category facets
+# Copied from powertoolsstore's solr.impex per user request (2026-08-31) - see header note above.
+# color/fit/size (powertoolsVariantCategoryCodeValueProvider) and brand
+# (powertoolsBrandCategoryCodeValueProvider) excluded as classification-related per that request;
+# categoryPath/category included. categoryPathValueProvider is an OOTB commerceservices-spring.xml
+# bean; powertoolsCategoryCodeValueProvider is a powertoolsstore-spring.xml bean (see the same
+# NEEDS VERIFICATION note as categoryName above - powertoolsstore is active in localextensions.xml
+# so it resolves, but is not a hamilton-owned bean). categoryFacetDisplayNameProvider/
+# defaultTopValuesProvider are OOTB solrfacetsearch-spring.xml/commerceservices-spring.xml beans.
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);multiValue[default=true];facet[default=true];facetType(code);facetSort(code);priority;visible;categoryField[default=true];fieldValueProvider;facetDisplayNameProvider;topValuesProvider
+;$solrIndexedType;categoryPath;string;;;Refine;Alpha;-9999;false;false;categoryPathValueProvider;;
+;$solrIndexedType;category;string;;;Refine;Alpha;6000;true;;powertoolsCategoryCodeValueProvider;categoryFacetDisplayNameProvider;defaultTopValuesProvider
+
+# Other facet properties
+# Copied from powertoolsstore's solr.impex per user request (2026-08-31) - see header note above.
+# price facet included, linked to the hamiltonPriceRangeEUR range set defined above (source used
+# powertoolsPriceRangeUSD,CAD - reduced to the single EUR range set for this project).
+# availableInStores excluded as out of the stated "categories, images, price, stock" scope - see
+# header note above. volumeAwareProductPriceValueProvider is hamilton's own hamiltoncore-spring.xml
+# bean (already reused above for the plain priceValue field); defaultTopValuesProvider is an OOTB
+# commerceservices-spring.xml bean.
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);sortableType(code);currency[default=false];localized[default=false];multiValue[default=false];facet[default=true];facetType(code);facetSort(code);priority;visible;useForSpellchecking[default=false];useForAutocomplete[default=false];fieldValueProvider;facetDisplayNameProvider;customFacetSortProvider;topValuesProvider;rangeSets(name)
+;$solrIndexedType;price;double;;true;;;;MultiSelectOr;Alpha;4000;true;;;volumeAwareProductPriceValueProvider;;;defaultTopValuesProvider;hamiltonPriceRangeEUR
+
+# Classification facets
+# Adds Solr facets for the 8 classification attributes defined in this catalog's own
+# categories-classifications.impex (hamiltonClassification system, version 1.0 - classes
+# microliterSyringe/colorBands/dummySensor) and populated per-SKU in
+# products-hamiltoncompany-classification-values.impex. Follows the only classification-faceting
+# precedent anywhere in this repo - bin/modules/b2c-accelerator/electronicsstore/.../solr.impex
+# (Megapixel/Mounting/Colour facets) - which keys each SolrIndexedProperty to a classification
+# attribute via the $classAttributeAssignment composite macro below (flattened at import time into
+# a single colon-delimited cell: "<classCode>:::<attributeCode>::::", the class/attribute
+# composite keys' own catalogVersion/systemVersion sub-parts left blank to fall back to this
+# macro's own [default=...] values). fieldValueProvider commerceClassificationPropertyValueProvider
+# is the same OOTB bean electronicsstore uses (de.hybris.platform.commerceservices.search.
+# solrfacetsearch.provider.impl.CommerceClassificationPropertyValueProvider, registered in
+# solrfacetsearch-spring.xml - no hamilton-specific bean needed); numericFacetSortProviderDesc
+# (also OOTB) is reused for the 3 numeric attributes exactly as electronicsstore uses it for its
+# Megapixel facet.
+#
+# Facet type/sort choices are a judgment call (no PO-specified facet requirements exist beyond
+# "use them as facets") - NEEDS PO/DEV CONFIRMATION if any of these 8 should instead be plain
+# non-facet searchable fields, or if the numeric attributes (syringeVolume, packQuantity,
+# sensorLength) should bucket into a SolrValueRangeSet (like this file's own hamiltonPriceRangeEUR
+# price facet above) rather than faceting on raw values.
+$classSystemVersion=systemVersion(catalog(id[default='hamiltonClassification']),version[default='1.0'])
+$classCatalogVersion=catalogVersion(catalog(id[default='hamiltonClassification']),version[default='1.0'])
+$classAttribute=classificationAttribute(code,$classSystemVersion)
+$classClass=classificationClass(code,$classCatalogVersion)
+$classAttributeAssignment=classAttributeAssignment($classClass,$classAttribute,$classSystemVersion)
+
+INSERT_UPDATE SolrIndexedProperty;solrIndexedType(identifier)[unique=true];name[unique=true];type(code);sortableType(code);currency[default=false];localized[default=false];multiValue[default=false];facet[default=true];facetType(code);facetSort(code);priority;visible;fieldValueProvider;customFacetSortProvider;rangeSets(name);$classAttributeAssignment
+;$solrIndexedType;syringeVolume;double;;;;;true;MultiSelectOr;Custom;3800;true;commerceClassificationPropertyValueProvider;numericFacetSortProviderDesc;;microliterSyringe:::syringeVolume::::
+;$solrIndexedType;needleType;string;;;;;true;Refine;Alpha;3700;true;commerceClassificationPropertyValueProvider;;;microliterSyringe:::needleType::::
+;$solrIndexedType;syringeConfiguration;string;;;;;true;Refine;Alpha;3600;true;commerceClassificationPropertyValueProvider;;;microliterSyringe:::syringeConfiguration::::
+;$solrIndexedType;calibrated;boolean;;;;;true;MultiSelectOr;Alpha;3500;true;commerceClassificationPropertyValueProvider;;;microliterSyringe:::calibrated::::
+;$solrIndexedType;bandColor;string;;;;;true;Refine;Alpha;3400;true;commerceClassificationPropertyValueProvider;;;colorBands:::bandColor::::
+;$solrIndexedType;packQuantity;double;;;;;true;MultiSelectOr;Custom;3300;true;commerceClassificationPropertyValueProvider;numericFacetSortProviderDesc;;colorBands:::packQuantity::::
+;$solrIndexedType;sensorLength;double;;;;;true;MultiSelectOr;Custom;3200;true;commerceClassificationPropertyValueProvider;numericFacetSortProviderDesc;;dummySensor:::sensorLength::::
+;$solrIndexedType;sensorType;string;;;;;true;Refine;Alpha;3100;true;commerceClassificationPropertyValueProvider;;;dummySensor:::sensorType::::
+
+# Create the queries that will be used to extract data for Solr
+# Standard OOTB FlexibleSearch indexer query pattern (full vs. incremental/update); user(uid)=admin
+# per the platform's reserved superuser account, consistent with every other CronJob/User reference
+# already used across this project's coredata impex.
+#
+# BUG FOUND AND FIXED (Solr indexing failure, 2nd cause): adding "Staged" to the
+# SolrFacetSearchConfig's catalogVersions column (previous fix, above) was not sufficient - the
+# query text itself was wrong. "?catalogVersions" is NOT a magic/reserved FlexibleSearch
+# parameter name that the indexer framework auto-binds (confirmed by inspecting
+# DefaultIndexerQueriesExecutor/AbstractIndexerStrategy bytecode - no such string constant exists
+# in that binding path); it must be supplied explicitly via a SolrIndexerQueryParameter row or a
+# queryParameterProvider bean, neither of which hamilton declared, so it was always unbound at
+# runtime ("missing values for [catalogVersions]"). Cross-checked against every OOTB accelerator's
+# own solr.impex (electronicsstore, powertoolsstore, apparelstore, marketplacestore) - none of
+# them filter by {catalogVersion} at all; FlexibleSearch already implicitly restricts
+# catalog-aware types like Product to the session's active catalog versions
+# (session.catalogversions, already correctly shown as both Staged and Online in the error dump),
+# so an explicit filter is both wrong and redundant. Fixed by dropping the {catalogVersion} IN
+# (?catalogVersions) clause entirely, matching the OOTB pattern.
+INSERT_UPDATE SolrIndexerQuery;solrIndexedType(identifier)[unique=true];identifier[unique=true];type(code);injectCurrentDate[default=true];injectCurrentTime[default=true];injectLastIndexTime[default=true];query;user(uid)
+;$solrIndexedType;hamiltonProductFullIndex;full;;;;"SELECT {pk} FROM {Product}";admin
+;$solrIndexedType;hamiltonProductUpdateIndex;update;;;;"SELECT {pk} FROM {Product} WHERE {modifiedtime} > ?lastIndexTime";admin
+
+# Define the available sorts
+INSERT_UPDATE SolrSort;&sortRefID;indexedType(identifier)[unique=true];code[unique=true];useBoost
+;hamiltonNameAsc;$solrIndexedType;name-asc;false
+;hamiltonNameDesc;$solrIndexedType;name-desc;false
+
+# Define the sort fields
+INSERT_UPDATE SolrSortField;sort(indexedType(identifier),code)[unique=true];fieldName[unique=true];ascending[unique=true]
+;$solrIndexedType:name-asc;name;true
+;$solrIndexedType:name-desc;name;false
+
+# Wire the declared sorts back onto the indexed type now that the &sortRefID values exist
+UPDATE SolrIndexedType;identifier[unique=true];sorts(&sortRefID)
+;$solrIndexedType;hamiltonNameAsc,hamiltonNameDesc

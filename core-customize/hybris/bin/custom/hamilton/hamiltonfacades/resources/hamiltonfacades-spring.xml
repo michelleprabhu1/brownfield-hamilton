@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd">
+		
+	<context:annotation-config/> 
+
+	<alias alias="simpleSuggestionFacade" name="defaultSimpleSuggestionFacade"/>
+	<bean id="defaultSimpleSuggestionFacade" class="com.hamilton.facades.suggestion.impl.DefaultSimpleSuggestionFacade" >
+		<property name="simpleSuggestionService" ref="simpleSuggestionService"/>
+		<property name="userService" ref="userService"/>
+		<property name="categoryService" ref="categoryService"/>
+		<property name="productService" ref="productService"/>
+		<property name="productConverter" ref="carouselProductConverter"/>
+		<property name="cartService" ref="cartService"/>
+	</bean>
+	
+	<bean id="carouselProductConverter" parent="defaultProductConverter">
+		<property name="populators">
+			<list merge="true">
+				<ref bean="productPricePopulator"/>
+			</list>
+		</property>
+	</bean>
+
+	<alias name="acceleratorVariantOptionDataConverter" alias="variantOptionDataConverter"/> 
+	<bean id="acceleratorVariantOptionDataConverter" parent="abstractPopulatingConverter">
+		<lookup-method name="createTarget" bean="variantOptionData"/>
+		<property name="populators">
+			<list>
+				<ref bean="acceleratorVariantOptionDataPopulator"/>
+			</list>
+		</property>
+	</bean>
+
+	<alias name="defaultAcceleratorVariantOptionDataPopulator" alias="acceleratorVariantOptionDataPopulator"/>
+	<bean id="defaultAcceleratorVariantOptionDataPopulator"  class="com.hamilton.facades.populators.AcceleratorVariantOptionDataPopulator"
+	      parent="variantOptionDataPopulator" >
+		<property name="mediaService" ref="mediaService"/>
+		<property name="mediaContainerService" ref="mediaContainerService"/>
+		<property name="typeService" ref="typeService"/>
+		<property name="imageFormatMapping" ref="imageFormatMapping"/>
+		<property name="variantAttributeMapping">
+			<map>
+			</map>
+		</property>
+	</bean>
+
+
+	<alias name="acceleratorGenderConverter" alias="genderConverter"/> 
+	<bean id="acceleratorGenderConverter" parent="abstractPopulatingConverter">
+		<property name="targetClass" value="com.hamilton.facades.product.data.GenderData"/>
+			<property name="populators">
+				<list>
+					<ref bean="genderDataPopulator"/>
+				</list>
+			</property>
+	</bean>
+
+	<alias name="defaultGenderDataPopulator" alias="genderDataPopulator"/>
+	<bean id="defaultGenderDataPopulator" class="com.hamilton.facades.populators.GenderDataPopulator" >
+		<property name="typeService" ref="typeService"/>
+	</bean>
+
+	<!-- Cart EPIC - US_123. Re-points the platform "orderEntryConverter" alias to a Hamilton-specific
+	     bean that appends cartEntryPartNumberPopulator to the populator chain, following the identical
+	     parent="default..." + list merge="true" convention already established by
+	     hamiltonProductConverter above (orderEntryConverter is confirmed to already exist/resolve in
+	     this Spring context - see orderPartiallyModifiedEmailContext's orderEntryConverter ref further
+	     down this file). This ensures every OrderEntryData conversion - cart lines (CartFacade),
+	     order-history lines, and the order-confirmation email context alike - carries partNumber.
+	     NEEDS VERIFICATION: see CartEntryPartNumberPopulator's class Javadoc re: the assumed
+	     "populators" list property shape on the OOTB orderEntryConverter bean.
+
+	     RE-SCOPED (previously REVERTED - see hamilton/checkout/OOTB-COVERAGE-NOTES.md's US_138 section
+	     and hamilton/cart/OOTB-COVERAGE-NOTES.md's US_129 section): this previously wired
+	     cartEntryErpPricingPopulator, which populated listPrice/contractPrice/contractPricingApplied/
+	     availableQuantity/warehouseIsoCode by calling the mock ERP Price/Inventory integration
+	     (hamiltonerpintegration extension). That extension and populator were removed per explicit
+	     request, leaving only cartEntryPartNumberPopulator (partNumber, sourced from Product.code, no
+	     ERP dependency). Per subsequent explicit direction ("list and contract price concept will be
+	     OOTB. Inventory will be taken from OOTB stocklevel."), cartEntryContractPricingPopulator and
+	     cartEntryAvailabilityPopulator below now re-populate those same five fields using native OOTB
+	     europe1 pricing (PriceRow/UserPriceGroup) and the warehousing extension's StockLevel model
+	     respectively - see each populator's own class Javadoc for the exact mechanism. -->
+	<alias name="hamiltonOrderEntryConverter" alias="orderEntryConverter"/>
+	<bean id="hamiltonOrderEntryConverter" parent="defaultOrderEntryConverter">
+		<property name="populators">
+			<list merge="true">
+				<ref bean="cartEntryPartNumberPopulator"/>
+				<ref bean="cartEntryContractPricingPopulator"/>
+				<ref bean="cartEntryAvailabilityPopulator"/>
+			</list>
+		</property>
+	</bean>
+
+	<bean id="cartEntryPartNumberPopulator" class="com.hamilton.facades.order.populators.CartEntryPartNumberPopulator"/>
+
+	<!-- Product Comparison EPIC - US_120 / PDP EPIC - US_064 (Lead Times indicator).
+	     BUGFIX (found live: quoteOnly/leadTime missing from GET /occ/v2/hamilton/products/{code}
+	     even at fields=FULL). Root cause: this block originally only re-pointed the
+	     "productBasicPopulatorList" alias (commercefacades-spring.xml's
+	     defaultProductBasicPopulatorList = [productBasicPopulator]). That list bean is ONLY consulted
+	     via DefaultConfigurablePopulator's ProductOption.BASIC map entry
+	     (commercefacades-spring.xml ~line 1686) - i.e. only when a caller explicitly requests the
+	     BASIC option set (e.g. PLP/compare-page loader strategies). It is never consulted by the
+	     default/FULL product conversion path: defaultProductConverter -> productPopulator
+	     (ProductPopulator.java) calls a SINGULAR typed property "productBasicPopulator"
+	     (ref="productBasicPopulator", commercefacades-spring.xml line 141) - a completely different
+	     bean reference from the "productBasicPopulatorList" alias, so merging into the list never
+	     reached it. The same singular property is inherited (un-overridden) by OCC's own
+	     cwsProductPopulator (commercewebservices-spring.xml, parent="defaultProductPopulator"), so the
+	     bug reproduced identically over REST regardless of fields=FULL.
+
+	     FIX: re-point the singular "productBasicPopulator" alias itself to a Hamilton PopulatorList
+	     that runs the real defaultProductBasicPopulator first, then our two attribute populators. This
+	     is upstream of both the storefront PDP conversion (productConverter/productPopulator) and the
+	     OCC conversion (cwsProductConverter/cwsProductPopulator), so one change fixes both. It also
+	     transitively fixes the BASIC-option path (PLP/compare page), since defaultProductBasicPopulatorList's
+	     own list is just [ref bean="productBasicPopulator"] - so the old list-level override above is
+	     now redundant and has been removed to avoid double-population. -->
+	<alias name="hamiltonProductBasicPopulator" alias="productBasicPopulator"/>
+	<bean id="hamiltonProductBasicPopulator" parent="abstractPopulatorList">
+		<property name="populators">
+			<list>
+				<ref bean="defaultProductBasicPopulator"/>
+				<ref bean="productQuoteOnlyPopulator"/>
+				<ref bean="productLeadTimePopulator"/>
+			</list>
+		</property>
+	</bean>
+
+	<bean id="productQuoteOnlyPopulator" class="com.hamilton.facades.product.populators.ProductQuoteOnlyPopulator"/>
+
+	<bean id="productLeadTimePopulator" class="com.hamilton.facades.product.populators.ProductLeadTimePopulator"/>
+
+	<!-- US_129 / US_138 - OOTB europe1 pricing engine's standard bean id for PriceService (already
+	     used the same way by hamiltoncore's ProductVolumePricesProvider solr provider). -->
+	<bean id="cartEntryContractPricingPopulator" class="com.hamilton.facades.order.populators.CartEntryContractPricingPopulator">
+		<property name="priceService" ref="priceService"/>
+	</bean>
+
+	<!-- US_129 / US_138 - OOTB commerceservices/warehousing bean ids, already used the same way by
+	     hamiltonfulfilmentprocess's SplitByAvailableCount / SplitByWarehouse splitting strategies. -->
+	<bean id="cartEntryAvailabilityPopulator" class="com.hamilton.facades.order.populators.CartEntryAvailabilityPopulator">
+		<property name="commerceStockService" ref="commerceStockService"/>
+		<property name="stockService" ref="stockService"/>
+	</bean>
+
+
+	<!-- accelerator Image Format Mappings -->
+	<alias name="acceleratorImageFormatMapping" alias="imageFormatMapping"/>
+	<bean id="acceleratorImageFormatMapping" parent="defaultImageFormatMapping">
+		<property name="mapping">
+			<map>
+				<entry key="superZoom" value="1200Wx1200H"/>
+				<entry key="zoom" value="515Wx515H"/>
+				<entry key="store" value="365Wx246H"/>
+				<entry key="product" value="300Wx300H"/>
+				<entry key="thumbnail" value="96Wx96H"/>
+				<entry key="cartIcon" value="65Wx65H"/>
+				<entry key="styleSwatch" value="30Wx30H"/>
+			</map>
+		</property>
+	</bean>
+
+	<alias name="acceleratorProductPrimaryImagePopulator" alias="productPrimaryImagePopulator" />
+	<bean id="acceleratorProductPrimaryImagePopulator" parent="defaultProductPrimaryImagePopulator">
+		<property name="imageFormats">
+			<list>
+				<value>zoom</value>
+				<value>product</value>
+				<value>thumbnail</value>
+				<value>cartIcon</value>
+			</list>
+		</property>
+	</bean>
+
+	<alias name="acceleratorProductGalleryImagesPopulator" alias="productGalleryImagesPopulator" />
+	<bean id="acceleratorProductGalleryImagesPopulator" parent="defaultProductGalleryImagesPopulator">
+		<property name="imageFormats">
+			<list>
+				<value>superZoom</value>
+				<value>zoom</value>
+				<value>product</value>
+				<value>thumbnail</value>
+			</list>
+		</property>
+	</bean>
+
+	<!-- User Auth & Role Mgmt EPIC - US_021, re-scoped per explicit direction ("B2BCustomer/B2BUnit
+	     only, no approval flows" + "Keep open self-registration (Recommended)"). Overrides the OOTB
+	     "defaultCustomerFacade" bean id (commercefacades-spring.xml) with HamiltonCustomerFacade,
+	     which overrides register(RegisterData) to create a B2BCustomerModel instead of a plain
+	     CustomerModel - see that class's own Javadoc for the full reasoning. Redefining the same bean
+	     id (rather than aliasing a new one) is the same "last definition wins" override convention
+	     already used elsewhere in this file/project; it also means commercewebservices'
+	     "defaultWsCustomerFacade" bean (parent="defaultCustomerFacade" by bean id) picks up this
+	     override automatically, so the OCC self-registration endpoint is covered with no separate
+	     hamiltonocc change needed.
+	     All properties below are copied unchanged from the original "defaultCustomerFacade" bean
+	     definition (commercefacades-spring.xml) except the two additions at the bottom:
+	     "verificationTokenFacade" is kept as-is (still satisfies the inherited public setter), and
+	     "hamiltonVerificationTokenFacade" is HamiltonCustomerFacade's own separately-wired property
+	     (see that class's Javadoc for why a second property is required).
+
+	     GAP FOUND AND FIXED (US_149 "change account email" story): "customerAccountService" was
+	     wired to the plain "customerAccountService" bean (DefaultCustomerAccountService), whose
+	     adjustUid() only does currentUser.setUid(newUid) - no B2BCustomerModel.email sync. Since
+	     every hamilton customer is a B2BCustomerModel (US_021 re-scope) and this bean backs
+	     commercewebservices' "defaultWsCustomerFacade" (parent="defaultCustomerFacade" by bean id),
+	     which is what UsersController's POST /{baseSiteId}/users/{userId}/login (changeUid) endpoint
+	     calls, every hamilton buyer email change was silently leaving B2BCustomerModel.email stale
+	     (out of sync with the updated User.uid/login). Re-pointed at "b2bCustomerAccountService"
+	     (alias for defaultB2BCustomerAccountService, parent="defaultCustomerAccountService" - see
+	     b2bacceleratorservices-spring.xml), whose adjustUid()/adjustPassword() overrides sync
+	     B2BCustomerModel.email to match the new uid before delegating to the same super logic
+	     (current-password check via PasswordEncoderService is unchanged/still enforced). Already
+	     referenced the same way by "defaultB2BCustomerFacade" below - this just makes the
+	     buyer-facing (non-org) facade consistent with it. Requires the new
+	     b2bacceleratorservices requires-extension added to this extension's extensioninfo.xml. -->
+	<bean id="defaultCustomerFacade" class="com.hamilton.facades.customer.impl.HamiltonCustomerFacade">
+		<property name="userService" ref="userService"/>
+		<property name="customerAccountService" ref="b2bCustomerAccountService"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+		<property name="modelService" ref="modelService"/>
+		<property name="cartService" ref="cartService"/>
+		<property name="commerceCartService" ref="commerceCartService"/>
+		<property name="sessionService" ref="sessionService"/>
+		<property name="storeSessionFacade" ref="storeSessionFacade"/>
+		<property name="userFacade" ref="userFacade"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+
+		<property name="addressReversePopulator" ref="addressReversePopulator"/>
+		<property name="customerReversePopulator" ref="customerReversePopulator"/>
+		<property name="customerConverter" ref="customerConverter"/>
+		<property name="addressConverter" ref="addressConverter"/>
+		<property name="titleConverter" ref="titleConverter"/>
+		<property name="creditCardPaymentInfoConverter" ref="creditCardPaymentInfoConverter"/>
+
+		<property name="customerNameStrategy" ref="customerNameStrategy"/>
+		<property name="passwordEncoderService" ref="passwordEncoderService"/>
+		<property name="orderFacade" ref="orderFacade"/>
+		<property name="cartCleanStrategy" ref="cartValidationStrategy"/>
+		<property name="baseSiteService" ref="baseSiteService"/>
+		<property name="baseStoreService" ref="baseStoreService"/>
+
+		<property name="eventService" ref="eventService"/>
+		<property name="userMatchingService" ref="userMatchingService"/>
+		<property name="cartFacade" ref="cartFacade"/>
+		<property name="verificationTokenFacade" ref="defaultVerificationTokenFacade"/>
+		<property name="hamiltonVerificationTokenFacade" ref="defaultVerificationTokenFacade"/>
+	</bean>
+
+	<!-- GAP FOUND AND FIXED (ant initialize failure): b2bacceleratorfacades-spring.xml's own
+	     "defaultB2BCustomerFacade" bean (class DefaultB2BCustomerFacade) declares
+	     parent="defaultCustomerFacade" - plain Spring bean-definition inheritance, which merges
+	     *every* property value from whatever bean now owns the "defaultCustomerFacade" id into
+	     defaultB2BCustomerFacade's own merged bean definition, regardless of whether that child
+	     bean's actual class has a matching setter. Since DefaultB2BCustomerFacade (unlike
+	     HamiltonCustomerFacade above) has no "hamiltonVerificationTokenFacade" property, Spring
+	     fails fast at context startup: "Bean property 'hamiltonVerificationTokenFacade' is not
+	     writable". (defaultWsCustomerFacade in commercewebservices-spring.xml has the same
+	     parent="defaultCustomerFacade" link but declares no bean class of its own, so it simply
+	     inherits the HamiltonCustomerFacade class wholesale and is unaffected.)
+	     Fixed by re-declaring "defaultB2BCustomerFacade" here too (same "last definition wins"
+	     override convention as above), breaking the parent link and restating every property it
+	     would otherwise have inherited - copied unchanged from both the OOTB
+	     b2bacceleratorfacades-spring.xml bean (customerConverter, customerAccountService overridden
+	     to b2bCustomerAccountService, passwordPattern) and this file's own "defaultCustomerFacade"
+	     bean above - with "hamiltonVerificationTokenFacade" the only property deliberately omitted. -->
+	<bean id="defaultB2BCustomerFacade" class="de.hybris.platform.b2bacceleratorfacades.customer.impl.DefaultB2BCustomerFacade">
+		<property name="userService" ref="userService"/>
+		<property name="customerAccountService" ref="b2bCustomerAccountService"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+		<property name="modelService" ref="modelService"/>
+		<property name="cartService" ref="cartService"/>
+		<property name="commerceCartService" ref="commerceCartService"/>
+		<property name="sessionService" ref="sessionService"/>
+		<property name="storeSessionFacade" ref="storeSessionFacade"/>
+		<property name="userFacade" ref="userFacade"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+
+		<property name="addressReversePopulator" ref="addressReversePopulator"/>
+		<property name="customerReversePopulator" ref="customerReversePopulator"/>
+		<property name="customerConverter" ref="customerConverter"/>
+		<property name="addressConverter" ref="addressConverter"/>
+		<property name="titleConverter" ref="titleConverter"/>
+		<property name="creditCardPaymentInfoConverter" ref="creditCardPaymentInfoConverter"/>
+
+		<property name="customerNameStrategy" ref="customerNameStrategy"/>
+		<property name="passwordEncoderService" ref="passwordEncoderService"/>
+		<property name="orderFacade" ref="orderFacade"/>
+		<property name="cartCleanStrategy" ref="cartValidationStrategy"/>
+		<property name="baseSiteService" ref="baseSiteService"/>
+		<property name="baseStoreService" ref="baseStoreService"/>
+
+		<property name="eventService" ref="eventService"/>
+		<property name="userMatchingService" ref="userMatchingService"/>
+		<property name="cartFacade" ref="cartFacade"/>
+		<property name="verificationTokenFacade" ref="defaultVerificationTokenFacade"/>
+
+		<property name="passwordPattern" ref="passwordPattern"/>
+	</bean>
+
+	<bean id="customerEmailContext" class="com.hamilton.facades.process.email.context.CustomerEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="customerConverter" ref="customerConverter"/>
+	</bean>
+
+	<bean id="forgottenPasswordEmailContext" class="com.hamilton.facades.process.email.context.ForgottenPasswordEmailContext" parent="customerEmailContext" scope="prototype" >
+		<property name="customerConverter" ref="customerConverter"/>
+	</bean>
+
+	<bean id="orderNotificationEmailContext" class="com.hamilton.facades.process.email.context.OrderNotificationEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="orderConverter" ref="orderConverter"/>
+	</bean>
+
+	<bean id="quoteNotificationEmailContext" class="com.hamilton.facades.process.email.context.QuoteNotificationEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="quoteService" ref="quoteService"/>
+		<property name="quoteConverter" ref="quoteConverter"/>
+	</bean>
+	
+	<bean id="deliverySentEmailContext" class="com.hamilton.facades.process.email.context.DeliverySentEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="consignmentConverter" ref="consignmentConverter"/>
+	</bean>
+	
+	<bean id="readyForPickupEmailContext" class="com.hamilton.facades.process.email.context.ReadyForPickupEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="consignmentConverter" ref="consignmentConverter"/>
+	</bean>
+	
+	<bean id="orderCancelledEmailContext" class="com.hamilton.facades.process.email.context.OrderCancelledEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="orderConverter" ref="orderConverter"/>
+	</bean>
+	
+	<bean id="orderRefundEmailContext" class="com.hamilton.facades.process.email.context.OrderRefundEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="orderConverter" ref="orderConverter"/>
+	</bean>
+	<bean id="consignmentCollectionReminderEmailContext" class="com.hamilton.facades.process.email.context.ConsignmentCollectionReminderEmailContext" parent="abstractEmailContext" scope="prototype">
+        <property name="consignmentConverter" ref="consignmentConverter"/>
+        <property name="formatFactory" ref="formatFactory"/>
+        <property name="customerServiceUncollectedConsignmentStrategy" ref="customerServiceUncollectedConsignmentStrategy" />
+        <property name="orderConverter" ref="orderConverter"/>
+    </bean>
+
+	<bean id="orderPartiallyModifiedEmailContext" class="com.hamilton.facades.process.email.context.OrderPartiallyModifiedEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="orderConverter" ref="orderConverter"/>
+		<property name="orderEntryConverter" ref="orderEntryConverter"/>
+		<property name="priceDataFactory" ref="priceDataFactory"/>		
+	</bean>
+
+	<bean id="orderPartiallyCanceledEmailContext" class="com.hamilton.facades.process.email.context.OrderPartiallyCanceledEmailContext" parent="orderPartiallyModifiedEmailContext" scope="prototype" >
+	</bean>
+
+	<bean id="orderPartiallyRefundedEmailContext" class="com.hamilton.facades.process.email.context.OrderPartiallyRefundedEmailContext" parent="orderPartiallyModifiedEmailContext" scope="prototype" >
+	</bean>
+
+	<bean id="notPickedUpConsignmentCanceledEmailContext" class="com.hamilton.facades.process.email.context.NotPickedUpConsignmentCanceledEmailContext" parent="abstractEmailContext" scope="prototype" >
+		<property name="consignmentConverter" ref="consignmentConverter"/>
+		<property name="priceDataFactory" ref="priceDataFactory"/>
+	</bean>
+
+	<alias name="yacceleratorSearchPagePointOfServiceDistancePopulator" alias="searchPagePointOfServiceDistancePopulator" />
+	<bean id="yacceleratorSearchPagePointOfServiceDistancePopulator" class="com.hamilton.facades.storefinder.populators.SearchPagePointOfServiceDistancePopulator" >
+		<property name="pointOfServiceDistanceConverter" ref="pointOfServiceDistanceConverter"/>
+	</bean>
+
+	<bean id="genderData" class="com.hamilton.facades.product.data.GenderData" scope="prototype"/>
+</beans>

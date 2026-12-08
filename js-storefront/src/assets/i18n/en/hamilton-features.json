@@ -1,0 +1,47 @@
+{
+  "cart": {
+    "title": "Shopping Cart",
+    "empty": "Your cart is empty",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "addToCart": "Add to Cart",
+    "removeFromCart": "Remove from Cart",
+    "updateQuantity": "Update Quantity",
+    "continueShopping": "Continue Shopping",
+    "proceedToCheckout": "Proceed to Checkout",
+    "quantity": "Quantity",
+    "price": "Price",
+    "remove": "Remove",
+    "update": "Update"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "shipping": "Shipping",
+    "shippingAddress": "Shipping Address",
+    "billingAddress": "Billing Address",
+    "paymentMethod": "Payment Method",
+    "orderSummary": "Order Summary",
+    "placeOrder": "Place Order",
+    "orderPlaced": "Order Placed Successfully",
+    "orderNumber": "Order Number",
+    "estimatedDelivery": "Estimated Delivery",
+    "continueShoppingAfterOrder": "Continue Shopping"
+  },
+  "product": {
+    "title": "Products",
+    "description": "Description",
+    "price": "Price",
+    "availability": "Availability",
+    "inStock": "In Stock",
+    "outOfStock": "Out of Stock",
+    "sku": "SKU",
+    "quantity": "Quantity",
+    "addToCart": "Add to Cart",
+    "specifications": "Specifications",
+    "reviews": "Reviews",
+    "rating": "Rating",
+    "relatedProducts": "Related Products"
+  }
+}

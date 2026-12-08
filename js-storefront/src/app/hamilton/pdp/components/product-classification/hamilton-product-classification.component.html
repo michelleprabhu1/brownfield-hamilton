@@ -1,0 +1,24 @@
+<ng-container *ngIf="product$ | async as product">
+  <div class="hamilton-product-classification" *ngIf="product.classifications?.length">
+    <!-- TODO i18n -->
+    <h2 class="hamilton-product-classification__title">Product Classification</h2>
+
+    <div class="hamilton-product-classification__columns">
+      <div
+        class="hamilton-product-classification__group"
+        *ngFor="let classification of product.classifications"
+      >
+        <h3 class="hamilton-product-classification__group-title">{{ classification.name }}</h3>
+
+        <dl class="hamilton-product-classification__feature-list">
+          <ng-container *ngFor="let feature of classification.features">
+            <dt class="hamilton-product-classification__feature-name">{{ feature.name }}</dt>
+            <dd class="hamilton-product-classification__feature-value">
+              {{ featureValueText(feature) }}
+            </dd>
+          </ng-container>
+        </dl>
+      </div>
+    </div>
+  </div>
+</ng-container>

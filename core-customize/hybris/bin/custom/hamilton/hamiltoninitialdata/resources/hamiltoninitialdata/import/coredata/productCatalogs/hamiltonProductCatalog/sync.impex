@@ -1,0 +1,96 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# hamiltonProductCatalog:Staged -> hamiltonProductCatalog:Online sync job - the "publish to live
+# storefront" step for product data. Complements the master->store job in
+# productCatalogs/hamiltonMasterProductCatalog/sync.impex (US_001), which only carries the SAP CPI /
+# D365 ERP feed as far as hamiltonProductCatalog:Staged; this job is the second leg that promotes
+# that staged data (plus any directly-authored/import-time sample data) to hamiltonProductCatalog:Online,
+# the version the storefront/OCC/Solr indexing actually reads.
+#
+# Defined explicitly here, rather than relying solely on the same-catalog Staged->Online job the
+# platform auto-creates via CoreDataImportService/DefaultSetupSyncJobService during system setup
+# (see the master/store sync.impex's own class comment for that auto-creation behaviour), because:
+# an auto-created job's `code` is not user-controlled/known ahead of time, so a Trigger for it
+# cannot be reliably wired up from project impex. This file's INSERT_UPDATE is idempotent by its
+# explicit `code` below, so it either creates this job (if the auto-created one uses a different
+# code) or safely re-asserts the same field values onto it (if the codes happen to match) - either
+# way, no duplicate sync runs, and this project always has one sync job at a known, referenceable code.
+#
+# syncPrincipals includes both employeegroup (internal/back-office visibility) and customergroup
+# (storefront visibility) - NEEDS VERIFICATION: confirm customergroup is the correct/complete
+# principal set for granting anonymous/registered B2B buyers read access to newly-synced product
+# data once buildable; b2bcommerce's own group model (b2bcustomergroup et al., wired in via
+# essentialdata_2_b2bcommerce.impex - see InitialDataSystemSetup#createEssentialData) may need to be
+# included instead of or in addition to the generic customergroup.
+#
+# Runs after hamiltonProductCatalog exists (created as a side effect of
+# CoreDataImportService#execute(), same as noted in the master/store sync.impex) - see
+# InitialDataSystemSetup#createProjectData for import ordering.
+#
+# NEEDS PO CONFIRMATION: cadence/activation of the Trigger below. Left inactive
+# (Trigger.active=false) with only a relative interval scaffolded in, so no unattended nightly
+# publish happens until the business confirms this is desired - matching the same
+# NEEDS PO / integration-team confirmation stance already taken for the master->store job's own
+# trigger/cadence. Until then, running this job's "Synchronize" action manually (HAC/Backoffice) is
+# the supported way to publish a Staged change to Online.
+#
+# rootTypes - added per explicit request to guarantee HamiltonVariantProduct (see
+# hamiltoncore-items.xml; extends VariantProduct extends Product) is covered by this sync:
+# this platform version has no TypeSyncConfig item type at all (repo-wide grep across bin/platform
+# and every custom/module extension returns zero matches) - the mechanism that actually scopes a
+# CatalogVersionSyncJob/SyncItemJob to specific item types here is the rootTypes(ComposedType list)
+# attribute (catalog-items.xml SyncJob2TypeRel relation), matched hierarchically
+# (DefaultSyncJobApplicableTypesStrategy#isTypeInRootTypes uses TypeService#isAssignableFrom), so a
+# single `Product` rootType transitively covers every Product subtype - VariantProduct,
+# HamiltonVariantProduct, and any future subtype - with no per-subtype row ever needed.
+# This job previously declared NO rootTypes at all, which is not a "sync everything" default -
+# an empty rootTypes list means the applicable-types check fails for every item, i.e. **the job as
+# originally written would sync nothing**, product or otherwise. The only working rootTypes
+# precedent anywhere in this repo is spartacussampledata's own OOTB
+# powertoolsContentCatalog/catalog.impex cross-catalog CMS sync job, which sets
+# `rootTypes(code)[mode=append]=CMSItem,CMSRelation,Media,MediaContainer` explicitly - confirming
+# this platform version expects rootTypes to be set by hand, not inferred.
+# NEEDS VERIFICATION: whether this job was ever actually auto-created with rootTypes already
+# populated some other way (e.g. by DefaultSetupSyncJobService during a prior `ant initialize` this
+# session has no visibility into) - the class's source isn't present in this checkout to confirm
+# either way, so this line does not assume that path ran. Confirm in HAC/Backoffice
+# (Administration > Catalogs / cronjob detail) that rootTypes reads back as at least [Product]
+# after the next initialize/update, and add Category/Media etc. explicitly if the storefront
+# also needs those synced by this same job - not added speculatively here since only product
+# data (incl. HamiltonVariantProduct) was requested.
+# Same gap (no rootTypes set) exists in the master->store job in
+# ../hamiltonMasterProductCatalog/sync.impex - out of scope for this change since
+# products-hamiltoncompany-import.impex writes HamiltonVariantProduct rows directly into
+# hamiltonProductCatalog:Staged, not into the master catalog - but flagged here rather than
+# silently left for someone else to rediscover.
+#
+# PriceRow ADDED to rootTypes (bug fix - contractPrice missing from OCC despite correct
+# User/UserGroup Europe1PriceFactory_UPG=hamilton assignment): PriceRow (de.hybris.platform.
+# europe1.jalo.PriceRow, the item type behind Europe1PricesTranslator/products-hamilton-usergroup-
+# prices.impex's $prices column) is NOT a Product subtype, so it was never assignable-from
+# rootTypes=[Product] under this platform's TypeSyncConfig-less
+# DefaultSyncJobApplicableTypesStrategy#isTypeInRootTypes strategy described above - exactly the
+# same "not covered unless explicitly listed" gap already fixed once for HamiltonVariantProduct.
+# Concretely: products-hamilton-usergroup-prices.impex's UG-scoped 10%-off PriceRows land only on
+# hamiltonProductCatalog:Staged Product rows; this job (rootTypes=Product only) then promotes the
+# Product itself Staged->Online but leaves those PriceRow items behind, un-synced, on Staged -
+# so the Online Product a live storefront/OCC read actually resolves has only its original plain
+# list-price PriceRow, never the "hamilton" UserPriceGroup-qualified one, regardless of how
+# correctly the buyer's User/UserGroup is configured. ProductContractPricingPopulator/
+# CartEntryContractPricingPopulator both call PriceService#getPriceInformationsForProduct against
+# that Online Product, so with no synced contract PriceRow to find, findContractPriceInformation(...)
+# always returns null and contractPricingApplied stays false. Adding PriceRow here fixes it for any
+# future sync run; a system already initialized before this fix still needs one more
+# Synchronize (HAC/Backoffice, or re-running executeCatalogSyncJob via system update) to actually
+# copy the already-imported Staged-only PriceRows across, since editing this impex alone does not
+# retroactively re-sync data from a prior run.
+#
+$productCatalog=hamiltonProductCatalog
+
+INSERT_UPDATE CatalogVersionSyncJob;code[unique=true];sourceVersion(catalog(id),version)[unique=true];targetVersion(catalog(id),version)[unique=true];createNewItems;removeMissingItems;syncPrincipals(uid)[mode=append];syncPrincipalsOnly[default=false];rootTypes(code)[mode=append]
+;sync $productCatalog:Staged->$productCatalog:Online;$productCatalog:Staged;$productCatalog:Online;true;true;employeegroup,customergroup;false;Product,PriceRow
+
+INSERT_UPDATE Trigger;cronJob(code)[unique=true];second;minute;hour;day;month;year;relative;active;maxAcceptableDelay
+;sync $productCatalog:Staged->$productCatalog:Online;0;0;3;-1;-1;-1;true;false;-1

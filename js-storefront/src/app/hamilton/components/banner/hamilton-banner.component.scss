@@ -1,0 +1,402 @@
+// Layered hero layout, back to front:
+//   1. `cx-media.banner-media` - the image, absolutely positioned to fill the host (background).
+//   2. `:host::after` - a permanent scrim for baseline legibility; hover deepens it further.
+//   3. `.banner-link` - an invisible full-cover anchor so the whole banner is one click target.
+//   4. `.banner-copy` - headline (h1) then content (h4, or h3 if a CMS author nests one in its
+//      rich text) - both above the image, `.headline` first/foremost, `.content` stacked below it.
+// `.banner-copy` disables its own pointer-events so a click anywhere (including directly on the
+// text) still lands on `.banner-link` beneath it rather than being swallowed by the text.
+
+/* Colour tokens for text animations — override to re-skin the effects:
+   --ink    main text colour (defaults to currentColor)
+   --ink-2  primary accent (aurora pink)
+   --ink-3  secondary accent (aurora cyan) */
+:root {
+  --ink: white;
+  --ink-2: #ad0388;
+  --ink-3: #054244;
+}
+
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 6;
+  min-height: 260px;
+  // height: 80vh;
+  min-height: 100dvh;
+
+  // One-time scroll fade-in - see hamilton-banner.component.ts. The host starts hidden/offset
+  // and the `cx-banner-in-view` class (added once, on first intersection) reveals it; the
+  // IntersectionObserver disconnects right after, so this transition never replays.
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+
+  &.cx-banner-in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  // 1. Image as a full-bleed background layer.
+  cx-media.banner-media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    overflow: hidden;
+
+    ::ng-deep {
+      picture,
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        margin: 0;
+        transition: filter 0.4s ease;
+      }
+    }
+  }
+
+  // 2. Permanent scrim for baseline legibility over any image; hover deepens it (requirement 4)
+  // without hiding the image itself.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.75) 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      rgba(0, 0, 0, 0.1) 100%
+    );
+    opacity: 0.7;
+    transition: opacity 0.4s ease;
+  }
+
+  // 3. Invisible full-cover link - above the image/scrim, under `.banner-copy` (which disables
+  // its own pointer-events so clicks fall through to this anchor).
+  .banner-link {
+    ::ng-deep a {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: block;
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  // 4. Headline then content - stacked top-to-bottom, both above the image/scrim/link.
+  .banner-copy {
+    position: absolute;
+    width: 50%;
+    inset: 1;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 5vw;
+    text-align: left;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    transition: text-shadow 0.4s ease;
+    pointer-events: none;
+    background-color: #dcdede20;
+    transition: background-color 0.4s ease-in-out;
+
+    .headline {
+      margin: 0;
+      font-size: clamp(1.5rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--color-success-light);
+      // MICROCHIP animation - circuit-board traces scroll beneath monospaced letter masks
+      padding: 0.35em 0.45em;
+      background:
+        linear-gradient(90deg, transparent 0 44%, var(--ink-3) 44% 47%, transparent 47% 100%),
+        linear-gradient(0deg, transparent 0 46%, var(--ink-2) 46% 49%, transparent 49% 100%),
+        repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink-3) 35%, transparent) 0 1px, transparent 1px 14px),
+        linear-gradient(100deg, var(--ink), var(--ink-3));
+      background-size: 42px 42px, 42px 42px, 14px 100%, 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      border: 1px solid color-mix(in srgb, var(--ink-3) 24%, transparent);
+      animation: fx-microchip 3.8s linear infinite;
+    }
+
+    .content {
+      margin: 0;
+      font-size: clamp(0.9rem, 1.6vw, 1.25rem);
+      font-weight: 500;
+      line-height: 1.3;
+      color: white;
+      // INVERTED animation - bar sweep with negative effect
+      position: relative;
+      padding: 0.18em 0.22em;
+      //animation: fx-negative 2.4s ease-in-out infinite alternate;
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 34%;
+        background: var(--ink);
+        mix-blend-mode: difference;
+        animation: fx-negative 2.4s ease-in-out infinite alternate;
+      }
+    }
+
+    // INVERTED animation for h1 tags
+    ::ng-deep h1 {
+      position: relative;
+      padding: 0.18em 0.22em;
+      animation: fx-negative 2.4s ease-in-out infinite alternate;
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 34%;
+        background: var(--ink);
+        mix-blend-mode: difference;
+        animation: fx-negative 2.4s ease-in-out infinite alternate;
+        pointer-events: none;
+      }
+    }
+
+    // In case a CMS author's rich text nests an h3 inside `.content` - keeps it mid-tier between
+    // the h1 headline and the h4 content's own base size.
+    ::ng-deep h3 {
+      margin: 0;
+      color: whitesmoke;
+      text-shadow: inherit;
+      font-size: clamp(1.1rem, 2.4vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    ::ng-deep p {
+      margin: 0;
+      font-size: clamp(0.8rem, 1.6vw, 1.15rem);
+    }
+  }
+
+  // Hover/focus: dim + raise the contrast of the image (the "fade" effect asked for - the image
+  // stays visible, just darker/higher-contrast) while the scrim deepens and the copy's
+  // text-shadow strengthens so every line of text stays crisp and readable.
+  &:hover,
+  &:focus-within {
+    background-color: rgba(0, 123, 255, 0.9);
+    cx-media.banner-media {
+      ::ng-deep img {
+        filter: brightness(0.99) contrast(0.99);
+        //filter: brightness(0.6) contrast(1.15);
+      }
+    }
+
+    &::after {
+      opacity: 1;
+    }
+
+    .banner-copy {
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.85);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    aspect-ratio: 4 / 3;
+    min-height: 220px;
+    transform: translateY(16px);
+
+    .banner-copy {
+      gap: 0.5rem;
+      padding: 6vw 4vw;
+
+      .headline {
+        font-size: clamp(1.1rem, 5.5vw, 1.75rem);
+      }
+
+      .content {
+        font-size: clamp(0.8rem, 3vw, 1.05rem);
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  :host {
+    aspect-ratio: 1 / 1;
+    min-height: 200px;
+    transform: translateY(10px);
+
+    .banner-copy {
+      .headline {
+        font-size: clamp(1rem, 6vw, 1.4rem);
+      }
+
+      .content {
+        font-size: 0.8rem;
+      }
+    }
+  }
+}
+
+// Hero2 Variant - Left-aligned layout with 600px width
+:host.hero2 {
+  .banner-copy {
+    gap: 1.75rem;
+    width: 600px;
+    text-align: left;
+    align-items: flex-start;
+
+    .headline {
+      color: azure;
+
+      ::ng-deep h1 {
+        color: azure;
+      }
+    }
+
+    .content {
+      color: aquamarine;
+
+      ::ng-deep h4 {
+        color: aquamarine;
+      }
+    }
+  }
+}
+
+// Hero3 Variant - Right-aligned layout with 800px width
+:host.hero3 {
+  .banner-copy {
+    gap: 1.75rem;
+    width: 800px;
+    text-align: right;
+    align-items: flex-end;
+    left: auto;
+    right: 0;
+
+    .headline {
+      color: azure;
+
+      ::ng-deep h1 {
+        color: azure;
+      }
+    }
+
+    .content {
+      color: aquamarine;
+
+      ::ng-deep h4 {
+        color: aquamarine;
+      }
+    }
+  }
+}
+
+// Responsive adjustments for hero2 and hero3 on medium devices
+@media (max-width: 768px) {
+  :host.hero2,
+  :host.hero3 {
+    .banner-copy {
+      width: 100%;
+      gap: 1.25rem;
+      padding: 6vw 4vw;
+    }
+  }
+
+  :host.hero3 {
+    .banner-copy {
+      text-align: center;
+      align-items: center;
+      left: 0;
+      right: auto;
+    }
+  }
+}
+
+// Responsive adjustments for hero2 and hero3 on small devices
+@media (max-width: 480px) {
+  :host.hero2,
+  :host.hero3 {
+    .banner-copy {
+      width: 100%;
+      gap: 0.75rem;
+      text-align: center;
+      align-items: center;
+    }
+
+    .headline {
+      font-size: clamp(1rem, 6vw, 1.4rem);
+    }
+
+    .content {
+      font-size: 0.8rem;
+    }
+  }
+
+  :host.hero3 {
+    .banner-copy {
+      left: 0;
+      right: auto;
+    }
+  }
+}
+
+/* ===== Text Animation Keyframes ===== */
+
+/* AURORA animation - aurora gradient drifting through letters */
+@keyframes fx-aurora {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    background-position: 300% 50%;
+    filter: hue-rotate(360deg);
+  }
+}
+
+/* INVERTED animation - inversion bar sweeps the word, flipping letters to their
+   photographic negative via mix-blend-mode: difference */
+@keyframes fx-negative {
+  0% {
+    left: 0;
+    transform: translateX(0);
+  }
+  100% {
+    left: 100%;
+    transform: translateX(-100%);
+  }
+}
+
+/* MICROCHIP animation - circuit-board traces scroll beneath monospaced letter masks */
+@keyframes fx-microchip {
+  to {
+    background-position: 42px 0, 0 42px, 14px 0, -120% 0;
+  }
+}

@@ -1,0 +1,133 @@
+<div 
+  class="hamilton-search-box-wrapper" 
+  [class.open]="isSearchOpen"
+  #searchContainer 
+  (click)="onSearchContainerClick($event)"
+>
+  <!-- Search Icon Button (Always visible) -->
+  <button
+    class="search-icon-btn"
+    aria-label="Open search"
+    [attr.aria-expanded]="isSearchOpen"
+    (click)="toggleSearch($event)"
+    type="button"
+    tabindex="0"
+  >
+    <svg
+      class="search-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.35-4.35"></path>
+    </svg>
+  </button>
+
+  <!-- Collapsible Search Box Container -->
+  <div 
+    class="search-input-wrapper" 
+    [ngStyle]="{ display: isSearchOpen ? 'block' : 'none' }"
+  >
+    <!-- Search Input Section -->
+    <div class="cx-search-box-input">
+      <input
+        type="text"
+        class="cx-search-input"
+        [(ngModel)]="searchQuery"
+        [placeholder]="placeholder"
+        aria-label="Search for products"
+        aria-autocomplete="list"
+        (keyup)="onSearchInput($event)"
+        (keydown.enter)="handleSearch()"
+        (keydown.escape)="onKeyDown($event)"
+        (blur)="onInputBlur()"
+      />
+      
+      <!-- Reset Button -->
+      <button
+        type="button"
+        class="btn search-reset-button"
+        (click)="resetSearch()"
+        *ngIf="searchQuery"
+        aria-label="Clear search"
+        title="Clear search"
+      >
+        ✕
+      </button>
+
+      <!-- Search Submit Button -->
+      <button
+        type="button"
+        class="btn btn-success"
+        (click)="handleSearch()"
+        *ngIf="searchQuery"
+        aria-label="Search"
+        title="Search"
+      >
+        <svg
+      class="search-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+      width="24"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.35-4.35"></path>
+    </svg>
+      </button>
+    </div>
+
+    <!-- Search Results / Suggestions -->
+    <div
+      class="cx-search-box-results"
+      *ngIf="searchQuery && isSearchOpen && (results$ | async) as result"
+    >
+      <p class="search-hint" *ngIf="result.message" [innerHTML]="result.message"></p>
+
+      <!-- Suggestions -->
+      <div class="cx-search-box-result-items" *ngIf="result.suggestions?.length">
+        <div
+          class="cx-search-box-result-item"
+          *ngFor="let suggestion of result.suggestions"
+          (mousedown)="selectSuggestion(suggestion)"
+        >
+          <a>{{ suggestion }}</a>
+        </div>
+      </div>
+
+      <!-- Product Results -->
+      <div class="cx-search-box-product-items" *ngIf="result.products?.length">
+        <div
+          class="cx-search-box-product-item"
+          *ngFor="let product of result.products"
+          (mousedown)="selectProduct(product)"
+        >
+          <cx-media
+            *ngIf="config.displayProductImages"
+            [container]="product.images?.PRIMARY"
+            format="thumbnail"
+            [alt]="product.name ?? ''"
+          ></cx-media>
+          <div class="cx-search-box-product-info">
+            <span class="cx-product-name" [innerHTML]="product.nameHtml ?? product.name"></span>
+            <span class="cx-product-price">{{ product.price?.formattedValue }}</span>
+          </div>
+        </div>
+      </div>
+
+      <p
+        class="search-hint"
+        *ngIf="!result.suggestions?.length && !result.products?.length"
+      >
+        Press <kbd>Enter</kbd> to search for "{{ searchQuery }}"
+      </p>
+    </div>
+  </div>
+</div>
+
+

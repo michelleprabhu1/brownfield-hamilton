@@ -1,0 +1,79 @@
+<nav [attr.aria-label]="navAriaLabel" role="navigation">
+  <ul class="top-level-menu" role="menubar">
+    <!-- LEVEL 1: Main Navigation Items -->
+    <li *ngFor="let level1 of node?.children; let i = index" 
+        class="nav-level-1"
+        (mouseenter)="onLevel1Hover($event, level1)"
+        (mouseleave)="onLevel1Leave($event)">
+      
+      <!-- Level 1: Menu Button (with or without children) -->
+      <button
+        *ngIf="level1.children && level1.children.length > 0; else level1Link"
+        class="menu-button level-1-btn"
+        [attr.aria-label]="level1.title"
+        [attr.aria-haspopup]="true"
+        [attr.aria-expanded]="isLevel1Open | async"
+        (click)="toggleLevel1(level1)"
+        (mouseenter)="onMegaMenuHoverEnter($event)"
+      >
+        {{ level1.title }}
+      </button>
+
+      <!-- Level 1: Simple Link (no children) -->
+      <ng-template #level1Link>
+        <a [href]="level1.url" class="nav-link level-1-link">
+          {{ level1.title }}
+        </a>
+      </ng-template>
+
+      <!-- MEGA MENU PANEL: Level 2 & 3 -->
+      <div class="mega-menu-wrapper" 
+           *ngIf="level1.children && level1.children.length > 0"
+           (mouseleave)="onMegaMenuHoverLeave($event)">
+        
+        <div class="mega-menu-panel">
+          
+          <!-- LEVEL 2: Single Column List -->
+          <div class="menu-level-2-column">
+            <ul class="level-2-list" role="menu">
+              <li *ngFor="let level2 of level1.children; let j = index"
+                  class="nav-level-2-item"
+                  (mouseenter)="onLevel2Hover($event, level2)"
+                  (mouseleave)="onLevel2Leave($event)">
+                
+                <!-- Level 2: Heading (if has Level 3 children) -->
+                <h4 *ngIf="level2.children && level2.children.length > 0"
+                    class="menu-heading level-2-heading">
+                  {{ level2.title }}
+                </h4>
+
+                <!-- Level 2: Link (if no Level 3 children) -->
+                <a *ngIf="!level2.children || level2.children.length === 0"
+                   [href]="level2.url"
+                   class="menu-link level-2-link">
+                  {{ level2.title }}
+                </a>
+
+                <!-- LEVEL 3: Submenu (hidden by default, shown on Level 2 hover) -->
+                <div class="level-3-submenu"
+                     *ngIf="level2.children && level2.children.length > 0"
+                     [@fadeInOut]>
+                  <ul class="level-3-list" role="menu">
+                    <li *ngFor="let level3 of level2.children"
+                        class="nav-level-3-item">
+                      <a [href]="level3.url"
+                         class="menu-link level-3-link">
+                        {{ level3.title }}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </li>
+  </ul>
+</nav>

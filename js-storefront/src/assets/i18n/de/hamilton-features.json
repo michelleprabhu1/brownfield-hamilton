@@ -1,0 +1,47 @@
+{
+  "cart": {
+    "title": "Warenkorb",
+    "empty": "Ihr Warenkorb ist leer",
+    "items": "Artikel",
+    "subtotal": "Zwischensumme",
+    "tax": "Steuern",
+    "total": "Gesamt",
+    "addToCart": "In den Warenkorb",
+    "removeFromCart": "Aus dem Warenkorb entfernen",
+    "updateQuantity": "Menge aktualisieren",
+    "continueShopping": "Einkaufen fortsetzen",
+    "proceedToCheckout": "Zur Kasse",
+    "quantity": "Menge",
+    "price": "Preis",
+    "remove": "Entfernen",
+    "update": "Aktualisieren"
+  },
+  "checkout": {
+    "title": "Kasse",
+    "shipping": "Versand",
+    "shippingAddress": "Lieferadresse",
+    "billingAddress": "Rechnungsadresse",
+    "paymentMethod": "Zahlungsart",
+    "orderSummary": "Bestellübersicht",
+    "placeOrder": "Bestellung aufgeben",
+    "orderPlaced": "Bestellung erfolgreich aufgegeben",
+    "orderNumber": "Bestellnummer",
+    "estimatedDelivery": "Voraussichtliche Lieferung",
+    "continueShoppingAfterOrder": "Einkaufen fortsetzen"
+  },
+  "product": {
+    "title": "Produkte",
+    "description": "Beschreibung",
+    "price": "Preis",
+    "availability": "Verfügbarkeit",
+    "inStock": "Verfügbar",
+    "outOfStock": "Nicht verfügbar",
+    "sku": "Artikelnummer",
+    "quantity": "Menge",
+    "addToCart": "In den Warenkorb",
+    "specifications": "Spezifikationen",
+    "reviews": "Bewertungen",
+    "rating": "Bewertung",
+    "relatedProducts": "Verwandte Produkte"
+  }
+}

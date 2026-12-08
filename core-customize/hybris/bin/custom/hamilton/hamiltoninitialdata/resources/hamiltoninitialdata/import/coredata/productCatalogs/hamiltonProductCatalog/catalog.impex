@@ -1,0 +1,45 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Import the Product Catalog and Classification Catalog
+#
+# US_001 catalog architecture: this is the store-facing catalog, not the ERP integration point.
+# Its Staged version is kept up to date via a sync job from hamiltonMasterProductCatalog:Staged
+# (the SAP CPI / D365 feed's landing zone - see
+# productCatalogs/hamiltonMasterProductCatalog/{catalog,sync}.impex), and its own Staged->Online
+# sync job (auto-created by CoreDataImportService) then promotes that data live.
+#
+
+$productCatalog=hamiltonProductCatalog
+$classificationCatalog=hamiltonClassification
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+# US_003: Germany is the only configured base-site market this phase. en is retained here purely
+# as an internal/admin authoring fallback for product content - it is not offered on the storefront
+# (see store.impex / site.impex, which are scoped to de only).
+$languages=de,en
+
+# Product catalog
+INSERT_UPDATE Catalog;id[unique=true]
+;$productCatalog
+
+# Classification catalog
+INSERT_UPDATE ClassificationSystem;id[unique=true]
+;$classificationCatalog
+
+# Product versions for product catalogs
+INSERT_UPDATE CatalogVersion;catalog(id)[unique=true];version[unique=true];active;languages(isoCode);readPrincipals(uid)
+;$productCatalog;Staged;false;$languages;employeegroup
+;$productCatalog;Online;true;$languages;employeegroup
+
+# Insert Classifications System Version
+INSERT_UPDATE ClassificationSystemVersion;catalog(id)[unique=true];version[unique=true];active;inclPacking[virtual=true,default=true];inclDuty[virtual=true,default=true];inclFreight[virtual=true,default=true];inclAssurance[virtual=true,default=true]
+;$classificationCatalog;1.0;true
+
+# Create default tax row for all products in product catalog
+# US_004: native SAP Commerce Cloud Tax Group/Zone baseline - German standard VAT rate (19%)
+# applied by default via the de-taxes UserTaxGroup / de-vat-full ProductTaxGroup. Products that
+# qualify for the reduced German VAT rate (7%) should be tagged with the de-vat-half
+# ProductTaxGroup individually; no separate TaxRow is needed for that case.
+INSERT_UPDATE TaxRow;$catalogVersion;tax(code)[unique=true];pg(code)[unique=true];ug(code)[unique=true]
+;;de-vat-full;de-vat-full;de-taxes

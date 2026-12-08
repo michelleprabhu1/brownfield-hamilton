@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+--><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+        	
+    
+    <extension abstractclassprefix="Generated" classprefix="HamiltonFacades" name="hamiltonfacades">
+                		
+        
+        <!-- you should add all required extensions to this list, except platform 
+			extensions which are automatically required -->
+                		
+        
+        <requires-extension name="acceleratorfacades"/>
+
+
+        <requires-extension name="hamiltoncore"/>
+
+
+        <!-- User Auth & Role Mgmt EPIC (US_020-023), re-scoped per explicit direction:
+             "B2BCustomer/B2BUnit only, no approval flows". Needed only for the B2BCustomerModel/
+             B2BUnitModel classpath dependency used by HamiltonCustomerFacade
+             (com.hamilton.facades.customer.impl) to override registration - see that class's own
+             Javadoc, and js-storefront/src/app/hamilton/auth/OOTB-COVERAGE-NOTES.md's US_021 section,
+             for the full reasoning on why b2bacceleratorfacades/b2bocc (already active in this project
+             for the pre-existing powertools-spa B2B site, and which hard-require
+             b2bapprovalprocess(facades)) are deliberately NOT used here. b2bcommerce itself requires
+             only commerceservices - no approval-process dependency. -->
+        <requires-extension name="b2bcommerce"/>
+
+
+        <!-- User Auth & Role Mgmt / My Account EPIC (US_149 - change account email). Needed for
+             the "b2bCustomerAccountService" bean (DefaultB2BCustomerAccountService, aliased in
+             b2bacceleratorservices-spring.xml) that hamiltonfacades-spring.xml's "defaultCustomerFacade"
+             bean (HamiltonCustomerFacade) now wires its "customerAccountService" property to, so
+             that a buyer's email change (via commercewebservices' UsersController -> CustomerFacade.
+             changeUid()) also syncs B2BCustomerModel.email - the plain, non-B2B
+             DefaultCustomerAccountService this project used before did not. This extension (and its
+             own requires-extension chain: acceleratorcms, b2bapprovalprocess, cms2) is already
+             active platform-wide via localextensions.xml for the pre-existing powertools-spa B2B
+             site, so this adds no new deployment footprint - it only formally declares hamiltonfacades'
+             existing runtime dependency on it. -->
+        <requires-extension name="b2bacceleratorservices"/>
+
+
+        <coremodule generated="true" manager="de.hybris.platform.jalo.extension.GenericManager" packageroot="com.hamilton.facades"/>
+                		
+        
+        		
+	
+    
+    </extension>
+        
+
+</extensioninfo>

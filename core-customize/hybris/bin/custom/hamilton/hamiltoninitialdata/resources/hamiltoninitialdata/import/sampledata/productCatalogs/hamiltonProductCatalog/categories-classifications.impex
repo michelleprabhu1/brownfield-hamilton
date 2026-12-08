@@ -1,0 +1,86 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Category Classifications
+#
+# BUG FIX (orphaned template): this file previously still had its literal __PRODUCT_CATALOG_NAME__ /
+# __PRODUCT_CATALOG_FULL_NAME__ / __CLASSIFICATION_CATALOG_NAME__ tokens unreplaced (they were meant to
+# be substituted by the accelerator's bindImpexTemplate Ant macrodef at build time - confirmed that
+# macro is imported into buildcallbacks.xml but never actually invoked anywhere in this repo), and had
+# zero data rows besides. Because this basename IS one of the ones de.hybris.platform.commerceservices.
+# dataimport.impl.SampleDataImportService#importProductCatalog hardcodes and auto-imports per catalog
+# (confirmed by reading that class directly - it is NOT wired via an explicit importImpexFile(...) call
+# in InitialDataSystemSetup.java, unlike the products-hamiltoncompany-import*.impex files below), it was
+# silently importing a broken $productCatalog=__PRODUCT_CATALOG_NAME__ macro on every init/update. Fixed
+# here the same way every other sampledata impex file in this project resolves these ids: hardcoded
+# literal values matching catalog.impex's own $productCatalog/$classificationCatalog macros, not the
+# never-invoked build-time token convention.
+#
+# SCOPE: defines the classification SCHEMA only (ClassificationClass/Attribute/Unit/ClassAttributeAssignment)
+# for the 3 known HamiltonVariantProduct multi-SKU families (see hamiltoncore-items.xml's own
+# HamiltonVariantProduct comment and products-hamiltoncompany-import.impex for the family list: HC-51925
+# "700 Series" microliter syringes, HC-7840048 "Color Bands", HC-147848 "Dummy Sensor"). It deliberately
+# does NOT set any literal attribute VALUES on the real SKUs here: SampleDataImportService.execute(...)
+# (which auto-imports this file) runs BEFORE products-hamiltoncompany-import*.impex, which is imported
+# via an explicit, later importImpexFile(...) call in InitialDataSystemSetup#createProjectData - so the
+# HamiltonVariantProduct rows this file would need to UPDATE do not exist yet at this point. The actual
+# per-SKU values are set in the companion file products-hamiltoncompany-classification-values.impex,
+# wired explicitly right after the products-hamiltoncompany-import-stocklevels.impex import (see
+# InitialDataSystemSetup.java) so the target rows already exist.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+$classificationCatalog=hamiltonClassification
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+$classCatalogVersion=catalogversion(catalog(id[default='$classificationCatalog']),version[default='1.0'])[unique=true,default='$classificationCatalog:1.0']
+$classSystemVersion=systemVersion(catalog(id[default='$classificationCatalog']),version[default='1.0'])[unique=true]
+$class=classificationClass(ClassificationClass.code,$classCatalogVersion)[unique=true]
+$supercategories=source(code, $classCatalogVersion)[unique=true]
+$categories=target(code, $catalogVersion)[unique=true]
+$attribute=classificationAttribute(code,$classSystemVersion)[unique=true]
+$unit=unit(code,$classSystemVersion)
+
+# Classification classes - one per known HamiltonVariantProduct multi-SKU family
+INSERT_UPDATE ClassificationClass;$classCatalogVersion;code[unique=true];name[lang=en];name[lang=de];allowedPrincipals(uid)[default='customergroup']
+;;microliterSyringe;Microliter Syringe;Mikroliterspritze;
+;;colorBands;Color Bands;Farbbänder;
+;;dummySensor;Dummy Sensor;Blindsensor;
+
+# Units used by the numeric attributes below
+INSERT_UPDATE ClassificationAttributeUnit;$classSystemVersion;code[unique=true];symbol;unitType
+;;microliters;µL;volume
+;;millimeters;mm;length
+
+# Classification attributes (shared pool - assigned to specific classes below)
+INSERT_UPDATE ClassificationAttribute;$classSystemVersion;code[unique=true];name[lang=en];name[lang=de]
+;;syringeVolume;Syringe Volume;Spritzenvolumen
+;;needleType;Needle Type;Nadeltyp
+;;syringeConfiguration;Syringe Configuration;Spritzenkonfiguration
+;;calibrated;Calibrated;Kalibriert
+;;bandColor;Band Color;Bandfarbe
+;;packQuantity;Pack Quantity;Packungsmenge
+;;sensorLength;Sensor Length;Sensorlänge
+;;sensorType;Sensor Type;Sensortyp
+
+# Links each classification class to the existing store category its family's real SKUs are already
+# tagged to in products-hamiltoncompany-import.impex (syringeType/pipettingAccessories/phSensors) - no
+# new categories invented here.
+INSERT_UPDATE CategoryCategoryRelation;$categories;$supercategories
+;syringeType;microliterSyringe
+;pipettingAccessories;colorBands
+;phSensors;dummySensor
+
+# Assigns each attribute to its class. localized default overridden to false (vs. this template's
+# original true) since every value set below is a single canonical (English) technical descriptor, not
+# a per-language translation.
+INSERT_UPDATE ClassAttributeAssignment;$class;$attribute;position;$unit;attributeType(code[default=string]);multiValued[default=false];range[default=false];localized[default=false]
+;microliterSyringe;syringeVolume;0;microliters;number;false;false;false
+;microliterSyringe;needleType;1;;string;false;false;false
+;microliterSyringe;syringeConfiguration;2;;string;false;false;false
+;microliterSyringe;calibrated;3;;boolean;false;false;false
+;colorBands;bandColor;0;;string;false;false;false
+;colorBands;packQuantity;1;;number;false;false;false
+;dummySensor;sensorLength;0;millimeters;number;false;false;false
+;dummySensor;sensorType;1;;string;false;false;false

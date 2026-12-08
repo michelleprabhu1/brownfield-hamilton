@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
+
+	<bean class="de.hybris.platform.commercefacades.product.data.ProductData">
+		<property name="genders" type="java.util.List&lt;com.hamilton.facades.product.data.GenderData>"/>
+		<!-- Product Comparison EPIC (US_120). See hamiltoncore-items.xml's Product.quoteOnly
+		     attribute comment for the full US_065-dependency-gap rationale. Populated by
+		     ProductQuoteOnlyPopulator (hamiltonfacades-spring.xml: productBasicPopulator). Also exposed
+		     over OCC via hamiltonocc-beans.xml's ProductWsDTO extension. -->
+		<property name="quoteOnly" type="Boolean"/>
+		<!-- PDP EPIC (US_064 - Lead Times indicator). See hamiltoncore-items.xml's Product.leadTime
+		     attribute comment for the full rationale (freeform/localized, null when not configured
+		     so the frontend can degrade gracefully). Populated by ProductLeadTimePopulator
+		     (hamiltonfacades-spring.xml: productBasicPopulator). Also exposed over OCC via
+		     hamiltonocc-beans.xml's ProductWsDTO extension. -->
+		<property name="leadTime" type="String"/>
+	</bean>
+
+	<!-- Cart EPIC (US_123). Extends the platform OrderEntryData (used for both CartData and OrderData
+	     entries) with the buyer-facing part number, populated as Product.code (this project's existing
+	     SKU/part-number identifier - no separate partNumber attribute exists on Product; NEEDS PO
+	     CONFIRMATION if a distinct manufacturer part number, different from the internal product code,
+	     is required instead) - see CartEntryPartNumberPopulator in hamiltonfacades-spring.xml.
+
+	     RE-SCOPED (previously REVERTED - see hamilton/checkout/OOTB-COVERAGE-NOTES.md's US_138 section
+	     and hamilton/cart/OOTB-COVERAGE-NOTES.md's US_129 section for the full before/after history):
+	     listPrice/contractPrice/contractPricingApplied/availableQuantity/warehouseIsoCode were removed
+	     along with the mock ERP Price/Inventory integration, then re-added here per explicit direction
+	     that "list and contract price concept will be OOTB" (native europe1 PriceRow/UserPriceGroup
+	     pricing, via CartEntryContractPricingPopulator) and "inventory will be taken from OOTB
+	     stocklevel" (native StockLevel/warehousing extension, via CartEntryAvailabilityPopulator) -
+	     no ERP dependency either way. See both populators' own class Javadoc for the exact OOTB
+	     mechanisms used and their NEEDS VERIFICATION / NEEDS PO CONFIRMATION notes. -->
+	<bean class="de.hybris.platform.commercefacades.order.data.OrderEntryData">
+		<property name="partNumber" type="String"/>
+		<property name="listPrice" type="Double"/>
+		<property name="contractPrice" type="Double"/>
+		<property name="contractPricingApplied" type="Boolean"/>
+		<property name="availableQuantity" type="Long"/>
+		<property name="warehouseIsoCode" type="String"/>
+	</bean>
+
+	<bean class="com.hamilton.facades.product.data.GenderData">
+		<property name="code" type="String"/>
+		<property name="name" type="String"/>
+	</bean>
+</beans>

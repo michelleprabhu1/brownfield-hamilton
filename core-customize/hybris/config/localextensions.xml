@@ -1,0 +1,573 @@
+<hybrisconfig xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='../bin/platform/resources/schemas/extensions.xsd'>
+  <extensions>
+    <path dir='${HYBRIS_BIN_DIR}' autoload='false' />
+
+    <!-- ============ adaptive-search ============ -->
+    <extension name='adaptivesearch' />
+    <extension name='adaptivesearchbackoffice' />
+    <extension name='adaptivesearchfacades' />
+    <extension name='adaptivesearchsolr' />
+    <extension name='adaptivesearchwebservices' />
+
+    <!-- ============ api-registry ============ -->
+    <extension name='apiregistrybackoffice' />
+    <extension name='apiregistryservices' />
+
+    <!-- ============ assisted-services ============ -->
+    <extension name='assistedservicecustomerinterestsfacades' />
+    <extension name='assistedservicefacades' />
+    <extension name='assistedservicepromotionfacades' />
+    <extension name='assistedserviceservices' />
+    <extension name='assistedservicewebservices' />
+
+    <!-- ============ assisted-services-integrations ============ -->
+    <extension name='assistedserviceyprofilefacades' />
+    <extension name='yaasyprofileconnect' />
+
+    <!-- ============ b2b-accelerator ============ -->
+    <extension name='b2bacceleratorbackoffice' />
+    <extension name='b2bacceleratorfacades' />
+    <extension name='b2bacceleratorservices' />
+    <extension name='b2bocc' />
+    <extension name='b2bocctests' />
+    <extension name='b2bwebservicescommons' />
+    <extension name='powertoolsstore' />
+
+    <!-- ============ b2b-commerce (Hamilton Auth & Role Mgmt EPIC, US_020-023 re-scope) ============
+         b2bcommerce/b2bcommercefacades are already transitively pulled in by the b2bacceleratorfacades
+         chain above (used by the pre-existing powertools-spa B2B site), but are listed here explicitly
+         per this file's own convention, since hamiltonfacades/hamiltoninitialdata now depend on them
+         directly and deliberately do NOT depend on b2bacceleratorfacades/b2bocc/b2bapprovalprocess(facades)
+         themselves - see hamiltonfacades/extensioninfo.xml's own comment for the full reasoning. -->
+    <extension name='b2bcommerce' />
+    <extension name='b2bcommercefacades' />
+
+    <!-- ============ b2b-accelerator-addons ============ -->
+    <extension name='savedorderforms' />
+    <extension name='savedorderformsocc' />
+
+
+    <!-- ============ b2b-punchout ============ -->
+    <extension name='b2bpunchout' />
+    <extension name='b2bpunchoutbackoffice' />
+    <extension name='b2bpunchoutocc' />
+    <extension name='b2bpunchoutocctests' />
+
+
+    <!-- ============ b2c-accelerator-addons ============ -->
+    <!-- My Account EPIC (US_150 - save products to a wishlist/favorites list, view it, request a
+         quote for the whole list). wishlist/wishlistfacades are fully vendored under
+         bin/modules/b2c-accelerator-addons (WishlistFacade, WishlistsController, etc. all already
+         exist and work end-to-end) but were never activated in this project - without them listed
+         here, WishlistFacadeProvider.getWishlistFacade() returns null and every wishlist call 500s
+         with "Wishlist is not implemented". Activating them is the fix; no new wishlist code is
+         needed beyond this. -->
+    <extension name='wishlist' />
+    <extension name='wishlistfacades' />
+
+
+    <!-- ============ backoffice-applications ============ -->
+    <extension name='classificationgroupsservices' />
+    <extension name='mediaconversionbackoffice' />
+    <extension name='patchesbackoffice' />
+    <extension name='pcmbackoffice' />
+
+    <!-- ============ backoffice-framework ============ -->
+    <extension name='backoffice' />
+    <extension name='platformbackoffice' />
+    <extension name='ybackoffice' />
+
+    <!-- ============ base-accelerator ============ -->
+
+    <!-- ============ base-commerce ============ -->
+    <extension name='basecommerce' />
+    <extension name='basecommercebackoffice' />
+    <extension name='customerreview' />
+    <extension name='payment' />
+    <extension name='promotions' />
+    <extension name='promotionsbackoffice' />
+    <extension name='voucher' />
+    <extension name='voucherbackoffice' />
+
+    <!-- ============ cds-integration ============ -->
+    <extension name='profileservices' />
+
+    <!-- ============ cds-merchandising ============ -->
+    <extension name='merchandisingcmswebservices' />
+    <extension name='merchandisingservices' />
+    <extension name='merchandisingservicesbackoffice' />
+    <extension name='merchandisingsmartedit' />
+
+    <!-- ============ china-accelerator-addons ============ -->
+    <extension name='chinesecommercewebservicescommons' />
+
+    <!-- ============ china-accelerator-address ============ -->
+    <extension name='chineseaddressbackoffice' />
+    <extension name='chineseaddressfacades' />
+    <extension name='chineseaddressocc' />
+    <extension name='chineseaddressocctests' />
+    <extension name='chineseaddressservices' />
+    <extension name='chinesecommerceorgaddressfacades' />
+
+    <!-- ============ commerce-services ============ -->
+    <extension name='commercefacades' />
+    <extension name='commerceservices' />
+    <extension name='commerceservicesbackoffice' />
+    <extension name='commercewebservices' />
+    <extension name='commercewebservicescommons' />
+    <extension name='commercewebservicestests' />
+    <extension name='yocc' />
+    <extension name='yocctests' />
+
+    <!-- ============ configurable-bundle ============ -->
+    <extension name='configurablebundlebackoffice' />
+    <extension name='configurablebundlefacades' />
+    <extension name='configurablebundleocc' />
+    <extension name='configurablebundleocctests' />
+    <extension name='configurablebundleservices' />
+
+    <!-- ============ configurator-complex-products ============ -->
+    <extension name='sapproductconfigb2bservices' />
+    <extension name='sapproductconfigfacades' />
+    <extension name='sapproductconfigocc' />
+    <extension name='sapproductconfigocctests' />
+    <extension name='sapproductconfigrules' />
+    <extension name='sapproductconfigrulesbackoffice' />
+    <extension name='sapproductconfigruntimeinterface' />
+    <extension name='sapproductconfigruntimemock' />
+    <extension name='sapproductconfigservices' />
+
+    <!-- ============ consignment-tracking ============ -->
+    <extension name='consignmenttrackingbackoffice' />
+    <extension name='consignmenttrackingfacades' />
+    <extension name='consignmenttrackingmock' />
+    <extension name='consignmenttrackingocc' />
+    <extension name='consignmenttrackingservices' />
+
+    <!-- ============ core-accelerator ============ -->
+    <extension name='acceleratorbackoffice' />
+    <extension name='acceleratorcms' />
+    <extension name='acceleratorfacades' />
+    <extension name='acceleratorocc' />
+    <extension name='acceleratorservices' />
+    <extension name='acceleratorstorefrontcommons' />
+
+    <!-- ============ coupon ============ -->
+    <extension name='couponbackoffice' />
+    <extension name='couponfacades' />
+    <extension name='couponservices' />
+    <extension name='couponwebservices' />
+
+    <!-- ============ customer-coupon ============ -->
+    <extension name='customercouponbackoffice' />
+    <extension name='customercouponfacades' />
+    <extension name='customercouponocc' />
+    <extension name='customercouponservices' />
+
+    <!-- ============ customer-interest ============ -->
+    <extension name='customerinterestsfacades' />
+    <extension name='customerinterestsocc' />
+    <extension name='customerinterestsservices' />
+
+    <!-- ============ customer-service ============ -->
+    <extension name='customersupportbackoffice' />
+    <extension name='customerticketingfacades' />
+    <extension name='customerticketingocc' />
+    <extension name='customerticketingocctests' />
+    <extension name='ticketsystem' />
+    <extension name='ticketsystembackoffice' />
+
+    <!-- ============ data-hub-adapter ============ -->
+    <extension name='datahubadapter' />
+    <extension name='datahubclient' />
+    <extension name='dataimportcommons' />
+
+    <!-- ============ entitlements ============ -->
+    <extension name='entitlementbackoffice' />
+    <extension name='entitlementfacades' />
+    <extension name='entitlementservices' />
+
+    <!-- ============ integration-apis ============ -->
+    <extension name='inboundservices' />
+    <extension name='integrationbackoffice' />
+    <extension name='integrationbackofficetest' />
+    <extension name='integrationmonitoringbackoffice' />
+    <extension name='integrationservices' />
+    <extension name='odata2services' />
+    <extension name='odata2webservices' />
+    <extension name='outboundservices' />
+    <extension name='outboundsync' />
+    <extension name='outboundsyncbackoffice' />
+    <extension name='webhookbackoffice' />
+    <extension name='webhookservices' />
+
+    <!-- ============ message-center ============ -->
+    <extension name='messagecentercsfacades' />
+    <extension name='messagecentercsocc' />
+    <extension name='messagecentercsservices' />
+
+    <!-- ============ notification ============ -->
+    <extension name='notificationfacades' />
+    <extension name='notificationocc' />
+    <extension name='notificationservices' />
+
+    <!-- ============ npm-ancillary ============ -->
+    <extension name='npmancillary' />
+
+    <!-- ============ order-management ============ -->
+    <extension name='b2bordermanagementfacades' />
+    <extension name='b2bordermanagementwebservices' />
+    <extension name='ordermanagementfacades' />
+    <extension name='ordermanagementwebservices' />
+    <extension name='warehousing' />
+    <extension name='warehousingbackoffice' />
+    <extension name='warehousingfacades' />
+    <extension name='warehousingwebservices' />
+
+    <!-- ============ personalization ============ -->
+    <extension name='personalizationcms' />
+    <extension name='personalizationcmsbackoffice' />
+    <extension name='personalizationcmsweb' />
+    <extension name='personalizationfacades' />
+    <extension name='personalizationintegration' />
+    <extension name='personalizationintegrationbackoffice' />
+    <extension name='personalizationservices' />
+    <extension name='personalizationservicesbackoffice' />
+    <extension name='personalizationsmartedit' />
+    <extension name='personalizationwebservices' />
+    <extension name='previewpersonalizationweb' />
+
+    <!-- ============ personalization-integration ============ -->
+    <extension name='personalizationyprofile' />
+
+    <!-- ============ personalization-promotion ============ -->
+    <extension name='personalizationpromotions' />
+    <extension name='personalizationpromotionsbackoffice' />
+    <extension name='personalizationpromotionssmartedit' />
+    <extension name='personalizationpromotionsweb' />
+
+    <!-- ============ personalization-search ============ -->
+    <extension name='personalizationsearch' />
+    <extension name='personalizationsearchbackoffice' />
+    <extension name='personalizationsearchsmartedit' />
+    <extension name='personalizationsearchweb' />
+
+    <!-- ============ platform ============ -->
+    <extension name='adminapi' />
+    <extension name='alluicommons' />
+    <extension name='auditreportservices' />
+    <extension name='azuredtu' />
+    <extension name='deltadetection' />
+    <extension name='embeddedserver' />
+    <extension name='groovynature' />
+    <extension name='mediaconversion' />
+    <extension name='patches' />
+    <extension name='springintegrationlibs' />
+    <extension name='tomcatembeddedserver' />
+    <extension name='yempty' />
+    <extension name='yhacext' />
+    <extension name='yvoid' />
+
+    <!-- ============ promotion-engine ============ -->
+    <extension name='promotionenginebackoffice' />
+    <extension name='promotionengineservices' />
+
+    <!-- ============ rule-engine ============ -->
+    <extension name='droolsruleengineservices' />
+    <extension name='ordercalculation' />
+    <extension name='rulebuilderbackoffice' />
+    <extension name='ruledefinitions' />
+    <extension name='ruleengine' />
+    <extension name='ruleenginebackoffice' />
+    <extension name='ruleengineservices' />
+
+    <!-- ============ sap-btp-extensions-integration ============ -->
+    <extension name='kymaintegrationbackoffice' />
+    <extension name='kymaintegrationservices' />
+
+    <!-- ============ search-and-navigation ============ -->
+    <extension name='backofficesolrsearch' />
+    <extension name='solrfacetsearch' />
+    <extension name='solrfacetsearchbackoffice' />
+    <extension name='solrserver' />
+
+    <!-- ============ search-services ============ -->
+    <extension name='backofficesearchservices' />
+    <extension name='searchbackoffice' />
+    <extension name='searchprovidercssearchbackoffice' />
+    <extension name='searchprovidercssearchservices' />
+    <extension name='searchservices' />
+
+    <!-- ============ selective-cart ============ -->
+    <extension name='selectivecartfacades' />
+    <extension name='selectivecartservices' />
+
+    <!-- ============ smartedit ============ -->
+    <extension name='cmssmartedit' />
+    <extension name='cmssmarteditwebservices' />
+    <extension name='smartedit' />
+    <extension name='smartedittools' />
+    <extension name='smarteditwebservices' />
+
+    <!-- ============ stock-notification ============ -->
+    <extension name='stocknotificationfacades' />
+    <extension name='stocknotificationservices' />
+
+    <!-- ============ subscription-bundles ============ -->
+    <extension name='subscriptionbundlebackoffice' />
+    <extension name='subscriptionbundlefacades' />
+    <extension name='subscriptionbundleservices' />
+
+    <!-- ============ subscriptions ============ -->
+    <extension name='subscriptionbackoffice' />
+    <extension name='subscriptionfacades' />
+    <extension name='subscriptionservices' />
+
+    <!-- ============ text-field-configurator-template ============ -->
+    <extension name='textfieldconfiguratortemplatebackoffice' />
+    <extension name='textfieldconfiguratortemplatefacades' />
+    <extension name='textfieldconfiguratortemplateocc' />
+    <extension name='textfieldconfiguratortemplateocctests' />
+    <extension name='textfieldconfiguratortemplateservices' />
+
+    <!-- ============ timed-access-promotion-engine ============ -->
+    <extension name='timedaccesspromotionenginebackoffice' />
+    <extension name='timedaccesspromotionenginefacades' />
+    <extension name='timedaccesspromotionengineocc' />
+    <extension name='timedaccesspromotionengineservices' />
+
+    <!-- ============ web-content-management-system ============ -->
+    <extension name='cms2' />
+    <extension name='cms2lib' />
+    <extension name='cmsbackoffice' />
+    <extension name='cmsfacades' />
+    <extension name='cmsocc' />
+    <extension name='cmswebservices' />
+    <extension name='previewwebservices' />
+
+    <!-- ============ web-services-commons ============ -->
+    <extension name='permissionsfacades' />
+    <extension name='permissionswebservices' />
+    <extension name='swaggerintegration' />
+    <extension name='webservicescommons' />
+    <extension name='ywebservices' />
+
+    <!-- ============ yforms ============ -->
+    <extension name='orbeonweb' />
+    <extension name='xyformsbackoffice' />
+    <extension name='xyformsfacades' />
+    <extension name='xyformsservices' />
+    <extension name='xyformsweb' />
+
+    <!-- ============ cx_integrations_cloud ============ -->
+
+
+    <!-- ============ sap-asynchronous-order-management ============ -->
+    <extension name='saporderexchange' />
+    <extension name='saporderexchangeb2b' />
+    <extension name='saporderexchangebackoffice' />
+
+    <!-- ============ sap-asynchronous-order-management-system ============ -->
+    <extension name='saporderexchangeoms' />
+    <extension name='saporderexchangeomsb2b' />
+    <extension name='ysapomsfulfillment' />
+
+    <!-- ============ sap-billing ============ -->
+    <extension name='sapinvoicebol' />
+    <extension name='sapinvoicefacades' />
+    <extension name='sapinvoiceservices' />
+
+    <!-- ============ sap-billing-invoice ============ -->
+    <extension name='sapbillinginvoicefacades' />
+    <extension name='sapbillinginvoiceocc' />
+    <extension name='sapbillinginvoiceocctests' />
+    <extension name='sapbillinginvoiceservices' />
+
+    <!-- ============ sap-central-order-integration ============ -->
+    <extension name='sapcentralorderb2bfacades' />
+    <extension name='sapcentralorderbackoffice' />
+    <extension name='sapcentralorderfacades' />
+    <extension name='sapcentralorderrcfacades' />
+    <extension name='sapcentralorderservices' />
+
+    <!-- ============ sap-cpq-integration-for-configurable-products ============ -->
+    <extension name='cpqproductconfigfacades' />
+    <extension name='cpqproductconfigocc' />
+    <extension name='cpqproductconfigocctests' />
+    <extension name='cpqproductconfigorderexchange' />
+    <extension name='cpqproductconfigservices' />
+    <extension name='cpqproductconfigquoteexchange' />
+
+    <!-- ============ sap-cpq-integration-v2 ============ -->
+    <extension name='sapcpqquotefacades' />
+    <extension name='sapcpqquoteintegration' />
+    <extension name='sapcpqquoteintegrationomsservices' />
+
+    <!-- ============ sap-cps-pricing ============ -->
+    <extension name='sapcpsbackoffice' />
+    <extension name='sapcpsfacades' />
+    <extension name='sapcpsservices' />
+
+    <!-- ============ sap-customer ============ -->
+    <extension name='sapcustomerb2b' />
+    <extension name='sapcustomerb2bbackoffice' />
+
+    <!-- ============ sap-customer-data-cloud ============ -->
+    <extension name='gigyab2bbackoffice' />
+    <extension name='gigyab2bfacades' />
+    <extension name='gigyab2bservices' />
+    <extension name='gigyab2bwebservices' />
+    <extension name='gigyabackoffice' />
+    <extension name='gigyacpicustomerexchangemdm' />
+    <extension name='gigyacpicustomerexchangemdmb2b' />
+    <extension name='gigyafacades' />
+    <extension name='gigyaservices' />
+    <extension name='gigyawebservices' />
+
+    <!-- ============ sap-customer-lookup ============ -->
+    <extension name='sapcpicustomerexchangemdm' />
+    <extension name='sapcustomerlookupservice' />
+
+    <!-- ============ sap-digital-payments ============ -->
+    <extension name='cissapdigitalpayment' />
+    <extension name='sapdigitalpaymentbackoffice' />
+    <extension name='sapdigitalpaymentocc' />
+    <extension name='sapdigitalpaymentocctests' />
+    <extension name='ysapdpordermanagement' />
+
+    <!-- ============ sap-entitlements ============ -->
+    <extension name='sapentitlementsfacades' />
+    <extension name='sapentitlementsintegration' />
+    <extension name='sapentitlementsintegrationb2b' />
+    <extension name='sapentitlementsocc' />
+    <extension name='sapentitlementsocctests' />
+
+    <!-- ============ sap-framework-core ============ -->
+    <extension name='sapcore' />
+    <extension name='sapcorebol' />
+    <extension name='sapcoreconfiguration' />
+    <extension name='sapcoreconfigurationbackoffice' />
+    <extension name='sapcorejco' />
+    <extension name='sapcorejcorec' />
+    <extension name='sapcoretest' />
+
+    <!-- ============ sap-ias-integration ============ -->
+    <extension name='scimfacades' />
+    <extension name='scimservices' />
+    <extension name='scimwebservices' />
+
+    <!-- ============ sap-marketing-cloud ============ -->
+    <extension name='personalizationymkt' />
+    <extension name='sapymktcommon' />
+    <extension name='sapymktconsent' />
+    <extension name='sapymktdatareplication' />
+    <extension name='sapymktrecommendation' />
+    <extension name='sapymktrecommendationbuffer' />
+    <extension name='sapymktrecommendationwebservices' />
+    <extension name='sapymktsegmentation' />
+    <extension name='sapymktsegmentationb2b' />
+    <extension name='sapymktsegmentationwebservices' />
+
+    <!-- ============ sap-model ============ -->
+    <extension name='sapmodel' />
+    <extension name='sapmodelbackoffice' />
+    <extension name='sapmodelfacades' />
+
+    <!-- ============ sap-myaccount ============ -->
+    <extension name='myaccountsapbackoffice' />
+    <extension name='myaccountsapfacades' />
+    <extension name='myaccountsapservices' />
+
+    <!-- ============ sap-omsa-integration ============ -->
+    <extension name='sapomsabackoffice' />
+    <extension name='sapomsafacades' />
+    <extension name='sapomsaservices' />
+
+    <!-- ============ sap-retail-integration ============ -->
+    <extension name='saparticlebackoffice' />
+    <extension name='saparticlemodel' />
+    <extension name='saparticlesearch' />
+    <extension name='sapcpiadmintegration' />
+
+    <!-- ============ sap-return-order ============ -->
+    <extension name='returnssupport' />
+    <extension name='sapcpiomsreturnsexchange' />
+    <extension name='sapcpireturnsexchange' />
+    <extension name='sapreturnsbackoffice' />
+    <extension name='sapreturnsexchange' />
+    <extension name='sapreturnsexchangeb2b' />
+    <extension name='ysaperpreturnprocess' />
+    <extension name='ysapomsreturnprocess' />
+
+    <!-- ============ sap-reuseservices ============ -->
+    <extension name='sapcpioaaintegration' />
+    <extension name='sapcpioaaorderintegration' />
+    <extension name='sapoaacarintegration' />
+    <extension name='sapoaabackoffice' />
+    <extension name='sapoaacommercefacades' />
+    <extension name='sapoaacommerceservices' />
+    <extension name='sapoaamodel' />
+    <extension name='sapppspricing' />
+
+    <!-- ============ sap-s4-order-management ============ -->
+    <extension name='saps4ombackoffice' />
+    <extension name='saps4omfacades' />
+    <extension name='saps4omocc' />
+    <extension name='saps4omservices' />
+
+    <!-- ============ sap-serviceorder-management ============ -->
+    <extension name='sapfsmserviceorder' />
+    <extension name='sapserviceorder' />
+    <extension name='sapserviceorderbackoffice' />
+    <extension name='sapserviceorderfacades' />
+    <extension name='sapserviceorderocc' />
+    <extension name='sapserviceorderocctests' />
+    <extension name='sapserviceproduct' />
+    <extension name='ysapcpis4cmomsfulfillment' />
+    <extension name='sapcpqsbintegration' />
+    <extension name='sapcpqsbquotefacades' />
+    <extension name='saprevenuecloudbackoffice' />
+    <extension name='saprevenuecloudcustomer' />
+    <extension name='saprevenuecloudorder' />
+    <extension name='saprevenuecloudproduct' />
+    <extension name='ysapcpircomsfulfillment' />
+
+    <!-- ============ sap-variant-configuration ============ -->
+    <extension name='sapproductconfigb2b' />
+    <extension name='sapproductconfigbackoffice' />
+    <extension name='sapproductconfigbackofficecps' />
+    <extension name='sapproductconfigcpiorderexchange' />
+    <extension name='sapproductconfigcpiorderexchangecps' />
+    <extension name='sapproductconfigcpqquoteexchange' />
+    <extension name='sapproductconfigintegration' />
+    <extension name='sapproductconfigrulescps' />
+    <extension name='sapproductconfigruntimecps' />
+    <extension name='sapproductconfigruntimepci' />
+
+    <!-- ============ scpi ============ -->
+    <extension name='sapcpiadapter' />
+    <extension name='sapcpicustomerexchange' />
+    <extension name='sapcpicustomerexchangeb2b' />
+    <extension name='sapcpiorderexchange' />
+    <extension name='sapcpiorderexchangeb2b' />
+    <extension name='sapcpiproductexchange' />
+
+    <!-- ============ scpi-order-management-system ============ -->
+    <extension name='sapcpiorderexchangeoms' />
+    <extension name='sapcpiorderexchangeomsb2b' />
+    <extension name='ysapcpiomsfulfillment' />
+
+    <!-- ============ custom project extensions ============ -->
+    <extension name='hamiltoncore' />
+    <extension name='hamiltonfacades' />
+    <extension name='hamiltoninitialdata' />
+    <extension name='hamiltonfulfilmentprocess' />
+    <extension name='hamiltonbackoffice' />
+    <extension name='hamiltonocc' />
+    <extension name='hamiltonintegration' />
+
+    <!-- ============ spartacus ============ -->
+    <extension name='spartacussampledata' />
+
+  </extensions>
+</hybrisconfig>

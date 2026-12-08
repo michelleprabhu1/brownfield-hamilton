@@ -1,0 +1,115 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Asynchronous ERP Product master-data inbound integration (SAP CPI -> D365 -> Commerce), via the OOTB
+# SAP Integration Extension Pack - no custom Java or IntegrationObject definitions were written for
+# this: sapcpiproductexchange's own essential data (bin/modules/scpi/sapcpiproductexchange/resources/
+# impex/essentialdata-InboundProduct.impex, auto-imported for every environment because it is that
+# extension's essentialdata-*.impex) already ships complete, ready-to-use IntegrationObject definitions
+# for:
+#   - InboundProduct          (root Product            - base/single-SKU product master data)
+#   - InboundERPVariantProduct(root ERPVariantProduct   - ERP-sourced variant SKUs)
+#   - InboundProductFeature   (root ProductFeature      - classification/spec attribute values)
+# each already secured by its own BASIC-auth InboundChannelConfiguration and UserGroup/SearchRestriction
+# scoping - all three are gated behind the SAME sapInboundProductGroup (see that file's "SAP Integration
+# User Groups"/"SAP Integration Flexible Search Restriction" sections, sapInboundProductRestriction /
+# sapInboundERPVariantProductRestriction / sapInboundProductFeatureRestriction). This file only adds the
+# one piece OOTB essential data deliberately leaves environment-specific: the actual credential CPI
+# authenticates as when it pushes Product master data into Commerce.
+#
+# TARGET CATALOG = hamiltonMasterProductCatalog:Staged (per this task's explicit requirement), NOT
+# hamiltonProductCatalog. This is payload-driven, not configured here: InboundProduct/InboundERPVariant
+# Product/InboundProductFeature all resolve Product:catalogVersion via nested Catalog:id + CatalogVersion:
+# version attributes on the inbound JSON/XML body itself (see essentialdata-InboundProduct.impex's
+# InboundProduct:CatalogVersion / InboundProduct:Catalog item mappings) - there is no separate
+# "target catalog" setting on the IntegrationObject or the Employee. Every inbound payload the CPI iFlow
+# sends for this integration MUST set Catalog.id="hamiltonMasterProductCatalog" and
+# CatalogVersion.version="Staged" (see the curl examples below) - if CPI is configured to send
+# hamiltonProductCatalog instead, product data lands in the wrong catalog with no error raised by
+# Commerce (the target catalog version just needs to already exist, which both do).
+#
+# From hamiltonMasterProductCatalog:Staged, the existing cross-catalog CatalogVersionSyncJob (see
+# productCatalogs/hamiltonMasterProductCatalog/sync.impex, fixed as part of this same change to add
+# rootTypes(code)=Product so it actually syncs something) carries this ERP-sourced product data into
+# hamiltonProductCatalog:Staged, and from there the pre-existing Staged->Online job promotes it to the
+# live storefront - the same two-hop master/store architecture already wired for US_001.
+#
+# Exposed inbound endpoints (odata2webservices, the REST layer inboundservices/sapcpiproductexchange sit
+# on top of) the CPI iFlow must be configured to call, HTTP Basic Auth, one POST per changed
+# Product/ERPVariantProduct/ProductFeature record:
+#   POST https://<hostname>/odata2webservices/InboundProduct/Product
+#   POST https://<hostname>/odata2webservices/InboundERPVariantProduct/ERPVariantProduct
+#   POST https://<hostname>/odata2webservices/InboundProductFeature/ProductFeature
+#   GET  https://<hostname>/odata2webservices/InboundProduct/$metadata               (schema discovery)
+#   GET  https://<hostname>/odata2webservices/InboundERPVariantProduct/$metadata     (schema discovery)
+#   GET  https://<hostname>/odata2webservices/InboundProductFeature/$metadata        (schema discovery)
+#
+# "Asynchronous" framing: as already established for sapInboundPriceStockIntegration.impex (see that
+# file's own header comment), odata2webservices/inboundservices process every inbound call synchronously
+# within the HTTP request/response cycle - there is no built-in queue or deferred-processing mode in
+# this hybris version. "Asynchronous" therefore describes the *integration pattern* (CPI pushes product
+# master-data updates into Commerce on its own ERP-driven schedule/trigger, decoupled from any
+# customer-facing storefront request), not the transport.
+#
+# NEEDS INTEGRATION-TEAM CONFIRMATION (before this goes near a real environment):
+#  1. Credential: per ISO 27001 access-control practice, no password is set for the integration
+#     Employee below and it is imported with loginDisabled=true. The integration team must set a real
+#     password (Backoffice "Reset Password", or a CCv2 secure property driven flow) and flip
+#     loginDisabled to false per-environment before CPI can authenticate - never commit a real password
+#     to source control.
+#  2. Least-privilege scope: the Employee below is deliberately a member of ONLY sapInboundProductGroup
+#     (as required by the OOTB SearchRestrictions for all three IntegrationObjects used here) - NOT
+#     sapInboundPriceGroup or sapInboundClassificationGroup or any admin/CS group. It is intentionally a
+#     SEPARATE credential from sapcpi-priceinventory-hamilton (one-integration-employee-per-concern,
+#     matching this repo's existing convention), even though both groups ultimately land on the same
+#     sapInboundProductGroup for the Stock/Feature endpoints - confirm this separation (vs. one shared
+#     "ERP integration" credential for all inbound flows) is what the integration team actually wants.
+#  3. ARCHITECTURE FORK - ERPVariantProduct vs HamiltonVariantProduct: InboundERPVariantProduct's root
+#     item is the OOTB de.hybris.platform.sap.sapmodel.jalo.ERPVariantProduct type (sapmodel module),
+#     which is a SIBLING of this project's own custom HamiltonVariantProduct - both extend VariantProduct
+#     directly (see hamiltoncore-items.xml / sapmodel-items.xml), neither extends the other. Pushing CPI
+#     variant data through InboundERPVariantProduct as-is creates ERPVariantProduct rows that are
+#     invisible to any Hamilton-specific logic written against HamiltonVariantProduct (populators,
+#     validators, storefront variant selection, etc.), and vice versa. This integration does NOT attempt
+#     to reconcile the two types (e.g. by re-rooting a custom IntegrationObject on HamiltonVariantProduct)
+#     without integration-team/PO sign-off, since that is a real modeling decision, not a wiring gap -
+#     flagged here rather than silently fixed.
+#  4. GAP - Category pre-existence in the master catalog: InboundProduct:Product's supercategories
+#     mapping (see essentialdata-InboundProduct.impex's InboundProduct:Category item) resolves Category
+#     by code+catalogVersion with NO autoCreate - the Category row must already exist in the EXACT target
+#     catalog version referenced by the payload. Today, Hamilton's category taxonomy is only imported into
+#     hamiltonProductCatalog (see categories.impex, which already carries its own "NEEDS PO CONFIRMATION"
+#     note on this same catalog-scoping question), NOT hamiltonMasterProductCatalog. Any inbound Product
+#     payload that sets supercategories against hamiltonMasterProductCatalog:Staged will fail unless/until
+#     the integration team confirms one of: (a) CPI payloads omit supercategories entirely and category
+#     assignment happens later in hamiltonProductCatalog instead, or (b) the category taxonomy is
+#     duplicated/re-imported into hamiltonMasterProductCatalog as well.
+#  5. Unit/Vendor/Warehouse pre-existence: as with the Price/Inventory integration, InboundProduct's Unit,
+#     Vendor and Warehouse attributes are looked up by code with no autoCreate for Vendor/Warehouse -
+#     confirm which codes D365/CPI will actually send resolve to this store's real seed data
+#     (coredata/common/essential-data.impex).
+#
+# Manual verification (once a real password is set for the account below), using a real product from the
+# source hamiltoncompany.com export (products.json) supplied for this task - "Double Pore F", defaultSku
+# "242067":
+#   curl -u sapcpi-product-hamilton:<password> \
+#        -H "Content-Type: application/json" -X POST \
+#        https://<hostname>/odata2webservices/InboundProduct/Product \
+#        -d '{"code":"242067","catalogVersion":{"catalog":{"id":"hamiltonMasterProductCatalog"},
+#             "version":"Staged"},"name":"Double Pore F","unit":{"code":"pieces"},
+#             "variantType":{"code":"ERPVariantProduct"}}'
+#   curl -u sapcpi-product-hamilton:<password> \
+#        -H "Content-Type: application/json" -X POST \
+#        https://<hostname>/odata2webservices/InboundProductFeature/ProductFeature \
+#        -d '{"qualifier":"shaftDiameter","value":"6mm","valuePosition":0,
+#             "product":{"code":"242067","catalogVersion":{"catalog":{"id":"hamiltonMasterProductCatalog"},
+#             "version":"Staged"}}}'
+#   A 20x response plus a matching Product/ProductFeature visible in Backoffice under
+#   hamiltonMasterProductCatalog:Staged confirms the end-to-end flow (CPI credential ->
+#   odata2webservices -> inboundservices -> Commerce). A subsequent Backoffice "Synchronize" run against
+#   the hamiltonMasterProductCatalog:Staged->hamiltonProductCatalog:Staged job (see this task's sync.impex
+#   fix) then confirms the second hop into the store catalog.
+#
+INSERT_UPDATE Employee; uid[unique = true]        ; name                                       ; groups(uid)[mode = append] ; loginDisabled[default = true]
+                       ; sapcpi-product-hamilton   ; SAP CPI Inbound Product Integration User  ; sapInboundProductGroup     ;

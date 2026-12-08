@@ -1,0 +1,75 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Asynchronous ERP Price & Inventory inbound integration (SAP CPI -> D365 -> Commerce), via the OOTB
+# SAP Integration Extension Pack - no custom Java or IntegrationObject definitions were written for
+# this: sapcpiproductexchange's own essential data (bin/modules/scpi/sapcpiproductexchange/resources/
+# impex/essentialdata-InboundProduct.impex, auto-imported for every environment because it is that
+# extension's essentialdata-*.impex) already ships complete, ready-to-use IntegrationObject definitions
+# for:
+#   - InboundPriceRow      (root PriceRow  - Price)
+#   - InboundOMMStockLevel (root StockLevel - Inventory/availability)
+# each with its own BASIC-auth InboundChannelConfiguration and UserGroup/SearchRestriction security
+# scoping (sapInboundPriceGroup for InboundPriceRow, sapInboundProductGroup for InboundOMMStockLevel -
+# see that file's "SAP Integration User Groups"/"SAP Integration Flexible Search Restriction" sections).
+# This file only adds the one piece that OOTB essential data deliberately leaves environment-specific:
+# the actual credential CPI authenticates as when it pushes Price/Inventory updates into Commerce.
+#
+# Exposed inbound endpoints (odata2webservices, the REST layer inboundservices/sapcpiproductexchange
+# sit on top of - see IntegrationDataController in that module) the CPI iFlow must be configured to
+# call, HTTP Basic Auth, one POST per changed Price/StockLevel record:
+#   POST https://<hostname>/odata2webservices/InboundPriceRow/PriceRow
+#   POST https://<hostname>/odata2webservices/InboundOMMStockLevel/StockLevel
+#   GET  https://<hostname>/odata2webservices/InboundPriceRow/$metadata        (schema discovery)
+#   GET  https://<hostname>/odata2webservices/InboundOMMStockLevel/$metadata   (schema discovery)
+#
+# "Asynchronous" framing: odata2webservices/inboundservices in this hybris version process every
+# inbound call synchronously within the HTTP request/response cycle - there is no built-in queue or
+# HTTP 202-Accepted/deferred-processing mode to configure (verified against inboundservices/
+# odata2webservices module source; no such option exists). "Asynchronous" therefore describes the
+# *integration pattern*, not the transport: CPI pushes Price/Inventory updates into Commerce on its
+# own schedule/trigger (batch delta, IDoc, change event, etc.), decoupled from any customer-facing
+# storefront request - in contrast to com.hamilton.core.externaltax.impl.CpiErpTaxLookupService, which
+# is a synchronous, real-time, request-time lookup made *during* cart calculation. If a true
+# decoupled/queued HTTP-level mode (immediate 202 response, processing via a background queue) is
+# genuinely required, that needs a custom wrapper endpoint + queue/cronjob and is NOT built here
+# speculatively - flagged as NEEDS INTEGRATION-TEAM CONFIRMATION alongside the items below.
+#
+# NEEDS INTEGRATION-TEAM CONFIRMATION (before this goes near a real environment):
+#  1. Credential: per ISO 27001 access-control practice, no password is set for the integration
+#     Employee below and it is imported with loginDisabled=true. The integration team must set a real
+#     password (Backoffice "Reset Password", or a CCv2 secure property driven flow) and flip
+#     loginDisabled to false per-environment before CPI can authenticate - never commit a real
+#     password to source control.
+#  2. Least-privilege scope: the Employee below is deliberately a member of ONLY sapInboundPriceGroup
+#     and sapInboundProductGroup (as required by the OOTB SearchRestrictions for InboundPriceRow/
+#     InboundOMMStockLevel respectively) - NOT sapInboundClassificationGroup or any admin/CS group.
+#     Confirm this is sufficient once CPI's actual iFlow payloads are known.
+#  3. Warehouse codes: InboundOMMStockLevel's Warehouse attribute is looked up by code with no
+#     autoCreate (see essentialdata-InboundProduct.impex's IntegrationObjectItemAttribute rows for
+#     InboundOMMStockLevel:Warehouse) - CPI-pushed StockLevel payloads must reference a Warehouse code
+#     that already exists in Commerce (this store's real codes, from coredata/common/essential-data.impex,
+#     are "default", "warehouse_s", "warehouse_e", "warehouse_w", "warehouse_n"), or the call will fail.
+#     Confirm which of these (or a new code) D365/CPI will actually send.
+#  4. Whether HamiltonVariantProduct's variant SKUs need Price/Stock pushed under the variant's own
+#     product code or the base product's - InboundPriceRow/InboundOMMStockLevel both key off
+#     Product:code generically, so either works mechanically, but the ERP-side mapping must be
+#     confirmed to avoid prices/stock silently landing on the wrong SKU.
+#
+# Manual verification (once a real password is set for the account below):
+#   curl -u sapcpi-priceinventory-hamilton:<password> \
+#        -H "Content-Type: application/json" -X POST \
+#        https://<hostname>/odata2webservices/InboundPriceRow/PriceRow \
+#        -d '{"Product":{"code":"HW1210-3423"},"Currency":{"isocode":"EUR"},"CatalogVersion":
+#             {"catalog":{"id":"hamiltonProductCatalog"},"version":"Staged"},"price":129.99,"net":true,
+#             "minqtd":1,"unit":{"code":"pieces"}}'
+#   curl -u sapcpi-priceinventory-hamilton:<password> \
+#        -H "Content-Type: application/json" -X POST \
+#        https://<hostname>/odata2webservices/InboundOMMStockLevel/StockLevel \
+#        -d '{"productCode":"HW1210-3423","warehouse":{"code":"default"},"available":50}'
+#   A 20x response plus a matching PriceRow/StockLevel visible against the product in Backoffice
+#   confirms the end-to-end flow (CPI credential -> odata2webservices -> inboundservices -> Commerce).
+#
+INSERT_UPDATE Employee; uid[unique = true]              ; name                                              ; groups(uid)[mode = append]                    ; loginDisabled[default = true]
+                       ; sapcpi-priceinventory-hamilton  ; SAP CPI Inbound Price & Inventory Integration User; sapInboundPriceGroup,sapInboundProductGroup   ;

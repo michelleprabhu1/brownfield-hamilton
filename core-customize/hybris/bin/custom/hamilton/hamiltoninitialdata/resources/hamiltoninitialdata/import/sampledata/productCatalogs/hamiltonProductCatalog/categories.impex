@@ -1,0 +1,175 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Categories
+#
+# Category taxonomy sourced from the real public navigation of
+# https://www.hamiltoncompany.com/ ("Products & Services" mega-menu), reduced from that site's full
+# 4-5 level depth down to a 2-level (top-level family + immediate sub-family) tree for a manageable,
+# representative storefront navigation/merchandising structure.
+#
+# CATALOG TAGGING NOTE ("tagged to master and hamiltonProductCatalog"): this data is scoped directly
+# to $productCatalog=hamiltonProductCatalog (the store-facing catalog), NOT to
+# hamiltonMasterProductCatalog (the Staged-only SAP CPI/D365 ERP landing zone - see
+# productCatalogs/hamiltonMasterProductCatalog/catalog.impex). This follows the precedent already
+# documented in InitialDataSystemSetup#createProjectData: "Sample products are imported directly
+# into hamiltonProductCatalog, bypassing the master catalog - this is dev/demo convenience data, not
+# ERP-fed data, so it does not belong in the master landing zone." Category/navigation taxonomy is
+# merchandising structure, not ERP-sourced inventory or pricing data (the only concerns US_001 scopes
+# to the master catalog), so it follows the same sample-data convention as the (still-templated)
+# products.impex/suppliers.impex siblings in this same folder.
+#
+# NEEDS PO CONFIRMATION: if "master" was intended literally (i.e. these categories should originate
+# in hamiltonMasterProductCatalog:Staged and flow into hamiltonProductCatalog:Staged via the existing
+# cross-catalog CatalogVersionSyncJob - see hamiltonMasterProductCatalog/sync.impex, which syncs all
+# item types with createNewItems=true and would carry Category records too), move this file (and its
+# _en/_de siblings) under
+# import/coredata/productCatalogs/hamiltonMasterProductCatalog/ instead, and add an explicit
+# importImpexFile(...) call in InitialDataSystemSetup#createProjectData (that folder is not
+# auto-scanned the way sampledata/productCatalogs/hamiltonProductCatalog/ is).
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+$supercategories=source(code, $catalogVersion)[unique=true]
+$categories=target(code, $catalogVersion)[unique=true]
+
+# Insert Categories
+INSERT_UPDATE Category;code[unique=true];allowedPrincipals(uid)[default='customergroup'];$catalogVersion
+;automatedLiquidHandling;;
+;integratedDevices;;
+;benchtopHandheldSolutions;;
+;consumablesLabwareAccessories;;
+;labSyringes;;
+;labNeedles;;
+;hplcColumns;;
+;gcSepta;;
+;valvesFittingsTubing;;
+;sensorsProcessAnalytics;;
+;software;;
+;servicesTraining;;
+;microlabPrep;;
+;microlabNimbus;;
+;microlabStar;;
+;microlabStarV;;
+;microlabVantage;;
+;preconfiguredSolutions;;
+;temperatureControl;;
+;shakingCentrifugation;;
+;readingMonitoring;;
+;vacuumPositivePressure;;
+;pipettingAccessories;;
+;plateHandlingSealing;;
+;diluterDispensers;;
+;pipetting;;
+;barcodeReading;;
+;cappingDecapping;;
+;generalLabEquipment;;
+;coreTips;;
+;tipBoxes;;
+;reagentReservoirs;;
+;platesTubesCaps;;
+;automationAccessories;;
+;sealingConsumables;;
+;syringeType;;
+;syringeSeries;;
+;syringeApplications;;
+;syringeAccessories;;
+;syringeCareCleaning;;
+;luerLockNeedles;;
+;metalHubNeedles;;
+;kelFHubNeedles;;
+;removableNeedles;;
+;specialtyNeedles;;
+;needleCleaning;;
+;reversedPhaseColumns;;
+;anionExchangeColumns;;
+;cationExchangeColumns;;
+;ionExclusionColumns;;
+;buildYourOwnColumn;;
+;threeLayerSepta;;
+;highTemperatureSepta;;
+;longLifeSepta;;
+;lowBleedSepta;;
+;valves;;
+;fittings;;
+;tubingAssemblies;;
+;glucoseSensors;;
+;dissolvedOxygenSensors;;
+;phSensors;;
+;cellDensitySensors;;
+;conductivitySensors;;
+;orpSensors;;
+;singleUseSensors;;
+;venusSoftware;;
+;revolutionSoftware;;
+;hamiltonApis;;
+;pipettingExcellenceProgram;;
+;integratedSolutionsTraining;;
+;technicalSupportServiceContracts;;
+;customerTraining;;
+
+# Insert Category Structure
+INSERT_UPDATE CategoryCategoryRelation;$categories;$supercategories
+;microlabPrep;automatedLiquidHandling
+;microlabNimbus;automatedLiquidHandling
+;microlabStar;automatedLiquidHandling
+;microlabStarV;automatedLiquidHandling
+;microlabVantage;automatedLiquidHandling
+;preconfiguredSolutions;automatedLiquidHandling
+;temperatureControl;integratedDevices
+;shakingCentrifugation;integratedDevices
+;readingMonitoring;integratedDevices
+;vacuumPositivePressure;integratedDevices
+;pipettingAccessories;integratedDevices
+;plateHandlingSealing;integratedDevices
+;diluterDispensers;benchtopHandheldSolutions
+;pipetting;benchtopHandheldSolutions
+;barcodeReading;benchtopHandheldSolutions
+;cappingDecapping;benchtopHandheldSolutions
+;generalLabEquipment;benchtopHandheldSolutions
+;coreTips;consumablesLabwareAccessories
+;tipBoxes;consumablesLabwareAccessories
+;reagentReservoirs;consumablesLabwareAccessories
+;platesTubesCaps;consumablesLabwareAccessories
+;automationAccessories;consumablesLabwareAccessories
+;sealingConsumables;consumablesLabwareAccessories
+;syringeType;labSyringes
+;syringeSeries;labSyringes
+;syringeApplications;labSyringes
+;syringeAccessories;labSyringes
+;syringeCareCleaning;labSyringes
+;luerLockNeedles;labNeedles
+;metalHubNeedles;labNeedles
+;kelFHubNeedles;labNeedles
+;removableNeedles;labNeedles
+;specialtyNeedles;labNeedles
+;needleCleaning;labNeedles
+;reversedPhaseColumns;hplcColumns
+;anionExchangeColumns;hplcColumns
+;cationExchangeColumns;hplcColumns
+;ionExclusionColumns;hplcColumns
+;buildYourOwnColumn;hplcColumns
+;threeLayerSepta;gcSepta
+;highTemperatureSepta;gcSepta
+;longLifeSepta;gcSepta
+;lowBleedSepta;gcSepta
+;valves;valvesFittingsTubing
+;fittings;valvesFittingsTubing
+;tubingAssemblies;valvesFittingsTubing
+;glucoseSensors;sensorsProcessAnalytics
+;dissolvedOxygenSensors;sensorsProcessAnalytics
+;phSensors;sensorsProcessAnalytics
+;cellDensitySensors;sensorsProcessAnalytics
+;conductivitySensors;sensorsProcessAnalytics
+;orpSensors;sensorsProcessAnalytics
+;singleUseSensors;sensorsProcessAnalytics
+;venusSoftware;software
+;revolutionSoftware;software
+;hamiltonApis;software
+;pipettingExcellenceProgram;servicesTraining
+;integratedSolutionsTraining;servicesTraining
+;technicalSupportServiceContracts;servicesTraining
+;customerTraining;servicesTraining

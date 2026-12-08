@@ -1,0 +1,16 @@
+<div class="hamilton-site-logo">
+  <a
+    [href]="urlLink || '/'"
+    (click)="navigateToLink(); $event.preventDefault()"
+    class="logo-link"
+    [title]="altText"
+    aria-label="Logo - Back to home"
+  >
+    <img
+      [src]="logoSrc"
+      [alt]="altText"
+      class="logo-image"
+      (error)="onImageError()"
+    />
+  </a>
+</div>

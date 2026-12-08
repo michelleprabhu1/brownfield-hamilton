@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:component-scan base-package="com.hamilton.occ.controllers"/>
+
+    <!-- Hamilton-site-only override of b2BPlaceOrderCartValidator (originally defined/aliased in
+         b2bocc-web-spring.xml as defaultB2BPlaceOrderCartValidator). This extension is loaded after
+         b2bocc, so re-declaring the alias here re-points it to the Hamilton bean for the whole OCC v2
+         context (shared across every base site) - the validator itself contains the "hamilton" site
+         check that keeps the behavior change scoped to this site only. See
+         com.hamilton.occ.validators.HamiltonB2BPlaceOrderCartValidator for the full explanation. -->
+    <alias name="hamiltonB2BPlaceOrderCartValidator" alias="b2BPlaceOrderCartValidator"/>
+    <bean id="hamiltonB2BPlaceOrderCartValidator" class="com.hamilton.occ.validators.HamiltonB2BPlaceOrderCartValidator">
+        <property name="baseSiteService" ref="baseSiteService"/>
+    </bean>
+
+    <!-- BUGFIX (found live: quoteOnly/leadTime missing from GET /occ/v2/hamilton/products/{code}
+         at fields=FULL, even after confirming the populator/DTO wiring - hamiltonfacades-spring.xml's
+         hamiltonProductBasicPopulator and hamiltonocc-beans.xml's ProductWsDTO extension - is deployed
+         and the DataMapper copies both properties correctly). Root cause: OCC v2's fields=FULL/DEFAULT/
+         BASIC filtering is a separate, explicit whitelist per DTO/level, defined in commercewebservices'
+         own resources/occ/v2/commercewebservices/web/spring/dto-level-mappings-v2-spring.xml
+         (bean id productWsDTOFieldSetLevelMapping) - independent of whatever the populator chain
+         actually produces. A property left off a level's list there is silently dropped from the
+         serialized response at that level, however correctly it was populated. quoteOnly/leadTime were
+         never added to that bean's FULL entry.
+         Rather than editing the OOTB commercewebservices XML directly (bin/modules content, overwritten
+         on platform/module updates), this extension's own OCC v2 web-spring file re-declares the same
+         bean id here. hamiltonocc loads after commercewebservices in the merged OCC v2 web application
+         context (see requires-extension commercewebservices in extensioninfo.xml), so this definition
+         wins and fully replaces the original - Spring bean overriding requires the whole map to be
+         restated, not just the two new entries, since redeclaring a bean id replaces its entire
+         definition rather than merging it. BASIC/DEFAULT are copied unchanged; only FULL gains
+         quoteOnly,leadTime at the end. -->
+    <bean parent="fieldSetLevelMapping" id="productWsDTOFieldSetLevelMapping">
+        <property name="dtoClass"
+                  value="de.hybris.platform.commercewebservicescommons.dto.product.ProductWsDTO"/>
+        <property name="levelMapping">
+            <map>
+                <entry key="BASIC"
+                       value="purchasable,stock,name,baseProduct,availableForPickup,code,url,price,sapUnit"/>
+                <entry key="DEFAULT"
+                       value="summary,averageRating,purchasable,stock(DEFAULT),description,variantMatrix(DEFAULT),name,baseOptions(DEFAULT),baseProduct,availableForPickup,variantOptions(DEFAULT),code,url,price(DEFAULT),numberOfReviews,manufacturer,categories(BASIC,name),priceRange,multidimensional,configuratorType,configurable,tags,sapAddToCartDisabled,sapAddToCartDisabledMessage,sapUnit"/>
+                <entry key="FULL"
+                       value="summary,productReferences(FULL),classifications(FULL),averageRating,purchasable,volumePrices(FULL),variantType,stock(FULL),description,variantMatrix(FULL),name,baseOptions(FULL),baseProduct,availableForPickup,variantOptions(FULL),reviews(FULL),code,url,price(FULL),numberOfReviews,manufacturer,volumePricesFlag,futureStocks(FULL),images(FULL),categories(FULL),potentialPromotions(FULL),priceRange,multidimensional,configuratorType,configurable,tags,sapAddToCartDisabled,sapAddToCartDisabledMessage,sapUnit,quoteOnly,leadTime"/>
+            </map>
+        </property>
+    </bean>
+
+</beans>

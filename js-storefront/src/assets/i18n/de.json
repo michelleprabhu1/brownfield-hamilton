@@ -1,0 +1,677 @@
+{
+  "common": {
+    "common": {
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "remove": "Entfernen",
+      "edit": "Bearbeiten",
+      "restore": "Wiederherstellen",
+      "back": "Zurück",
+      "submit": "Absenden",
+      "continue": "Weiter",
+      "save": "Speichern",
+      "done": "Fertig",
+      "home": "Startseite",
+      "noData": "Keine Daten.",
+      "confirm": "Bestätigen",
+      "more": "mehr",
+      "close": "Schließen",
+      "loading": "Laden",
+      "menu": "Menü",
+      "reset": "Zurücksetzen",
+      "search": "Suchen",
+      "add": "Hinzufügen",
+      "breadcrumbs": "Breadcrumbs",
+      "breadcrumbsCurrentPage": "Aktuelle Seite",
+      "selectFile": "Datei auswählen",
+      "clear": "Entfernen",
+      "loaded": "Geladen",
+      "results": "Ergebnisse",
+      "of": "von",
+      "ngSelectDropdownOptionsList": "Optionen",
+      "required": "erforderlich",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "selected": "Ausgewählt",
+      "expand": "Expandieren",
+      "collapse": "Komprimieren"
+    },
+    "pageMetaResolver": {
+      "category": {
+        "title": "{{count}} Ergebnis für {{query}}",
+        "title_other": "{{count}} Ergebnisse für {{query}}"
+      },
+      "checkout": {
+        "title": "Bezahlen"
+      },
+      "search": {
+        "title": "{{count}} Ergebnis für \"{{query}}\"",
+        "title_other": "{{count}} Ergebnisse für \"{{query}}\"",
+        "findProductTitle": "{{count}} Ergebnis für Coupon \"{{coupon}}\"",
+        "findProductTitle_other": "{{count}} Ergebnisse für Coupon \"{{coupon}}\"",
+        "default_title": "Alle Produkte"
+      },
+      "product": {
+        "description": "{{description}}",
+        "heading": "{{heading}}",
+        "title": "{{title}}"
+      }
+    },
+    "spinner": {
+      "loading": "Wird geladen..."
+    },
+    "navigation": {
+      "categoryNavLabel": "Kategoriemenü",
+      "footerNavLabel": "Fußzeilenlinks",
+      "goTo": "Gehe zu {{location}}",
+      "navigateTo": "Navigieren zu: {{nav}}",
+      "scrollToTop": "An den Anfang der Seite zurückblättern",
+      "linkItemInList": "{{title}}. {{position}} von {{listLength}}",
+      "menuButonTitle": "{{title}}-Menü"
+    },
+    "searchBox": {
+      "placeholder": "Ich suche nach...",
+      "productSearch": "Ein Produkt suchen",
+      "ariaLabelInput": "Hier suchen...",
+      "ariaLabelSuggestions": "Eingabevorschläge",
+      "ariaLabelProducts": "Produktergebnisse",
+      "initialDescription": "Wenn Ergebnisse aus der automatischen Vervollständigung verfügbar sind, können Sie sie mit den nach oben und unten zeigenden Pfeiltasten ansehen und mit der Eingabetaste auswählen. Benutzer von Touchgeräten verwenden Touch- oder Wischgesten.  ",
+      "suggestions": "Vorgeschlagene Schlüsselwörter",
+      "recentSearches": "Vor kurzem verwendete Suchen",
+      "trendingSearches": "Trendsuchen",
+      "suggestionsResult": "{{ count }} Vorschlag und ",
+      "suggestionsResult_other": "{{ count }} Vorschläge und ",
+      "products": "Empfohlene Produkte",
+      "productsResult": "{{ count }} Produkt ist verfügbar.",
+      "productsResult_other": "{{ count }} Produkte sind verfügbar.",
+        "exactMatch": "{{ term }}",
+        "empty": "Stellen Sie uns eine Frage"
+      },
+      "closeSearchPanel": "Schließen",
+      "queryError": "Ihre Suchanfrage ist nicht korrekt formatiert. Entfernen Sie Sonderzeichen wie \":\", und versuchen Sie es erneut."
+    },
+    "sorting": {
+      "date": "Datum",
+      "orderNumber": "Bestellnummer",
+      "rma": "Rücksendungsnummer",
+      "replenishmentNumber": "Nachbestellnummer",
+      "nextOrderDate": "Nächstes Bestelldatum",
+      "pageViewUpdated": "Seitenansicht wurde mit Ihren ausgewählten Optionen aktualisiert."
+    },
+    "httpHandlers": {
+      "badRequest": {
+        "bad_credentials": "{{ errorMessage }}. Melden Sie sich erneut an.",
+        "user_is_disabled": "{{ errorMessage }}. Bitte wenden Sie sich an die Administration."
+      },
+      "badGateway": "Ein Serverfehler ist aufgetreten. Bitte versuchen Sie es später noch einmal.",
+      "badRequestPleaseLoginAgain": "{{ errorMessage }}. Melden Sie sich erneut an.",
+      "badRequestOldPasswordIncorrect": "Das alte Kennwort ist falsch.",
+      "badRequestGuestDuplicateEmail": "E-Mail {{ errorMessage }} ist schon vorhanden. Bezahlen Sie mit einer anderen E-Mail, um sich mit einem Gastkonto zu registrieren.",
+      "conflict": "Schon vorhanden.",
+      "forbidden": "Sie haben keine Berechtigung für diese Aktion. Wenn Sie denken, dass es sich hierbei um einen Fehler handelt, wenden Sie sich an Ihren Administrator.",
+      "gatewayTimeout": "Der Server reagiert nicht, versuchen Sie es später erneut.",
+      "internalServerError": "Ein interner Serverfehler ist aufgetreten. Bitte versuchen Sie es später noch einmal.",
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+      "unknownError": "Es ist ein unbekannter Fehler aufgetreten",
+      "unauthorized": {
+        "common": "Es ist ein unbekannter Berechtigungsfehler aufgetreten",
+        "invalid_client": "Falsche Client-Anmeldedaten"
+      },
+      "validationErrors": {
+        "missing": {
+          "card_cardType": "Die ausgewählte Kreditkarte wird nicht unterstützt. Wählen Sie eine andere aus.",
+          "card_accountNumber": "Die eingegebene Kreditkartennummer ist nicht gültig.",
+          "card_cvNumber": "Der eingegebene Sicherheitscode ist nicht gültig.",
+          "card_expirationMonth": "Das eingegebene Ablaufdatum der Kreditkarte ist nicht gültig.",
+          "card_expirationYear": "Das eingegebene Ablaufdatum der Kreditkarte ist nicht gültig.",
+          "billTo_firstName": "Der eingegebene Vorname ist nicht gültig.",
+          "billTo_lastName": "Der eingegebene Nachname ist nicht gültig.",
+          "billTo_street1": "Die eingegebene Adresse ist nicht gültig.",
+          "billTo_street2": "Die eingegebene Adresse ist nicht gültig.",
+          "billTo_city": "Der eingegebene Ort ist für diese Kreditkarte nicht gültig.",
+          "billTo_state": "Die Eingabe für Bundesland/Kanton ist für diese Kreditkarte nicht gültig.",
+          "billTo_country": "Die Eingabe für Land/Region ist für diese Kreditkarte nicht gültig.",
+          "billTo_postalCode": "Die eingegebene Postleitzahl ist für diese Kreditkarte nicht gültig.",
+          "country": {
+            "isocode": "Land/Region fehlt"
+          }
+        },
+        "invalid": {
+          "card_expirationMonth": "Das eingegebene Ablaufdatum der Kreditkarte ist nicht gültig.",
+          "firstName": "Eingegebener Vorname ist nicht gültig.",
+          "lastName": "Eingegebener Nachname ist nicht gültig.",
+          "password": "Eingegebenes Kennwort ist nicht gültig.",
+          "uid": "UID ist nicht gültig.",
+          "code": "Code ist nicht gültig.",
+          "email": "E-Mail ist nicht gültig.",
+          "loginId": "E-Mail ist nicht gültig."
+        }
+      },
+      "cartNotFound": "Warenkorb nicht gefunden.",
+      "invalidCodeProvided": "Angegebener Code ist ungültig.",
+      "voucherExceeded": "Die Anzahl der Verwendungen wurde für diesen Coupon überschritten",
+      "unknownIdentifier": "Position nicht gefunden.",
+      "otherCartErrors": "Warenkorbfehler aufgetreten."
+    },
+    "miniCart": {
+      "item": "Ihr Warenkorb enthält zurzeit {{count}} Position",
+      "item_other": "Ihr Warenkorb enthält zurzeit {{count}} Positionen",
+      "total": "{{total}}",
+      "count": "{{count}}"
+    },
+    "skipLink": {
+      "skipTo": "Springen zu",
+      "labels": {
+        "header": "Kopfzeile",
+        "main": "Hauptinhalt",
+        "footer": "Fußzeile",
+        "productFacets": "Produktfacetten",
+        "productList": "Produktliste"
+      }
+    },
+    "carousel": {
+      "previousSlide": "Vorherige Folie",
+      "nextSlide": "Nächste Folie",
+      "slideNumber": "Folie {{currentSlideNumber}} enthält {{numberOfSlides}} Positionen",
+      "carouselForProduct": "Karussel, Bilder für {{product}}"
+    },
+    "formErrors": {
+      "labeled": {
+        "required": "Feld {{label}} ist erforderlich",
+        "cxInvalidEmail": "Feld {{label}} hat kein gültiges E-Mail-Format. Es muss dem folgenden Muster entsprechen: beispiel@ihredomäne.com",
+        "cxInvalidPassword": "Feld {{label}} hat kein gültiges Kennwortformat",
+        "cxMinOneUpperCaseCharacter": "Kennwort muss mindestens einen Großbuchstaben enthalten",
+        "cxMinOneDigit": "Kennwort muss mindestens eine Ziffer enthalten.",
+        "cxMinOneSpecialCharacter": "Kennwort muss mindestens ein Sonderzeichen enthalten",
+        "cxMinSixCharactersLength": "Kennwort muss mindestens 6 Zeichen enthalten",
+        "cxMinEightCharactersLength": "Kennwort muss mindestens 8 Zeichen enthalten",
+        "cxMaxCharactersLength": "Kennwort darf nicht mehr als 128 Zeichen haben",
+        "cxContainsSpecialCharacters": "Kennwort darf keine Sonderzeichen enthalten",
+        "cxNoConsecutiveCharacters": "Kennwort darf keine aufeinanderfolgende identische Zeichen enthalten",
+        "invalidTokenCodeError": "Dieser Code ist nicht gültig.",
+        "date": {
+          "required": "Feld {{label}} ist erforderlich",
+          "min": "Feld {{label}} darf nicht vor dem {{min}} sein",
+          "max": "Feld {{label}} darf nicht nach dem {{max}} sein",
+          "pattern": "Verwenden Sie im Feld {{label}} das Datumsformat yyyy-mm-dd",
+          "invalid": "Verwenden Sie ein gültiges Datum im Feld {{label}}"
+        }
+      },
+      "globalMessage": "Das Formular, das Sie absenden möchten, enthält Fehler.",
+      "required": "Dieses Feld ist erforderlich",
+      "cxInvalidEmail": "Dies ist kein gültiges E-Mail-Format",
+      "cxInvalidPassword": "Dies ist kein gültiges Kennwortformat",
+      "cxPasswordsMustMatch": "Kennwortfelder müssen übereinstimmen",
+      "cxPasswordsCannotMatch": "Kennwortfelder dürfen nicht übereinstimmen",
+      "cxEmailsMustMatch": "E-Mail-Felder müssen übereinstimmen",
+      "cxStarRatingEmpty": "Bewertungsfeld ist erforderlich",
+      "cxNoSelectedItemToCancel": "Wählen Sie mindestens eine Position aus",
+      "cxNegativeAmount": "Betrag muss größer als oder gleich Null sein",
+      "cxContainsSpecialCharacters": "Feld darf keine Sonderzeichen enthalten.",
+      "date": {
+        "required": "Dieses Feld ist erforderlich",
+        "min": "Datum darf nicht vor dem {{min}} sein",
+        "max": "Datum darf nicht nach dem {{max}} sein",
+        "pattern": "Verwenden Sie das Datumsformat yyyy-mm-dd",
+        "invalid": "Verwenden Sie ein gültiges Datum"
+      },
+      "file": {
+        "required": "Datei ist erforderlich",
+        "empty": "Datei darf nicht leer sein",
+        "invalidExtension": "Dateierweiterung ist nicht gültig",
+        "tooLarge": "Dateigröße darf {{ maxSize }} MB nicht überschreiten",
+        "tooManyEntries": "Die Anzahl der Positionen ist größer als {{ maxEntries }}",
+        "notParsable": "Datei kann nicht geparst werden",
+        "fileNotAllowed": "Dieser Dateityp ist nicht zulässig"
+      }
+    },
+    "errorHandlers": {
+      "scriptFailedToLoad": "Laden des Skripts ist fehlgeschlagen.",
+      "refreshThePage": "Aktualisieren Sie die Seite."
+    },
+    "assistiveMessage": {
+      "actionCancelled": "Aktion abgebrochen, nichts geändert"
+    },
+    "passwordVisibility": {
+      "showPassword": "Kennwort anzeigen",
+      "hidePassword": "Kennwort ausblenden"
+    },
+    "generalErrors": {
+      "pageFailure": "Die Seite konnte nicht geladen werden. Versuchen Sie es später erneut."
+    },
+    "formLegend": {
+      "required": "Die folgenden mit einem * gekennzeichneten Felder sind erforderlich."
+    },
+    "chatMessaging": {
+      "charactersLeft": "Zeichen übrig: {{count}}",
+      "addNewMessage": "Neue Nachricht hinzufügen",
+      "send": "Senden",
+      "uploadFile": "Datei hochladen",
+      "informationLabel": "{{author}}. {{text}} am {{date}}",
+      "messages": "Nachrichten",
+      "addMessagePlaceHolder": "Mit Eingabe beginnen...",
+      "characterLimitAlert": "Maximale Anzahl von Zeichen erreicht.",
+      "a11y": {
+        "itemListBoxLabel": "Wählen Sie die Position aus, auf die die Nachricht angewendet werden soll."
+      }
+    }
+  },
+  "deliveryMode": {
+    "setDeliveryMode": {
+      "unknownError": "Es ist ein unbekannter Fehler aufgetreten. Wenden Sie sich an den Support."
+    }
+  },
+  "myAccountV2Consent": {
+    "myAccountV2Consent": {
+      "header": "Einwilligungsmanagement",
+      "dateDescription": "Genehmigt am ",
+      "clearAll": "Alle deaktivieren",
+      "selectAll": "Alle aktivieren",
+      "message": {
+        "success": {
+          "given": "Einwilligung wurde erfolgreich erteilt.",
+          "withdrawn": "Einwilligung wurde erfolgreich widerrufen."
+        }
+      }
+    }
+  },
+  "myAccountV2NotificationPreference": {
+    "myAccountV2NotificationPreference": {
+      "header": "Benachrichtigungskanäle",
+      "message": "Wählen Sie Ihre bevorzugten Benachrichtigungskanäle",
+      "note": "Hinweis: ",
+      "noteMessage": "Wenn Sie alle Kanäle deaktivieren, können Sie keine weiteren Benachrichtigungen mehr empfangen.",
+      "EMAIL": "E-Mail:"
+    }
+  },
+  "myAccount": {
+    "closeAccount": {
+      "confirmAccountClosure": "Kontoauflösung bestätigen",
+      "confirmAccountClosureMessage": "Möchten Sie Ihr Konto wirklich auflösen?",
+      "closeMyAccount": "MEIN KONTO AUFLÖSEN",
+      "accountClosedSuccessfully": "Konto wurde erfolgreich aufgelöst",
+      "accountClosedFailure": "Auflösen des Kontos fehlgeschlagen"
+    },
+    "updatePasswordForm": {
+      "oldPassword": {
+        "label": "Altes Kennwort",
+        "placeholder": "Altes Kennwort"
+      },
+      "oldPasswordIsRequired": "Altes Kennwort ist erforderlich.",
+      "newPassword": {
+        "label": "Neues Kennwort",
+        "placeholder": "Neues Kennwort"
+      },
+      "passwordMinRequirements": "Hier eine schnelle Anleitung für ein sicheres Kennwort: Verwenden Sie mindestens 8 Zeichen mit einer Mischung aus Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen.",
+      "passwordStrengthRequirements": "Hier eine schnelle Anleitung für ein sicheres Kennwort: Verwenden Sie mindestens 8 Zeichen mit einer Mischung aus Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen. Stellen Sie sicher, dass Sie ein Zeichen nicht mehrmals hintereinander verwenden.",
+      "confirmPassword": {
+        "label": "Neues Kennwort bestätigen",
+        "placeholder": "Kennwort bestätigen"
+      },
+      "bothPasswordMustMatch": "Beide Kennwörter müssen übereinstimmen",
+      "passwordUpdateSuccess": "Kennwort wurde erfolgreich aktualisiert",
+      "accessDeniedError": "Zugriff verweigert"
+    },
+    "updateProfileForm": {
+      "title": "Anrede",
+      "none": "",
+      "firstName": {
+        "label": "Vorname",
+        "placeholder": "Vorname"
+      },
+      "firstNameIsRequired": "Vorname ist erforderlich.",
+      "lastName": {
+        "label": "Nachname",
+        "placeholder": "Nachname"
+      },
+      "lastNameIsRequired": "Nachname ist erforderlich.",
+      "profileUpdateSuccess": "Persönliche Details wurden erfolgreich aktualisiert",
+      "customerId": "Kundennummer"
+    },
+    "consentManagementForm": {
+      "clearAll": "Auswahl für alle aufheben",
+      "selectAll": "Alle auswählen",
+      "message": {
+        "success": {
+          "given": "Einwilligung wurde erfolgreich erteilt.",
+          "withdrawn": "Einwilligung wurde erfolgreich widerrufen."
+        }
+      }
+    },
+    "myCoupons": {
+      "noCouponsMessage": "Sie haben keine verfügbaren Coupons.",
+      "effectiveTitle": "Gültig:",
+      "Effective": "GÜLTIG",
+      "PreSession": "BALD GÜLTIG",
+      "ExpireSoon": "LÄUFT BALD AB",
+      "readMore": "Mehr lesen",
+      "notification": "Benachrichtigung",
+      "findProducts": "Produkte suchen",
+      "status": "Status:",
+      "dialogTitle": "Coupon",
+      "claimCoupondialogTitle": "Ihrer Couponliste hinzufügen",
+      "claimCouponCode": {
+        "label": "Couponcode",
+        "placeholder": "Couponcode eingeben, um einen Coupon einzulösen"
+      },
+      "reset": "ZURÜCKSETZEN",
+      "claim": "EINLÖSEN",
+      "claimCustomerCoupon": "Sie haben diesen Coupon erfolgreich eingelöst.",
+      "myCoupons": "Meine Coupons",
+      "startDateAsc": "Startdatum (aufsteigend)",
+      "startDateDesc": "Startdatum (absteigend)",
+      "endDateAsc": "Enddatum (aufsteigend)",
+      "endDateDesc": "Enddatum (absteigend)",
+      "sortBy": "Sortieren nach",
+      "sortCoupons": "Coupons sortieren",
+      "notesPreffix": "Sie können Ihre bevorzugten Kanäle für den Erhalt von Couponbenachrichtigungen auf der folgenden Seite festlegen: ",
+      "notesLink": "Benachrichtigungskanäle",
+      "notesSuffix": " ."
+    },
+    "notificationPreference": {
+      "message": "Wählen Sie Ihre bevorzugten Benachrichtigungskanäle",
+      "note": "Hinweis: ",
+      "noteMessage": "Wenn Sie alle Kanäle deaktivieren, können Sie keine weiteren Benachrichtigungen mehr empfangen.",
+      "EMAIL": "E-Mail:",
+      "SMS": "SMS:",
+      "SITE_MESSAGE": "Site-Nachricht"
+    },
+    "myInterests": {
+      "header": "Meine Interessen",
+      "item": "POSITION",
+      "price": "PREIS",
+      "notifications": "BENACHRICHTIGUNGEN",
+      "noInterests": "Sie haben noch keine Interessen erfasst.",
+      "inStock": "Vorrätig",
+      "lowStock": "Niederbestand",
+      "outOfStock": "Nicht vorrätig",
+      "BACK_IN_STOCK": "Wieder auf Lager",
+      "sortBy": "Sortieren nach",
+      "sortInterests": "Interessen sortieren",
+      "expirationDate": " - bis {{ expirationDate }}",
+      "productId": "ID {{ code }}",
+      "remove": "Entfernen",
+      "sorting": {
+        "byNameAsc": "Name (aufsteigend)",
+        "byNameDesc": "Name (absteigend)"
+      },
+      "actions": "AKTIONEN",
+      "caption": "Meine Interessen - Inhalte.",
+      "itemRemoved": "Ausgewählte Position wurde entfernt."
+    }
+  },
+  "payment": {
+    "paymentForm": {
+      "payment": "Zahlung",
+      "choosePaymentMethod": "Eine Zahlungsart auswählen",
+      "paymentType": "Zahlungstyp",
+      "accountHolderName": {
+        "label": "Name des Kontoinhabers",
+        "placeholder": "Name des Kontoinhabers"
+      },
+      "cardNumber": "Kartennummer",
+      "expirationDate": "Ablaufdatum",
+      "securityCode": "Sicherheitscode (CVV)",
+      "securityCodeTitle": "Kartenprüfwert",
+      "saveAsDefault": "Als Standard speichern",
+      "setAsDefault": "Als Standardzahlungsart festlegen",
+      "billingAddress": "Rechnungsadresse",
+      "editBillingAddress": "Rechnungsadresse bearbeiten",
+      "sameAsDeliveryAddress": "Mit Lieferadresse identisch",
+      "billingAddressSameAsShipping": "Rechnungsadresse stimmt mit Lieferadresse überein",
+      "selectOne": "Treffen Sie eine Auswahl...",
+      "monthMask": "MM",
+      "yearMask": "JJJJ",
+      "expirationYear": "Ablaufjahr {{ selected }}",
+      "expirationMonth": "Ablaufmonat {{ selected }}",
+      "useThisPayment": "Diese Zahlung verwenden",
+      "addNewPayment": "Neue Zahlung hinzufügen",
+      "paymentAddedSuccessfully": "Neue Zahlung wurde erfolgreich hinzugefügt",
+      "changePayment": "Zahlung ändern"
+    },
+    "paymentMethods": {
+      "paymentMethods": "Zahlungsarten",
+      "paymentMethodSelected": "Ausgewählte Zahlungsart",
+      "newPaymentMethodsAreAddedDuringCheckout": "Neue Zahlungsarten werden beim Bezahlen hinzugefügt.",
+      "invalidField": "Ungültiges Feld: {{ field }}"
+    },
+    "paymentCard": {
+      "deleteConfirmation": "Möchten Sie diese Zahlungsart wirklich löschen?",
+      "setAsDefault": "Als Standard festlegen",
+      "expires": "Gültig bis: {{ month }}/{{ year }}",
+      "defaultPaymentMethod": "✓ STANDARD",
+      "defaultPaymentLabel": "Standardzahlungsart",
+      "additionalPaymentLabel": "Zusätzliche Zahlungsart {{ number }}",
+      "selected": "Ausgewählt",
+      "selectedPayment": "Ausgewählte Zahlung",
+      "deletePaymentSuccess": "Zahlungsart erfolgreich gelöscht",
+      "visa": "Visa-Karte",
+      "master": "Mastercard-Karte",
+      "masterEuro": "Mastercard-Eurocard-Karte",
+      "dinersClub": "Diners-Club-Karte",
+      "switch": "Switch-Karte",
+      "maestro": "Maestro-Karte",
+      "amex": "American-Express-Karte",
+      "credit": "Kreditkarte"
+    },
+    "paymentTypes": {
+      "title": "Zahlungsart",
+      "paymentType_CARD": "Kreditkarte",
+      "paymentType_ACCOUNT": "Konto"
+    },
+    "paymentMessages": {
+      "setAsDefaultSuccessfully": "Neue Zahlung wurde erfolgreich als Standard festgelegt"
+    }
+  },
+  "pdf": {
+    "pdf": {
+      "defaultTitle": "Beleg"
+    }
+  },
+  "product": {
+    "productDetails": {
+      "id": "ID",
+      "quantity": "Menge",
+      "quantityFull": "Menge",
+      "productDetails": "Produktdetails",
+      "specification": "Spezifikationen",
+      "reviews": "Rezensionen",
+      "shipping": "Versand",
+      "share": "Teilen",
+      "showReviews": "Rezensionen anzeigen",
+      "noReviews": "Noch keine Rezensionen",
+      "productPrice": "Produktpreis",
+      "noProductImage": "Kein Bild verfügbar, {{ product }}"
+    },
+    "productList": {
+      "filterBy": {
+        "label": "Filtern nach",
+        "action": "Filtern nach"
+      },
+      "activeFilter": "Filter {{filter}}, durch Klicken auf diese Schaltfläche wird der Filter entfernt",
+      "appliedFilter": "Angewendeter Filter:",
+      "showLess": "Weniger anzeigen...",
+      "showMore": "Mehr anzeigen...",
+      "sortBy": "Sortieren nach",
+      "sortResults": "Ergebnisse sortieren",
+      "backToTopBtn": "ZUM ANFANG",
+      "showMoreBtn": "MEHR ANZEIGEN",
+      "productSearchPagination": "Paginierung der Produktsuche",
+      "productListResults": "Produktergebnisliste"
+    },
+    "productFacetNavigation": {
+      "filterBy": {
+        "label": "Filtern nach",
+        "action": "Filtern nach",
+        "facet": "Ergebnisse nach Facetten filtern",
+        "name": "Filtern nach {{name}}"
+      },
+      "appliedFilter": "Angewendeter Filter:",
+      "showLess": "Weniger anzeigen...",
+      "showMore": "Mehr anzeigen...",
+      "sortBy": "Sortieren nach",
+      "ariaLabelShowLess": "Weniger anzeigen, Schaltfläche, durch Klicken auf diese Schaltfläche werden weniger Optionen für die aktive Gruppe angezeigt",
+      "ariaLabelShowMore": "Mehr anzeigen, Schaltfläche, durch Klicken auf diese Schaltfläche werden alle Optionen für die aktive Gruppe angezeigt",
+      "ariaLabelItemsAvailable": "{{name}}, {{state}} {{count}} Position verfügbar",
+      "ariaLabelItemsAvailable_other": "{{name}}, {{state}} {{count}} Positionen verfügbar",
+      "decreaseOptionsVisibility": "Optionen wurden aus der aktiven Gruppe ausgeblendet, Tabulatortaste rückwärts, um sie zu lesen, oder Tabulatortaste vorwärts für die nächste Gruppe",
+      "increaseOptionsVisibility": "Der aktiven Gruppe wurden mehr Optionen hinzugefügt, Tabulatortaste rückwärts, um sie zu lesen, oder Tabulatortaste vorwärts für die nächste Gruppe",
+      "backToResults": "Zurück zu den Ergebnissen",
+      "productFacets": "Produktfacetten"
+    },
+    "productSummary": {
+      "id": "ID",
+      "showReviews": "Rezensionen anzeigen",
+      "showReviewsDetailed": "{{count}} Rezensionen anzeigen, mit {{rating}} von 5 Sternen bewertet",
+      "share": "Teilen",
+      "newItemPrice": "Neuer Positionspreis"
+    },
+    "productReview": {
+      "overallRating": "Gesamtbewertung",
+      "reviewTitle": "Überschrift ihrer Rezension",
+      "writeYourComments": "Geben Sie Ihre Kommentare ein",
+      "rating": "Bewertung",
+      "ratingRequired": "Produktbewertung, erforderlich",
+      "addRate": "Bewertung hinzufügen: {{count}} Stern",
+      "addRate_other": "Bewertung hinzufügen: {{count}} Sterne",
+      "reviewerName": "Name des Rezensenten (optional)",
+      "writeReview": "Rezension schreiben",
+      "more": "Mehr Rezensionen anzeigen",
+      "less": "Weniger Rezensionen anzeigen",
+      "thankYouForReview": "Vielen Dank für die Rezension! Beachten Sie, dass Rezensionen manchmal geprüft werden müssen, bevor sie hier angezeigt werden.",
+      "postReviewFail": "Bei der Veröffentlichung Ihrer Bewertung ist ein Fehler aufgetreten. Bitte versuchen Sie es später noch einmal.",
+      "ratedOutOf": "Bewertet: {{rating}} von 5"
+    },
+    "productCarousel": {
+      "carouselLabel": "Karussell, {{title}}"
+    },
+    "addToCart": {
+      "itemAddedToYourCart": "Position wurde Ihrem Warenkorb hinzugefügt",
+      "itemsAddedToYourCart": "Position(en) wurde(n) Ihrem Warenkorb hinzugefügt",
+      "itemsIncrementedInYourCart": "Diese Position war schon in Ihrem Warenkorb. Die Menge wurde aktualisiert.",
+      "items": "Positionen",
+      "updatingCart": "Warenkorb wird aktualisiert...",
+      "addToCart": "In den Warenkorb",
+      "viewCart": "Warenkorb anzeigen",
+      "proceedToCheckout": "zur Kasse gehen",
+      "quantity": "Menge",
+      "quantityFull": "Menge",
+      "outOfStock": "Nicht vorrätig",
+      "inStock": "Vorrätig",
+      "selectStyleAndSize": "Stil und Größe zum Prüfen des Bestands auswählen",
+      "removeFromCart": "Produkt aus Warenkorb entfernen",
+      "closeModal": "Modalen Dialog schließen",
+      "buyItAgain": "Erneut kaufen",
+      "addToActiveCart": "In den aktiven Warenkorb"
+    },
+    "TabPanelContainer": {
+      "tabs": {
+        "ProductDetailsTabComponent": "Produktdetails",
+        "ProductSpecsTabComponent": "Spezifikationen",
+        "ProductReviewsTabComponent": "Rezensionen",
+        "deliveryTab": "Versand",
+        "SparePartsTabComponent": " Ersatzteile"
+      },
+      "tabPanelContainerRegion": "Registerkartengruppe mit weiteren Produktdetails",
+      "tabPanelContainerRegionGroup": "Gruppe mit weiteren Produktdetails"
+    },
+    "addToWishList": {
+      "add": "Dem Wunschzettel hinzufügen",
+      "remove": "Aus Wunschliste entfernen",
+      "anonymous": "Zum Hinzufügen zur Wunschliste anmelden",
+      "addedToWishList": "Produkt wurde der Wunschliste hinzugefügt",
+      "removedFromWishList": "Produkt wurde aus Wunschliste entfernt"
+    },
+    "stockNotification": {
+      "notifyMe": "MICH BENACHRICHTIGEN",
+      "stopNotify": "BENACHRICHTIGUNG BEENDEN",
+      "getNotify": "Lassen Sie sich benachrichtigen, wenn dieses Produkt verfügbar ist.",
+      "getNotifySuffix": "um benachrichtigt zu werden, wenn dieses Produkt verfügbar ist.",
+      "activateChannelsPrefix": "Um benachrichtigt zu werden, müssen Sie Folgendes aktivieren: ",
+      "channelsLink": "Benachrichtigungskanäle",
+      "activateChannelsSuffix": ".",
+      "notified": "Sie werden benachrichtigt, wenn dieses Produkt wieder auf Lager ist.",
+      "getNotified": "Lassen Sie sich benachrichtigen, wenn dieses Produkt wieder auf Lager ist.",
+      "unsubscribeSuccess": "Sie erhalten für dieses Produkt keine \"Wieder auf Lager\"-Benachrichtigungen.",
+      "subscriptionDialog": {
+        "header": "\"Nicht vorrätig\"-Abonnement",
+        "notifiedPrefix": "Sie werden benachrichtigt:",
+        "notifiedSuffix": "sobald das Produkt wieder auf Lager ist.",
+        "manageChannelsPrefix": "Verwalten Sie Ihre bevorzugten Benachrichtigungskanäle auf der Seite ",
+        "manageChannelsLink": "Benachrichtigungseinstellung",
+        "manageChannelsSuffix": " .",
+        "manageSubscriptionsPrefix": "Sie können Ihre Abonnements auf der folgenden Seite verwalten: ",
+        "manageSubscriptionsLink": "Meine Interessen",
+        "manageSubscriptionsSuffix": " .",
+        "okBtn": "OK",
+        "subscribing": "Abonnement für \"Nicht vorrätig\"-Benachrichtigungen für dieses Produkt"
+      }
+    },
+    "itemCounter": {
+      "removeOne": "1 entfernen",
+      "addOneMore": "Noch 1 hinzufügen",
+      "quantity": "Menge"
+    },
+    "productView": {
+      "gridView": "Auswählen, um zur Rasteransicht zu wechseln",
+      "listView": "Auswählen, um zur Listenansicht zu wechseln"
+    }
+  },
+  "pwa": {
+    "pwa": {
+      "addToHomeScreenDescription": "Fügen Sie SAP Storefront der Startseite Ihres Geräts hinzu, um einen schnelleren Aufruf zu ermöglichen",
+      "noInstallationNeeded": "Keine Installation erforderlich",
+      "fastAccessToApplication": "Schnellzugriff auf die Anwendung",
+      "addToHomeScreen": "Zur Startseite hinzufügen",
+      "addedToHomeScreen": "SAP Storefront wurde Ihrer Startseite hinzugefügt"
+    }
+  },
+  "siteThemeSwitcher": {
+    "siteThemeSwitcher": {
+      "theme": "Theme",
+      "themes": {
+        "default": "Standard",
+        "highContrastDark": "HC-Dark",
+        "highContrastLight": "HC-Light"
+      }
+    }
+  },
+  "user": {
+    "anonymousConsents": {
+      "dialog": {
+        "title": "Einwilligungsmanagement",
+        "legalDescription": "Wir verwenden Cookies/den Browserspeicher, um die Inhalte zu personalisieren und die Benutzerfreundlichkeit zu verbessern. Außerdem geben wir möglicherweise die Daten zu Ihrer Verwendung unserer Website an unsere Social Media weiter. Weitere Informationen finden Sie in unserer Datenschutzerklärung.",
+        "selectAll": "Alle auswählen",
+        "clearAll": "Auswahl für alle aufheben"
+      },
+      "banner": {
+        "title": "Diese Website verwendet Cookies",
+        "description": "Wir verwenden Cookies/den Browserspeicher, um die Inhalte zu personalisieren und die Benutzerfreundlichkeit zu verbessern.",
+        "allowAll": "Alle erlauben",
+        "viewDetails": "Details anzeigen",
+        "consentManagement": "Einwilligungsmanagement"
+      }
+    },
+    "checkoutLogin": {
+      "emailAddress": {
+        "label": "E-Mail-Adresse",
+        "placeholder": "E-Mail eingeben"
+      },
+      "confirmEmail": {
+        "label": "E-Mail bestätigen",
+        "placeholder": "E-Mail bestätigen"
+      },
+      "continue": "Weiter",
+      "emailIsRequired": "Ungültiges E-Mail-Format",
+      "emailsMustMatch": "E-Mail stimmt nicht überein"
+    },
+    "authMessages": {
+      "signedOutSuccessfully": "Sie haben sich erfolgreich abgemeldet."
+    }
+  },
+  "video": {
+    "player": {
+      "label": "Videoplayer"
+    }
+  }
+}

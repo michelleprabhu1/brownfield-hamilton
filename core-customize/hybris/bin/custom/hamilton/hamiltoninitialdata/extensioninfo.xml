@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+--><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+        	
+    
+    <extension abstractclassprefix="Generated" classprefix="HamiltonInitialData" name="hamiltoninitialdata">
+                		
+        
+        <requires-extension name="hamiltoncore"/>
+
+        <!--
+         Required for the ConsumedDestination/DestinationTarget/ConsumedOAuthCredential rows (apiregistryservices),
+         IntegrationObject/IntegrationObjectItem/IntegrationObjectItemAttribute rows (integrationservices), and
+         OutboundChannelConfiguration rows (outboundsync) inserted by this extension's own impex file -
+         sapIntegration.impex under resources/hamiltoninitialdata/import/coredata/stores/hamilton/. These were
+         previously undeclared here (impex import worked anyway only because all three extensions happen to
+         already be active in localextensions.xml) - declared explicitly now so the dependency is correct
+         regardless of extension activation order/build tooling.
+
+         (This extension previously also imported erpPriceInventoryIntegration.impex, a mock ERP Price/
+         Inventory integration built on the same three extensions. That impex file, and the
+         hamiltonerpintegration extension it configured, have been removed per explicit request - these three
+         requires-extension entries are kept solely for sapIntegration.impex above.)
+         -->
+        <requires-extension name="apiregistryservices"/>
+        <requires-extension name="integrationservices"/>
+        <requires-extension name="outboundsync"/>
+
+        <!-- User Auth & Role Mgmt EPIC (US_020-023), re-scoped per explicit direction:
+             "B2BCustomer/B2BUnit only, no approval flows". Required for two things this extension's
+             own SystemSetup (InitialDataSystemSetup) now does:
+             (1) explicitly import b2bcommerce's own essentialdata_1_usergroups.impex /
+             essentialdata_2_b2bcommerce.impex (b2bgroup/b2badmingroup/b2bcustomergroup/etc. UserGroup
+             ACL rows) - confirmed these ship with NO SystemSetup class of their own in b2bcommerce to
+             auto-import them (they're referenced only from that extension's own unit/integration
+             tests), so hamilton must trigger this import itself for b2bcustomergroup etc. to exist in
+             a real running system;
+             (2) import this extension's own new b2b-organization.impex (single shared default
+             B2BUnit) under import/coredata/stores/hamilton/. -->
+        <requires-extension name="b2bcommerce"/>
+
+        <coremodule generated="true" manager="de.hybris.platform.jalo.extension.GenericManager" packageroot="com.hamilton.initialdata"/>
+                		
+        
+        	
+    
+    </extension>
+        
+
+</extensioninfo>

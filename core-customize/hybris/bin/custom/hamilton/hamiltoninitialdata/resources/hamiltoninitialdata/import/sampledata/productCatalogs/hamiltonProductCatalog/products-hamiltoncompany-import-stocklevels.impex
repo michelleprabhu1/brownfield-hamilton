@@ -1,0 +1,156 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Products Stock Levels and Warehouses
+#
+# Illustrative availability (available=100, inStock) for the real-catalog sample products defined in
+# products-hamiltoncompany-import.impex - the source export's own stock/quantity figures were not
+# used (mostly 0 in products.json, which reflects a quote/MTO/CTC catalog rather than live on-hand
+# inventory), same reasoning as products-stocklevels.impex's existing 10-product convention. Reuses
+# the "default" Warehouse code already defined in coredata/common/essential-data.impex.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+
+
+INSERT_UPDATE StockLevel;available;warehouse(code)[unique=true];inStockStatus(code);maxPreOrder;maxStockLevelHistoryCount;overSelling;preOrder;productCode[unique=true];reserved
+;100;default;inStock;;;;;65458-01;
+;100;default;inStock;;;;;80320;
+;100;default;inStock;;;;;202643;
+;100;default;inStock;;;;;93898-01;
+;100;default;inStock;;;;;203141;
+;100;default;inStock;;;;;209683;
+;100;default;inStock;;;;;87908;
+;100;default;inStock;;;;;80508;
+;100;default;inStock;;;;;80408;
+;100;default;inStock;;;;;209221;
+;100;default;inStock;;;;;210547;
+;100;default;inStock;;;;;210543;
+;100;default;inStock;;;;;210555;
+;100;default;inStock;;;;;210551;
+;100;default;inStock;;;;;210546;
+;100;default;inStock;;;;;210542;
+;100;default;inStock;;;;;238400;
+;100;default;inStock;;;;;10146924;
+;100;default;inStock;;;;;10116586;
+;100;default;inStock;;;;;10201317;
+;100;default;inStock;;;;;10107102;
+;100;default;inStock;;;;;10076282;
+;100;default;inStock;;;;;79937;
+;100;default;inStock;;;;;79936;
+;100;default;inStock;;;;;79935;
+;100;default;inStock;;;;;79934;
+;100;default;inStock;;;;;79933;
+;100;default;inStock;;;;;6612387-01;
+;100;default;inStock;;;;;240000;
+;100;default;inStock;;;;;240130;
+;100;default;inStock;;;;;240360;
+;100;default;inStock;;;;;240310;
+;100;default;inStock;;;;;62572-01;
+;100;default;inStock;;;;;55470-01;
+;100;default;inStock;;;;;10191038;
+;100;default;inStock;;;;;10190134;
+;100;default;inStock;;;;;10190133;
+;100;default;inStock;;;;;10099311-V;
+;100;default;inStock;;;;;36782;
+;100;default;inStock;;;;;36766;
+;100;default;inStock;;;;;235537;
+;100;default;inStock;;;;;235543;
+;100;default;inStock;;;;;10190141;
+;100;default;inStock;;;;;10190135;
+;100;default;inStock;;;;;36798;
+;100;default;inStock;;;;;10147075-10;
+;100;default;inStock;;;;;75827;
+;100;default;inStock;;;;;ML615-DIS;
+;100;default;inStock;;;;;SSKIT-01;
+
+# Illustrative availability for the real per-SKU variants of the 3 base-Product families defined in
+# products-hamiltoncompany-import.impex/-variants - same "available=100, inStock" convention as
+# above (the family's own base HC-* Product row is not itself stocked/orderable, so it gets no
+# StockLevel row here, same as it gets no PriceRow in products-hamiltoncompany-import-prices.impex).
+;100;default;inStock;;;;;80300;
+;100;default;inStock;;;;;CAL80300;
+;100;default;inStock;;;;;DS80300;
+;100;default;inStock;;;;;80366;
+;100;default;inStock;;;;;CAL80366;
+;100;default;inStock;;;;;6611770-01;
+;100;default;inStock;;;;;6611769-06;
+;100;default;inStock;;;;;6611769-05;
+;100;default;inStock;;;;;6611769-04;
+;100;default;inStock;;;;;6611769-03;
+;100;default;inStock;;;;;6611769-02;
+;100;default;inStock;;;;;6611769-01;
+;100;default;inStock;;;;;242540;
+;100;default;inStock;;;;;242563;
+;100;default;inStock;;;;;10068190;
+
+UPDATE Product;code[unique=true];$catalogVersion;stockLevels(productCode,warehouse(code));vendors(code)
+;65458-01;;65458-01:default;
+;80320;;80320:default;
+;202643;;202643:default;
+;93898-01;;93898-01:default;
+;203141;;203141:default;
+;209683;;209683:default;
+;87908;;87908:default;
+;80508;;80508:default;
+;80408;;80408:default;
+;209221;;209221:default;
+;210547;;210547:default;
+;210543;;210543:default;
+;210555;;210555:default;
+;210551;;210551:default;
+;210546;;210546:default;
+;210542;;210542:default;
+;238400;;238400:default;
+;10146924;;10146924:default;
+;10116586;;10116586:default;
+;10201317;;10201317:default;
+;10107102;;10107102:default;
+;10076282;;10076282:default;
+;79937;;79937:default;
+;79936;;79936:default;
+;79935;;79935:default;
+;79934;;79934:default;
+;79933;;79933:default;
+;6612387-01;;6612387-01:default;
+;240000;;240000:default;
+;240130;;240130:default;
+;240360;;240360:default;
+;240310;;240310:default;
+;62572-01;;62572-01:default;
+;55470-01;;55470-01:default;
+;10191038;;10191038:default;
+;10190134;;10190134:default;
+;10190133;;10190133:default;
+;10099311-V;;10099311-V:default;
+;36782;;36782:default;
+;36766;;36766:default;
+;235537;;235537:default;
+;235543;;235543:default;
+;10190141;;10190141:default;
+;10190135;;10190135:default;
+;36798;;36798:default;
+;10147075-10;;10147075-10:default;
+;75827;;75827:default;
+;ML615-DIS;;ML615-DIS:default;
+;SSKIT-01;;SSKIT-01:default;
+
+UPDATE HamiltonVariantProduct;code[unique=true];$catalogVersion;stockLevels(productCode,warehouse(code));vendors(code)
+;80300;;80300:default;
+;CAL80300;;CAL80300:default;
+;DS80300;;DS80300:default;
+;80366;;80366:default;
+;CAL80366;;CAL80366:default;
+;6611770-01;;6611770-01:default;
+;6611769-06;;6611769-06:default;
+;6611769-05;;6611769-05:default;
+;6611769-04;;6611769-04:default;
+;6611769-03;;6611769-03:default;
+;6611769-02;;6611769-02:default;
+;6611769-01;;6611769-01:default;
+;242540;;242540:default;
+;242563;;242563:default;
+;10068190;;10068190:default;

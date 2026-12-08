@@ -1,0 +1,63 @@
+@if (isEligiblePage$ | async) {
+@if (compareList$ | async; as compareList) {
+  @if (compareList.length > 0) {
+    <div
+      class="hamilton-compare-drawer"
+      [class.collapsed]="!isOpen"
+      role="region"
+      aria-label="Product comparison"
+    >
+      <!-- TODO i18n -->
+      <button
+        type="button"
+        class="toggle-handle"
+        [attr.aria-expanded]="isOpen"
+        aria-label="Toggle comparison bar"
+        (click)="toggleOpen()"
+      >
+        <span class="chevron" [class.up]="isOpen"></span>
+      </button>
+
+      <div class="hamilton-compare-drawer__body">
+        <ul class="compare-slots">
+          @for (product of slots$ | async; track $index) {
+            <li class="compare-slot" [class.empty]="!product" [class.filled]="!!product">
+              @if (product) {
+                <!-- TODO i18n -->
+                <button
+                  type="button"
+                  class="remove-btn"
+                  attr.aria-label="Remove {{ product.name }} from comparison"
+                  (click)="onRemove(product.code)"
+                >
+                  &times;
+                </button>
+                <cx-media [container]="product.images?.PRIMARY" format="thumbnail" [alt]="product.name ?? ''"></cx-media>
+              }
+            </li>
+          }
+        </ul>
+
+        <!-- TODO i18n -->
+        <div class="compare-center">Compare up to {{ maxItems }} products</div>
+
+        <div class="compare-actions">
+          <!-- TODO i18n -->
+          <button
+            type="button"
+            class="btn-compare-secondary"
+            [disabled]="compareList.length < 2"
+            (click)="onCompareNow()"
+          >
+            Compare
+          </button>
+
+          <!-- US_121 - the "close control to dismiss" the whole in-progress comparison. -->
+          <!-- TODO i18n -->
+          <button type="button" class="clear-all-link" (click)="onDismiss()">clear all</button>
+        </div>
+      </div>
+    </div>
+  }
+}
+}

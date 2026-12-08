@@ -1,0 +1,250 @@
+// Uses the Hamilton design tokens already defined globally in `src/styles/theme/_root.scss`
+// (--color-*, --space-*, --radius-*, --shadow-*, --font-*, --transition-*) rather than introducing
+// new ad hoc values, so this page matches the rest of the storefront's visual language.
+
+.hamilton-compare-page {
+  max-width: var(--container-wide);
+  margin: 0 auto;
+  padding: var(--padding-lg) var(--padding-sm);
+  font-family: var(--font-family-primary);
+  color: var(--color-neutral-gray-800);
+
+  &__empty {
+    text-align: center;
+    padding: var(--space-16) var(--space-4);
+    color: var(--color-neutral-gray-700);
+    font-size: var(--font-size-lg);
+  }
+
+  // Responsive behaviour: rather than reflowing the table into stacked cards (which loses the
+  // side-by-side comparison the whole page exists for), the table scrolls horizontally on narrow
+  // viewports and the row-label column stays pinned in place (below) so the buyer always knows
+  // which spec they're reading while scrolling sideways through products.
+  &__table-wrapper {
+    overflow-x: auto;
+    border: var(--border-width-1) solid var(--border-color-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &__table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: var(--color-neutral-white);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Header row: product image / name / price / purchase action, one column per product.
+  // ---------------------------------------------------------------------------
+
+  &__product-row {
+    background-color: var(--color-neutral-gray-50);
+  }
+
+  &__product-cell {
+    position: relative;
+    width: 220px;
+    min-width: 220px;
+    vertical-align: top;
+    text-align: center;
+    padding: var(--space-8) var(--space-4) var(--space-4);
+    border-inline-start: var(--border-width-1) solid var(--border-color-light);
+    border-bottom: var(--border-width-2) solid var(--border-color-default);
+
+    cx-media {
+      display: block;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto var(--space-3);
+
+      ::ng-deep img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+  }
+
+  &__remove {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-full);
+    background-color: var(--color-neutral-white);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-neutral-gray-700);
+    font-size: var(--font-size-sm);
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transition-fast);
+
+    &:hover {
+      background-color: var(--color-error-light);
+      color: var(--color-error-dark);
+    }
+  }
+
+  &__title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+  }
+
+  &__price {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary-navy);
+  }
+
+  &__part-number {
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-xs);
+    color: var(--color-neutral-gray-700);
+  }
+
+  &__quote-action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Body rows: one label + one cell per product, alternating background for scannability.
+  // ---------------------------------------------------------------------------
+
+  &__row-label-cell {
+    // Pinned in place while the table scrolls horizontally (see __table-wrapper above) - the key
+    // piece of this page's responsive behaviour on narrow viewports with several product columns.
+    position: sticky;
+    left: 0;
+    z-index: var(--z-index-docked);
+    width: 200px;
+    min-width: 160px;
+    padding: var(--space-3) var(--space-4);
+    background-color: inherit;
+    text-align: start;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-neutral-gray-800);
+    border-inline-end: var(--border-width-1) solid var(--border-color-default);
+    box-shadow: 2px 0 0 0 var(--border-color-light);
+  }
+
+  &__data-row {
+    background-color: var(--color-neutral-white);
+
+    // Alternate row highlight for scannability across a potentially long spec table.
+    &--alt {
+      background-color: var(--color-neutral-gray-50);
+    }
+
+    &:hover {
+      background-color: var(--color-success-light);
+    }
+  }
+
+  &__data-cell {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width-1) solid var(--border-color-light);
+    font-size: var(--font-size-sm);
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  &__row-label-cell {
+    border-bottom: var(--border-width-1) solid var(--border-color-light);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Expandable classification group headers.
+  // ---------------------------------------------------------------------------
+
+  &__group-header-row {
+    background-color: var(--color-neutral-gray-100);
+  }
+
+  &__group-header-cell {
+    padding: 0;
+    border-top: var(--border-width-2) solid var(--border-color-default);
+    border-bottom: var(--border-width-1) solid var(--border-color-default);
+    text-align: start;
+  }
+
+  &__spec-group-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: none;
+    background: none;
+    color: var(--color-primary-navy);
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: var(--transition-fast);
+
+    &:hover {
+      color: var(--color-primary-green-dark);
+    }
+  }
+
+  &__toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Responsive adjustments.
+  // ---------------------------------------------------------------------------
+
+  @media (max-width: 768px) {
+    padding: var(--padding-sm) var(--padding-xs);
+
+    &__product-cell {
+      width: 160px;
+      min-width: 160px;
+      padding: var(--space-4) var(--space-2) var(--space-3);
+    }
+
+    &__row-label-cell {
+      width: 140px;
+      min-width: 120px;
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--font-size-xs);
+    }
+
+    &__data-cell {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--font-size-xs);
+    }
+  }
+
+  @media (max-width: 576px) {
+    &__product-cell {
+      width: 130px;
+      min-width: 130px;
+    }
+
+    &__title {
+      font-size: var(--font-size-sm);
+    }
+  }
+}

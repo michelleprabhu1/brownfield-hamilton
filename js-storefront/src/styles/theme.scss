@@ -1,0 +1,19 @@
+/**
+ * Hamilton Master Theme Override
+ * 
+ * This file imports all design tokens and component overrides
+ * MUST be loaded BEFORE Spartacus styles to properly override defaults
+ * 
+ * Import order:
+ * 1. Tokens (CSS variables & SCSS variables)
+ * 2. Component overrides (applies new tokens to components)
+ * 3. Responsive breakpoints & layout utilities
+ * 4. Then load Spartacus styles (which will use our new tokens)
+ */
+
+@import './theme/root';
+@import './theme/category-navigation';
+@import './theme/component-overrides';
+@import './theme/breakpoints';
+@import './theme/header';
+@import './theme/common';

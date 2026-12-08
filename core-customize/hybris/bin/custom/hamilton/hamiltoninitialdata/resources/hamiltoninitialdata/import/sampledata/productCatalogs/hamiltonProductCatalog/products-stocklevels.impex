@@ -1,0 +1,40 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Products Stock Levels and Warehouses
+#
+# Availability for the 10 sample products defined in products.impex - see that file's header for
+# sourcing/catalog-tagging rationale. Reuses the real Warehouse codes already defined in
+# coredata/common/essential-data.impex ("default" = Default Warehouse) rather than declaring new
+# ones here, since Vendor/Warehouse master data is common/shared, not per-catalog sample data.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+
+
+INSERT_UPDATE StockLevel;available;warehouse(code)[unique=true];inStockStatus(code);maxPreOrder;maxStockLevelHistoryCount;overSelling;preOrder;productCode[unique=true];reserved
+;100;default;inStock;;;;;STARLET-8CH;
+;100;default;inStock;;;;;NIMBUS-4CH;
+;100;default;inStock;;;;;235449;
+;100;default;inStock;;;;;81020;
+;100;default;inStock;;;;;79538;
+;100;default;inStock;;;;;VENUS-SW;
+;100;default;inStock;;;;;10070760-1111;
+;100;default;inStock;;;;;238633-1473;
+;100;default;inStock;;;;;96424-02;
+;100;default;inStock;;;;;35083;
+
+UPDATE Product;code[unique=true];$catalogVersion;stockLevels(productCode,warehouse(code));vendors(code)
+;STARLET-8CH;;STARLET-8CH:default;
+;NIMBUS-4CH;;NIMBUS-4CH:default;
+;235449;;235449:default;
+;81020;;81020:default;
+;79538;;79538:default;
+;VENUS-SW;;VENUS-SW:default;
+;10070760-1111;;10070760-1111:default;
+;238633-1473;;238633-1473:default;
+;96424-02;;96424-02:default;
+;35083;;35083:default;

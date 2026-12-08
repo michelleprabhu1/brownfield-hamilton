@@ -1,0 +1,46 @@
+# -----------------------------------------------------------------------
+# [y] hybris Platform
+#
+# Copyright (c) 2025 SAP SE or an SAP affiliate company. All rights reserved.
+# The files in this addon are licensed under the Apache Software License, v. 2
+# except as noted otherwise in the LICENSE file.
+# -----------------------------------------------------------------------
+#
+
+UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
+$storefrontBaseUrl = $config-storefront.baseurl
+$hostName = $config-host.name
+
+# Public oAuth client credential
+INSERT_UPDATE OAuthClientDetails; clientId[unique = true]                          ; public; authorities ; scope ; authorizedGrantTypes             ; registeredRedirectUri                         ; loginPageUri
+                                ; mobile_android_public                            ; true  ; ROLE_CLIENT ; basic ; authorization_code,refresh_token ; $storefrontBaseUrl,$storefrontBaseUrl/cy      ; $storefrontBaseUrl/login
+
+                                ; mobile_android_public_powertools-spa             ; true  ; ROLE_CLIENT ; basic ; authorization_code,refresh_token ; $storefrontBaseUrl/powertools-spa             ; $storefrontBaseUrl/powertools-spa/login
+
+                                ; mobile_android_public_powertools-spa-standalone  ; true  ; ROLE_CLIENT ; basic ; authorization_code,refresh_token ; $storefrontBaseUrl/powertools-spa-standalone  ; $storefrontBaseUrl/powertools-spa-standalone/login
+
+                                ; mobile_android_public_hamilton                   ; true  ; ROLE_CLIENT ; basic ; authorization_code,refresh_token ; $storefrontBaseUrl/hamilton                   ; $storefrontBaseUrl/hamilton/login
+# NOTE: 'password' was previously added to this client's authorizedGrantTypes above, on the assumption that a
+# public client just needed the grant type listed to use Resource Owner Password Credentials login. Removed:
+# this environment's authorizationserver extension is built on Spring Authorization Server
+# (spring-security-oauth2-authorization-server-1.4.0.jar), which never implements the password grant at all - no
+# ResourceOwnerPassword*/OAuth2Password* AuthenticationProvider exists in that library, so the token endpoint
+# always returns unsupported_grant_type for grant_type=password regardless of this config. Listing it here was a
+# no-op that only caused confusion (see postman/Powertools-SPA_OCC_API.postman_collection.json's Auth folder,
+# which now uses Authorization Code + PKCE instead - the grant this public client can actually use, and the same
+# one Spartacus itself uses for user login).
+
+## Smart EDIT
+INSERT_UPDATE OAuthClientDetails; clientId[unique = true]; resourceIds; scope[mode = append]         ; authorizedGrantTypes          ; accessTokenValiditySeconds; authorities                                                       ; registeredredirecturi        ; requireProofKey; public;
+                                ; smartedit              ; hybris     ; basic,permissionswebservices ; authorization_code,saml_token ; 3600                      ; ROLE_ADMINGROUP,ROLE_BASECMSMANAGERGROUP,ROLE_PREVIEWMANAGERGROUP ; $storefrontBaseUrl/smartedit ; true           ; true  ;
+
+#Swagger UI clients (OCC /occ/v2/swagger-ui)
+INSERT_UPDATE OAuthClientDetails; clientId[unique = true]; public; authorities         ; scope    ; authorizedGrantTypes             ; clientSecret; registeredRedirectUri
+                                ; swagger_cc             ; false ; ROLE_TRUSTED_CLIENT ; extended ; client_credentials               ; secret      ;
+                                ; swagger_ac             ; true  ; ROLE_CLIENT         ; basic    ; authorization_code,refresh_token ;             ; https://$hostName:9002/occ/v2/swagger-ui/oauth2-redirect.html
+
+
+# Client details used for ASM agent login.
+#  - Requires a redirect URI entry for each base site
+INSERT_UPDATE OAuthClientDetails; clientId[unique = true]; public; authorities ; scope ; authorizedGrantTypes             ; registeredRedirectUri
+                                ; asm_client             ; true  ; ROLE_CLIENT ; basic ; authorization_code,refresh_token ; http://localhost:4200,http://localhost:4200/cy,http://localhost:4200/powertools-spa,http://localhost:4200/powertools-spa-standalone,http://localhost:4200/hamilton

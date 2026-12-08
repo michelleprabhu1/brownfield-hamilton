@@ -1,0 +1,30 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Product Localisations
+#
+# German names/summaries/descriptions for the 10 sample products defined in products.impex - see
+# that file's header comment for sourcing and catalog-tagging rationale. German (de) is the primary
+# storefront language for this single-market site (US_003).
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+
+$lang=de
+
+
+# Update allProducts with localisations
+UPDATE Product;code[unique=true];$catalogVersion;name[lang=$lang];summary[lang=$lang];description[lang=$lang]
+;STARLET-8CH;;Microlab STARlet Automatisierter Liquid Handler;Kompakte automatisierte Flüssigkeitshandhabungs-Workstation für autonomes Pipettieren.;Kompakte Tischplattform zur Flüssigkeitshandhabung auf Basis der CO-RE II-Spitzentechnologie von Hamilton, geeignet für automatisiertes Pipettieren vom Submikroliter- bis zum 5.000-Mikroliter-Bereich für Röhrchen, Mikroplatten und Reagenzienreservoirs. Einsatzgebiete sind Genomik, PCR/qPCR-Vorbereitung, Probennormalisierung und allgemeine Hochdurchsatz-Probenvorbereitung.
+;NIMBUS-4CH;;Microlab NIMBUS Kompakter Liquid Handler;Kompakter Liquid Handler mit Luftverdrängungs-Pipettierung für präzises Pipettieren.;Kompaktes Flüssigkeitshandhabungssystem mit Luftverdrängungs-Pipettierung für hohe Messgenauigkeit, erhältlich mit 4 oder 8 unabhängigen Kanälen oder einem 96-Kanal-Pipettierkopf, mit einem Deck für 11 bis 20 ANSI/SLAS-Positionen. Wird von der VENUS-Prozesssteuerungssoftware gesteuert und lässt sich in Laborinformationsmanagementsysteme integrieren.
+;235449;;300 Mikroliter CO-RE II Weitmundspitzen, leitfähig;Leitfähige Weitmundspitzen für viskose oder partikelhaltige Flüssigkeiten.;Leitfähige Einwegspitzen mit der CO-RE II-Technologie (Compression O-Ring Expansion) von Hamilton mit weiter Öffnung zum Pipettieren viskoser Flüssigkeiten, Zellen in Medien und Flüssigkeiten mit kleinen Partikeln auf automatisierten Hamilton-Liquid-Handling-Plattformen.
+;81020;;100 Mikroliter Gastight-Spritze der 1700er-Serie;Gasdichte Mikroliterspritze für präzises Dosieren von Flüssigkeiten und Gasen.;Gasdichte Spritze aus Hamiltons 1700er-Serie mit präzisionsgefertigtem PTFE-Kolben für eine leckagefreie Abdichtung, geeignet zum Dosieren von 1 bis 500 Mikroliter Flüssigkeiten und Gasen ohne Verdunstungsverlust, mit einer Genauigkeit von plus/minus 1 Prozent.
+;79538;;PRP-X100 Anionenaustausch-HPLC-Säule, 4,1 x 100 mm, 5 Mikrometer;Polymere Anionenaustausch-HPLC-Säule für ionenchromatografische Anwendungen.;Anionenaustausch-HPLC-Säule auf Basis eines chemisch stabilen, inerten Polymerharzes, geeignet für die Arsen-Speziation sowie die Analyse organischer und anorganischer Anionen, organischer Säuren, Halogenide und Nukleotide. Kompatibel mit unterdrückter/nicht unterdrückter Leitfähigkeits-, elektrochemischer, UV- und ICP-MS-Detektion.
+;VENUS-SW;;VENUS-Software;Prozesssteuerungssoftware zur Programmierung von Hamilton-Liquid-Handling-Workflows.;Laborautomatisierungssoftware zur Programmierung automatisierter Liquid-Handling-Workflows auf den Plattformen Microlab STAR, Microlab VANTAGE und Microlab NIMBUS, mit REST-API für Drittanbieter-Integration, integrierten Power Steps für Standardprozesse und flexibler Laufzeitüberwachung.
+;10070760-1111;;VisiFerm mA Sauerstoffsensor;Optischer Sauerstoffsensor für die Prozessüberwachung in explosionsgefährdeten Bereichen.;Optischer Sauerstoffsensor, zugelassen für den Einsatz in explosionsgefährdeten Bereichen, mit 2-Leiter-4-20-mA/HART-Ausgang für GMP-Produktionsumgebungen. Teil der VisiFerm-Familie von Hamilton, reduziert die Kalibrierhäufigkeit im Vergleich zu polarografischen Sensoren.
+;238633-1473;;EasyFerm Plus PHI MS 425 pH-Sensor;Autoklavierbarer pH-Sensor für die pharmazeutische und chemische Prozessüberwachung.;pH-Sensor aus Hamiltons EasyFerm Plus-Reihe mit PHI-Glasmembran für chemische Robustheit, Phermlyte-Elektrolyt und einer verstopfungsfreien HP-Coatramic-Diaphragma, konzipiert für Biopharma- und Chemieanwendungen mit häufigen Autoklavier- und Dampfsterilisationszyklen.
+;96424-02;;300 mL Reagenzienreservoir;Selbststehendes Polypropylen-Reservoir für die automatisierte Reagenzienzugabe.;Selbststehendes Reagenzienreservoir aus biologisch inertem Polypropylen für automatisierte Pipettier-Workflows auf Hamilton-Liquid-Handling-Plattformen, minimiert das Totvolumen und ist kompatibel mit 1000-Mikroliter- und 5-mL-Pipettierkanälen.
+;35083;;Adapter für abnehmbare Kanüle (RN) auf Luer-Lock;Spritzen-Anschlussadapter zur Umrüstung von RN-Ansätzen auf Luer-Lock-Anschlüsse.;Zubehöradapter zur Umrüstung eines großen RN-Ansatzes (abnehmbare Kanüle) an Hamilton-Spritzen ab 250 Mikroliter auf einen männlichen Luer-Lock-Anschluss, zur Kompatibilität mit Luer-Anschlusskanülen und Schläuchen.

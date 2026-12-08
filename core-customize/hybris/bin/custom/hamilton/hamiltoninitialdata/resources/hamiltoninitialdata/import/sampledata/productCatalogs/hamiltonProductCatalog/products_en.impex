@@ -1,0 +1,29 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Product Localisations
+#
+# English names/summaries/descriptions for the 10 sample products defined in products.impex -
+# see that file's header comment for sourcing and catalog-tagging rationale.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+
+# Language
+$lang=en
+
+# Update allProducts with localisations
+UPDATE Product;code[unique=true];$catalogVersion;name[lang=$lang];summary[lang=$lang];description[lang=$lang]
+;STARLET-8CH;;Microlab STARlet Automated Liquid Handler;Compact automated liquid handling workstation for walk-away pipetting.;Compact benchtop liquid handling platform built on Hamilton's CO-RE II tip technology, supporting automated pipetting from sub-microliter up to 5,000 microliters across tubes, microplates, and reagent reservoirs. Used for genomics, PCR/qPCR setup, sample normalization, and general high-throughput sample preparation.
+;NIMBUS-4CH;;Microlab NIMBUS Compact Liquid Handler;Compact air-displacement liquid handler for accurate benchtop pipetting.;Compact liquid handling system using air displacement pipetting for high measurement accuracy, offered with 4 or 8 independent channels or a 96-probe head, and a deck supporting 11-20 ANSI/SLAS positions. Runs on VENUS process control software and integrates with laboratory information management systems.
+;235449;;300 Microliter CO-RE II Wide Bore Conductive Tips;Conductive wide-bore pipette tips for viscous or particle-containing liquids.;Disposable conductive tips using Hamilton's CO-RE II Compression O-Ring Expansion technology with a wide-bore orifice for pipetting viscous liquids, cells in media, and fluids containing small clots on Hamilton automated liquid handling platforms.
+;81020;;100 Microliter 1700 Series Gastight Syringe;Gastight microliter syringe for precise liquid and gas dispensing.;Gastight syringe from Hamilton's 1700 Series with a precision-machined PTFE-tipped plunger for a leak-free seal, suitable for dispensing volumes from 1 to 500 microliters of liquids and gases without evaporation loss, rated to plus/minus 1% accuracy.
+;79538;;PRP-X100 Anion Exchange HPLC Column, 4.1 x 100 mm, 5 micron;Polymeric anion exchange HPLC column for ion chromatography applications.;Anion exchange HPLC column built on a highly stable, inert polymeric resin, suitable for arsenic speciation, organic and inorganic anion analysis, organic acids, halides, and nucleotides. Compatible with suppressed/non-suppressed conductivity, electrochemical, UV, and ICP-MS detection.
+;VENUS-SW;;VENUS Software;Process control software for programming Hamilton liquid handling workflows.;Lab automation software for programming automated liquid handling workflows on Microlab STAR, Microlab VANTAGE, and Microlab NIMBUS platforms, featuring a REST API for third-party integration, built-in Power Steps for common processes, and flexible run-time monitoring.
+;10070760-1111;;VisiFerm mA Dissolved Oxygen Sensor;Optical dissolved oxygen sensor for hazardous-area process monitoring.;Optical dissolved oxygen sensor rated for use in explosive atmospheres, with a 2-wire 4-20 mA/HART output for GMP production environments. Part of Hamilton's VisiFerm family, reducing calibration frequency compared to polarographic sensors.
+;238633-1473;;EasyFerm Plus PHI MS 425 pH Sensor;Autoclavable pH sensor for pharmaceutical and chemical process monitoring.;pH sensor from Hamilton's EasyFerm Plus line, built with a PHI glass membrane for chemical robustness, Phermlyte electrolyte, and a clog-free HP Coatramic diaphragm, designed for biopharma and chemical applications with frequent autoclave and steam-in-place cycles.
+;96424-02;;300 mL Reagent Reservoir;Self-standing polypropylene reservoir for automated reagent dispensing.;Self-standing reagent reservoir made from biologically inert polypropylene, designed for automated pipetting workflows on Hamilton liquid handling platforms, minimizing dead volume and compatible with 1000 microliter and 5 mL pipetting channels.
+;35083;;Removable Needle (RN) to Luer Lock Adapter;Syringe termination adapter converting RN hubs to luer lock connections.;Syringe accessory adapter converting a large-hub removable-needle (RN) termination on Hamilton syringes of 250 microliters and larger to a male luer lock connection, for compatibility with luer-terminated needles and tubing.

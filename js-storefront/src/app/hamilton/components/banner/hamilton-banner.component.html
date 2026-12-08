@@ -1,0 +1,23 @@
+@if (data$ | async; as data) {
+  <cx-media class="banner-media" [container]="getImage(data)" [elementType]="'picture'"></cx-media>
+
+  @if (routerLink) {
+    <cx-generic-link
+      class="banner-link"
+      [url]="routerLink"
+      [target]="getTarget(data)"
+      [ariaLabel]="getLinkAriaLabel(data)"
+      [attr.title]="!data.headline ? getImageAltText(data) : null"
+    >
+    </cx-generic-link>
+  }
+
+  <div class="banner-copy">
+    @if (data.headline) {
+      <h1 class="headline" [innerHTML]="data.headline"></h1>
+    }
+    @if (data.content) {
+      <h4 class="content" [innerHTML]="data.content"></h4>
+    }
+  </div>
+}

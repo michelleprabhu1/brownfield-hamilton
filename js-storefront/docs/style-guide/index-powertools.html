@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>powertools-spa — Style Guide (SAP Composable Storefront)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+
+    /* ==========================================================================
+       DESIGN TOKENS — Spartacus Santorini Updated Theme
+       Source: node_modules/@spartacus/styles/scss/theme/santorini-updated/_variables.scss
+       Activated by: $useLatestStyles: true  (src/styles-config.scss)
+       Base store: powertools-spa (B2B)
+       ========================================================================== */
+    :root {
+      /* --- Brand / Theme Colors (Spartacus $theme-colors) --- */
+      --color-primary:          #055f9f;
+      --color-primary-accent:   #0f4880;
+      --color-secondary:        #556b82;
+
+      /* --- Status Colors --- */
+      --color-success:          #256f3a;
+      --color-success-accent:   #f0fbe4;
+      --color-danger:           #aa0808;
+      --color-danger-accent:    #fff1f1;
+      --color-warning:          #b44f00;
+      --color-warning-accent:   #fff5df;
+      --color-info:             #0064d8;
+      --color-info-accent:      #deeffe;
+
+      /* --- Neutral / Surface Colors --- */
+      --color-light:            #f1f1f1;
+      --color-medium:           #d3d6db;
+      --color-dark:             #77818b;
+      --color-background:       #f4f4f4;
+      --color-background-dark:  #212738;
+      --color-inverse:          #ffffff;
+      --color-text:             #14293a;
+      --color-transparent:      transparent;
+
+      /* --- Focus / Interactive --- */
+      --color-visual-focus:     #1f3a93;
+      --color-background-focus: rgba(80, 176, 244, 0.1);
+      --color-border-focus:     rgba(166, 204, 232, 0.6);
+
+      /* --- Bootstrap 4 Gray Scale (used by Spartacus) --- */
+      --gray-100: #f8f9fa;
+      --gray-200: #e9ecef;
+      --gray-300: #dee2e6;
+      --gray-400: #ced4da;
+      --gray-500: #adb5bd;
+      --gray-600: #6c757d;
+      --gray-700: #495057;
+      --gray-800: #343a40;
+      --gray-900: #212529;
+
+      /* --- Typography --- */
+      --font-family-sans-serif: 'Open Sans', -apple-system, BlinkMacSystemFont,
+                                'Segoe UI', 'Roboto', 'Helvetica Neue', Arial,
+                                sans-serif;
+      --font-size-base:   1rem;        /* 16px */
+      --h1-font-size:     2rem;        /* 32px */
+      --h2-font-size:     1.5rem;      /* 24px */
+      --h3-font-size:     1.375rem;    /* 22px */
+      --h4-font-size:     1rem;        /* 16px */
+      --small-font-size:  0.875rem;    /* 14px */
+
+      --font-weight-light:   300;
+      --font-weight-normal:  400;
+      --font-weight-semi:    600;
+      --font-weight-bold:    700;
+
+      --line-height-base:     1.6;
+      --headings-line-height: 1.2222;
+      --paragraph-margin:     1.5rem;
+
+      /* --- Spacing (Bootstrap 4 spacer = 1rem) --- */
+      --spacer:    1rem;
+      --space-1:   0.25rem;   /*  4px */
+      --space-2:   0.5rem;    /*  8px */
+      --space-3:   1rem;      /* 16px */
+      --space-4:   1.5rem;    /* 24px */
+      --space-5:   3rem;      /* 48px */
+
+      /* --- Grid --- */
+      --grid-columns:     12;
+      --grid-gutter:      30px;
+      --breakpoint-sm:    576px;
+      --breakpoint-md:    768px;
+      --breakpoint-lg:    992px;
+      --breakpoint-xl:    1200px;
+
+      /* --- Border & Radius --- */
+      --border-radius:    0.25rem;
+      --border-radius-lg: 0.3rem;
+      --border-radius-sm: 0.2rem;
+      --border-color:     var(--color-light);
+
+      /* --- Buttons --- */
+      --btn-padding-y:    14px;
+      --btn-padding-x:    1.5rem;
+      --btn-font-size:    var(--font-size-base);
+      --btn-border-radius: var(--border-radius);
+
+      /* --- Inputs --- */
+      --input-height:       48px;
+      --input-padding-y:    0.6875rem;
+      --input-padding-x:    0.75rem;
+      --input-border-color: var(--color-light);
+      --input-focus-border: var(--color-dark);
+      --input-focus-bg:     var(--color-background);
+      --label-margin-bottom: 0.375rem;
+
+      /* --- Alert --- */
+      --alert-padding-y:      20px;
+      --alert-padding-x:      20px;
+      --alert-border-radius:  0;
+
+      /* --- Spartacus Feature Flags --- */
+      /* $useLatestStyles: true       → Santorini Updated theme active  */
+      /* $spinWhileLoading: true      → spinner overlay on lazy loads   */
+      /* $spinWhileWaiting: true      → spinner on async operations     */
+      /* $zoomThumbOnHover: true      → product image zoom on PDP       */
+      /* $overlayWhileLoading: true   → ghost loading overlay           */
+      /* $useTabsOnPDP: true          → tabs on product detail page     */
+      /* $useAccordionOnly: true      → accordion-only facets on mobile */
+    }
+
+    /* ==========================================================================
+       STYLE GUIDE SHELL
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family-sans-serif);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-base);
+      color: var(--color-text);
+      background-color: var(--color-background);
+    }
+
+    /* Sidebar */
+    .sg-sidebar {
+      position: fixed; top: 0; left: 0;
+      width: 240px; height: 100vh;
+      background: var(--color-background-dark);
+      overflow-y: auto;
+      padding: 1.5rem 0;
+      z-index: 30;
+    }
+    .sg-sidebar-logo {
+      padding: 0 1.5rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 1rem;
+    }
+    .sg-sidebar-logo h2 {
+      color: var(--color-primary);
+      font-size: 1.125rem;
+      font-weight: var(--font-weight-bold);
+      line-height: 1.2;
+    }
+    .sg-sidebar-logo p { color: rgba(255,255,255,0.45); font-size: 0.8125rem; margin-top: 0.25rem; }
+    .sg-sidebar nav a {
+      display: block; padding: 0.375rem 1.5rem;
+      color: rgba(255,255,255,0.65);
+      text-decoration: none; font-size: 0.8125rem;
+      font-weight: var(--font-weight-semi);
+      transition: all 150ms linear;
+      border-left: 3px solid transparent;
+    }
+    .sg-sidebar nav a:hover,
+    .sg-sidebar nav a.active {
+      color: #fff; border-left-color: var(--color-primary);
+      background: rgba(5, 95, 159, 0.12);
+    }
+    .sg-sidebar-group {
+      padding: 1rem 1.5rem 0.25rem;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    /* Main */
+    .sg-main { margin-left: 240px; padding: 2rem 2.5rem; }
+
+    /* Section */
+    .sg-section { margin-bottom: 4rem; scroll-margin-top: 2rem; }
+    .sg-section-title {
+      font-size: var(--h2-font-size);
+      font-weight: var(--font-weight-semi);
+      color: var(--color-text);
+      border-bottom: 3px solid var(--color-primary);
+      padding-bottom: 0.625rem;
+      margin-bottom: 2rem;
+    }
+    .sg-sub { font-size: 1.0625rem; font-weight: var(--font-weight-semi); color: var(--color-text); margin: 1.5rem 0 0.75rem; }
+
+    /* Hero */
+    .sg-hero {
+      background: var(--color-background-dark);
+      border-radius: var(--border-radius);
+      padding: 2.5rem 3rem; margin-bottom: 3rem;
+    }
+    .sg-hero h1 { font-size: var(--h1-font-size); font-weight: var(--font-weight-bold); color: #fff; line-height: var(--headings-line-height); }
+    .sg-hero h1 span { color: var(--color-primary); }
+    .sg-hero p { margin-top: 0.75rem; color: rgba(255,255,255,0.6); font-size: 1.0625rem; margin-bottom: 0; }
+    .sg-meta-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    .sg-meta-tag {
+      background: rgba(5, 95, 159, 0.2); border: 1px solid var(--color-primary);
+      color: #6ab0e3; border-radius: 9999px;
+      padding: 0.2rem 0.75rem; font-size: 0.8125rem; font-weight: var(--font-weight-semi);
+    }
+
+    /* Specimen box */
+    .sg-specimen {
+      background: var(--color-inverse);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--border-radius);
+      padding: 1.5rem; margin-bottom: 0.75rem;
+    }
+    .sg-specimen--gray { background: var(--color-light); }
+    .sg-specimen--dark { background: var(--color-background-dark); }
+
+    /* Token label */
+    .sg-token { font-family: 'Courier New', monospace; font-size: 0.8125rem; color: var(--gray-600); margin-top: 0.375rem; }
+    .sg-token-val { color: var(--gray-400); }
+
+    /* ==========================================================================
+       COLOR SWATCHES
+       ========================================================================== */
+    .sg-color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+    .sg-swatch { border-radius: var(--border-radius); overflow: hidden; border: 1px solid var(--gray-200); }
+    .sg-swatch__block { height: 72px; }
+    .sg-swatch__info { background: var(--color-inverse); padding: 0.5rem 0.625rem; }
+    .sg-swatch__name { font-size: 0.8125rem; font-weight: var(--font-weight-semi); color: var(--color-text); }
+    .sg-swatch__var  { font-family: monospace; font-size: 0.75rem; color: var(--gray-600); }
+    .sg-swatch__hex  { font-family: monospace; font-size: 0.75rem; color: var(--gray-400); }
+
+    /* ==========================================================================
+       TYPOGRAPHY
+       ========================================================================== */
+    .sg-type-row {
+      display: flex; align-items: baseline; gap: 1.5rem;
+      padding: 0.875rem 0; border-bottom: 1px solid var(--gray-200);
+    }
+    .sg-type-row:last-child { border-bottom: none; }
+    .sg-type-meta { min-width: 210px; font-family: monospace; font-size: 0.75rem; color: var(--gray-600); flex-shrink: 0; }
+
+    /* ==========================================================================
+       SPACING SCALE
+       ========================================================================== */
+    .sg-space-row {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.5rem 0; border-bottom: 1px solid var(--gray-200);
+    }
+    .sg-space-row:last-child { border-bottom: none; }
+    .sg-space-bar { background: var(--color-primary); height: 14px; border-radius: 2px; flex-shrink: 0; }
+    .sg-space-meta { font-family: monospace; font-size: 0.75rem; color: var(--gray-600); min-width: 180px; }
+
+    /* ==========================================================================
+       RADIUS SHOWCASE
+       ========================================================================== */
+    .sg-radius-row { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-end; }
+    .sg-radius-item { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .sg-radius-box { width: 56px; height: 56px; background: var(--color-primary); }
+
+    /* ==========================================================================
+       SPARTACUS COMPONENT SHOWCASE
+       These styles mirror what Spartacus Santorini Updated renders
+       ========================================================================== */
+
+    /* --- Buttons (Spartacus/Bootstrap 4) --- */
+    .btn {
+      display: inline-block; font-family: var(--font-family-sans-serif);
+      font-weight: var(--font-weight-normal); text-align: center;
+      vertical-align: middle; cursor: pointer; user-select: none;
+      border: 1px solid transparent;
+      padding: var(--btn-padding-y) var(--btn-padding-x);
+      font-size: var(--btn-font-size); line-height: var(--line-height-base);
+      border-radius: var(--btn-border-radius);
+      transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out,
+                  border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+      text-decoration: none;
+    }
+    .btn:focus, .btn:focus-visible {
+      outline: 2px solid var(--color-visual-focus);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--color-background-focus);
+    }
+
+    .btn-primary   { background: var(--color-primary);  color: #fff; border-color: var(--color-primary); }
+    .btn-primary:hover { background: var(--color-primary-accent); border-color: var(--color-primary-accent); color: #fff; }
+
+    .btn-secondary { background: var(--color-secondary); color: #fff; border-color: var(--color-secondary); }
+    .btn-secondary:hover { background: #445669; border-color: #445669; color: #fff; }
+
+    .btn-outline-primary { background: transparent; color: var(--color-primary); border-color: var(--color-primary); }
+    .btn-outline-primary:hover { background: var(--color-primary); color: #fff; }
+
+    .btn-success { background: var(--color-success); color: #fff; border-color: var(--color-success); }
+    .btn-success:hover { background: #1b5229; border-color: #1b5229; }
+
+    .btn-danger  { background: var(--color-danger);  color: #fff; border-color: var(--color-danger); }
+    .btn-danger:hover  { background: #800606; border-color: #800606; }
+
+    .btn-warning { background: var(--color-warning); color: #fff; border-color: var(--color-warning); }
+    .btn-warning:hover { background: #8a3c00; border-color: #8a3c00; }
+
+    .btn-link { background: transparent; color: var(--color-primary); border-color: transparent; text-decoration: underline; padding-left: 0; padding-right: 0; }
+    .btn-link:hover { color: var(--color-primary-accent); }
+
+    .btn:disabled { opacity: 0.65; pointer-events: none; cursor: not-allowed; }
+
+    .btn-sm { padding: 0.5rem 0.75rem; font-size: var(--small-font-size); border-radius: var(--border-radius-sm); }
+    .btn-lg { padding: 1.125rem 2rem;  font-size: 1.125rem;              border-radius: var(--border-radius-lg); }
+
+    .btn-group-demo { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+
+    /* --- Forms (Bootstrap 4 / Spartacus Santorini) --- */
+    .form-group  { margin-bottom: 1.5rem; }
+    .form-label  { display: block; font-weight: var(--font-weight-semi); color: var(--color-text); margin-bottom: var(--label-margin-bottom); }
+    .form-control {
+      display: block; width: 100%;
+      height: var(--input-height);
+      padding: var(--input-padding-y) var(--input-padding-x);
+      font-family: var(--font-family-sans-serif);
+      font-size: var(--font-size-base); font-weight: var(--font-weight-normal);
+      line-height: var(--line-height-base); color: var(--color-text);
+      background: #fff; border: 1px solid var(--color-light);
+      border-radius: var(--border-radius); outline: none;
+      transition: border-color 0.15s ease-in-out;
+    }
+    .form-control::placeholder { color: rgba(20,41,58,0.4); }
+    .form-control:focus {
+      border-color: var(--color-dark);
+      background: var(--color-background);
+      box-shadow: 0 0 0 3px var(--color-background-focus),
+                  0 0 0 4px var(--color-border-focus);
+    }
+    .form-control:disabled { background: var(--color-light); cursor: not-allowed; opacity: 0.7; }
+    .form-control.is-invalid { border-color: var(--color-danger); }
+    .form-control.is-valid   { border-color: var(--color-success); }
+    textarea.form-control    { height: auto; }
+
+    .invalid-feedback { display: block; font-size: var(--small-font-size); color: var(--color-danger); margin-top: 0.25rem; }
+    .valid-feedback   { display: block; font-size: var(--small-font-size); color: var(--color-success); margin-top: 0.25rem; }
+    .form-text        { font-size: var(--small-font-size); color: var(--gray-600); margin-top: 0.25rem; }
+
+    /* Custom checkbox */
+    .form-check { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 0.5rem; cursor: pointer; }
+    .form-check-input {
+      width: 16px; height: 16px; flex-shrink: 0;
+      border: 2px solid var(--color-medium);
+      border-radius: 2px; appearance: none;
+      background: #fff; cursor: pointer; position: relative;
+    }
+    .form-check-input:checked {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+    .form-check-input:checked::after {
+      content: '';
+      position: absolute; top: 1px; left: 4px;
+      width: 5px; height: 8px;
+      border: 2px solid #fff; border-top: none; border-left: none;
+      transform: rotate(45deg);
+    }
+    .form-check-label { font-size: var(--font-size-base); cursor: pointer; }
+
+    /* --- Cards (cx-card + Bootstrap .card) --- */
+    .card {
+      background: var(--color-inverse);
+      border: 1px solid rgba(0,0,0,0.125);
+      border-radius: var(--border-radius);
+      margin-bottom: 1.5rem;
+    }
+    .card-body { padding: 1.25rem; }
+    .card-title { font-size: var(--font-size-base); font-weight: var(--font-weight-semi); color: var(--color-text); margin-bottom: 0.75rem; }
+    .card-text  { color: var(--gray-600); line-height: var(--line-height-base); }
+    .card-footer {
+      padding: 0.75rem 1.25rem;
+      background: rgba(0,0,0,0.03);
+      border-top: 1px solid rgba(0,0,0,0.125);
+      display: flex; gap: 0.5rem; justify-content: flex-end;
+    }
+    .card-header {
+      padding: 0.75rem 1.25rem;
+      background: var(--color-background);
+      border-bottom: 1px solid rgba(0,0,0,0.125);
+      font-weight: var(--font-weight-semi); color: var(--color-text);
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+
+    /* --- Alerts (Spartacus global-message + Bootstrap .alert) --- */
+    .alert {
+      border: 1px solid transparent;
+      border-radius: var(--alert-border-radius);
+      padding: var(--alert-padding-y) var(--alert-padding-x);
+      margin-bottom: 1rem;
+      display: flex; align-items: flex-start; gap: 0.75rem;
+    }
+    .alert-body .alert-title { font-weight: var(--font-weight-semi); margin-bottom: 0.25rem; font-size: var(--font-size-base); }
+    .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+
+    .alert-success { background: var(--color-success-accent); border-color: var(--color-success); color: var(--color-success); }
+    .alert-danger  { background: var(--color-danger-accent);  border-color: var(--color-danger);  color: var(--color-danger);  }
+    .alert-warning { background: var(--color-warning-accent); border-color: var(--color-warning); color: var(--color-warning); }
+    .alert-info    { background: var(--color-info-accent);    border-color: var(--color-info);    color: var(--color-info);    }
+
+    /* --- Badges (Bootstrap 4) --- */
+    .badge {
+      display: inline-block; padding: 0.25em 0.6em;
+      font-size: 0.8125rem; font-weight: var(--font-weight-bold);
+      line-height: 1; text-align: center; white-space: nowrap;
+      vertical-align: baseline; border-radius: 0.25rem;
+    }
+    .badge-primary   { background: var(--color-primary);  color: #fff; }
+    .badge-secondary { background: var(--color-secondary); color: #fff; }
+    .badge-success   { background: var(--color-success);  color: #fff; }
+    .badge-danger    { background: var(--color-danger);   color: #fff; }
+    .badge-warning   { background: var(--color-warning);  color: #fff; }
+    .badge-info      { background: var(--color-info);     color: #fff; }
+    .badge-light     { background: var(--color-light);    color: var(--color-text); }
+    .badge-dark      { background: var(--color-background-dark); color: #fff; }
+    .badge-pill      { border-radius: 9999px; padding-left: 0.6em; padding-right: 0.6em; }
+    .badge-row       { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* --- Navigation (cx-navigation, cx-hamburger-menu) --- */
+    .nav-demo {
+      background: var(--color-background-dark);
+      padding: 0 1.5rem; display: flex; align-items: center;
+      border-radius: var(--border-radius);
+    }
+    .nav-brand {
+      color: #fff; font-weight: var(--font-weight-bold);
+      font-size: 1.125rem; padding: 1rem 0; margin-right: auto;
+      text-decoration: none;
+    }
+    .nav-brand span { color: var(--color-primary); }
+    .nav-demo a.nav-link {
+      color: rgba(255,255,255,0.75); font-size: 0.9375rem;
+      font-weight: var(--font-weight-semi);
+      padding: 1rem 0.875rem; text-decoration: none;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-demo a.nav-link:hover { color: #fff; border-bottom-color: var(--color-primary); }
+    .nav-demo a.nav-link.active { color: #fff; border-bottom-color: var(--color-primary); }
+
+    /* Breadcrumb */
+    .breadcrumb { display: flex; flex-wrap: wrap; padding: 0.5rem 0; list-style: none; margin-bottom: 1rem; }
+    .breadcrumb-item + .breadcrumb-item::before { content: '/'; padding: 0 0.5rem; color: var(--gray-500); }
+    .breadcrumb-item a { color: var(--color-primary); text-decoration: none; }
+    .breadcrumb-item a:hover { text-decoration: underline; }
+    .breadcrumb-item.active { color: var(--gray-600); }
+
+    /* --- Table (Spartacus cx-table) --- */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--gray-200); border-radius: var(--border-radius); }
+    .cx-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-base); }
+    .cx-table thead { background: var(--color-background); border-bottom: 2px solid var(--gray-300); }
+    .cx-table th { padding: 0.875rem 1rem; text-align: left; font-weight: var(--font-weight-semi); color: var(--color-text); }
+    .cx-table td { padding: 0.875rem 1rem; border-bottom: 1px solid var(--gray-200); color: var(--color-text); }
+    .cx-table tbody tr:last-child td { border-bottom: none; }
+    .cx-table tbody tr:hover td { background: var(--color-background); }
+
+    /* --- Pagination (cx-pagination) --- */
+    .pagination { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+    .page-link {
+      display: flex; align-items: center; justify-content: center;
+      min-width: 38px; height: 38px; padding: 0 0.5rem;
+      color: var(--color-primary);
+      background: var(--color-inverse);
+      border: 1px solid var(--gray-300);
+      border-radius: var(--border-radius);
+      font-size: var(--small-font-size); font-weight: var(--font-weight-semi);
+      text-decoration: none; transition: all 0.15s;
+    }
+    .page-link:hover { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+    .page-item.active .page-link { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+    .page-item.disabled .page-link { color: var(--gray-400); cursor: not-allowed; pointer-events: none; }
+
+    /* --- Modal (cx-modal, Bootstrap .modal) --- */
+    .modal-preview {
+      background: rgba(33, 39, 56, 0.5);
+      border-radius: var(--border-radius);
+      padding: 2rem; display: flex; justify-content: center;
+    }
+    .modal-box { background: #fff; border-radius: var(--border-radius); box-shadow: 0 10px 40px rgba(0,0,0,0.2); width: 100%; max-width: 500px; }
+    .modal-header {
+      padding: 1rem 1.25rem; display: flex; align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .modal-title { font-size: var(--h3-font-size); font-weight: var(--font-weight-semi); color: var(--color-text); }
+    .modal-close { background: none; border: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--gray-500); }
+    .modal-body  { padding: 1.25rem; color: var(--color-text); line-height: var(--line-height-base); }
+    .modal-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 0.5rem;
+    }
+
+    /* --- Dropdown --- */
+    .dropdown-menu-demo {
+      background: #fff; border: 1px solid rgba(0,0,0,0.15);
+      border-radius: var(--border-radius);
+      box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.175);
+      min-width: 200px; overflow: hidden;
+    }
+    .dropdown-item {
+      display: block; padding: 0.625rem 1.25rem;
+      color: var(--color-text); font-size: var(--font-size-base);
+      text-decoration: none; transition: background 0.15s;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--color-background); color: var(--color-primary); }
+    .dropdown-item.active { background: var(--color-primary); color: #fff; }
+    .dropdown-divider { border-top: 1px solid var(--gray-200); margin: 0.25rem 0; }
+
+    /* --- Spinner (cx-spinner) --- */
+    .cx-spinner {
+      display: inline-block; border-radius: 50%;
+      border-style: solid; border-color: var(--color-medium);
+      border-right-color: var(--color-primary);
+      animation: spin 0.75s linear infinite;
+    }
+    .cx-spinner-sm { width: 18px; height: 18px; border-width: 2px; }
+    .cx-spinner-md { width: 32px; height: 32px; border-width: 3px; }
+    .cx-spinner-lg { width: 48px; height: 48px; border-width: 4px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Overlay (Spartacus ghost/overlay) */
+    .cx-ghost-row { display: flex; gap: 1rem; margin-bottom: 0.75rem; }
+    .cx-ghost-cell { height: 20px; border-radius: 3px; background: linear-gradient(90deg, var(--color-light) 25%, var(--gray-200) 50%, var(--color-light) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* --- Global Message (cx-global-message) --- */
+    .global-message {
+      padding: 1rem 1.5rem; margin-bottom: 0;
+      font-size: var(--font-size-base); font-weight: var(--font-weight-semi);
+      border: none; border-left: 4px solid;
+    }
+    .global-message--success { background: var(--color-success-accent); border-color: var(--color-success); color: var(--color-success); }
+    .global-message--error   { background: var(--color-danger-accent);  border-color: var(--color-danger);  color: var(--color-danger);  }
+    .global-message--info    { background: var(--color-info-accent);    border-color: var(--color-info);    color: var(--color-info);    }
+    .global-message--warning { background: var(--color-warning-accent); border-color: var(--color-warning); color: var(--color-warning); }
+
+    /* Focus ring (Spartacus $visual-focus) */
+    .focus-demo:focus, .focus-demo:focus-visible {
+      outline: 2px solid var(--color-visual-focus);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--color-background-focus);
+    }
+
+    /* Token table */
+    .token-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .token-table th { background: var(--color-background); padding: 0.5rem 0.75rem; text-align: left; font-weight: var(--font-weight-semi); color: var(--color-text); border-bottom: 2px solid var(--gray-300); }
+    .token-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--gray-200); font-family: monospace; }
+    .token-table td:first-child { color: var(--color-primary); }
+    .token-table td:last-child  { color: var(--gray-600); font-family: var(--font-family-sans-serif); }
+
+    /* Utils */
+    .flex-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-start; }
+    .flex-center { display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .mt-4 { margin-top: 1.5rem; }
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .sg-sidebar { width: 200px; }
+      .sg-main { margin-left: 200px; padding: 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .sg-sidebar { display: none; }
+      .sg-main { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sg-sidebar">
+    <div class="sg-sidebar-logo">
+      <h2>powertools-spa</h2>
+      <p>SAP Composable Storefront<br>Style Guide</p>
+    </div>
+    <nav>
+      <p class="sg-sidebar-group">Foundation</p>
+      <a href="#colors">Colors</a>
+      <a href="#typography">Typography</a>
+      <a href="#spacing">Spacing</a>
+      <a href="#borders">Borders &amp; Radius</a>
+      <a href="#grid">Grid &amp; Breakpoints</a>
+      <a href="#focus">Focus States</a>
+      <a href="#flags">Feature Flags</a>
+
+      <p class="sg-sidebar-group">Components</p>
+      <a href="#buttons">Buttons</a>
+      <a href="#forms">Forms</a>
+      <a href="#cards">Cards</a>
+      <a href="#alerts">Alerts &amp; Messages</a>
+      <a href="#badges">Badges</a>
+      <a href="#navigation">Navigation</a>
+      <a href="#breadcrumb">Breadcrumb</a>
+      <a href="#tables">Tables</a>
+      <a href="#pagination">Pagination</a>
+      <a href="#modals">Modals</a>
+      <a href="#dropdowns">Dropdowns</a>
+      <a href="#spinners">Spinners</a>
+      <a href="#ghost">Ghost / Loading</a>
+
+      <p class="sg-sidebar-group">Reference</p>
+      <a href="#files">File Map</a>
+      <a href="#howto">Using as Template</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="sg-main">
+
+    <!-- HERO -->
+    <div class="sg-hero">
+      <h1><span>powertools-spa</span> — Style Guide</h1>
+      <p>Visual reference for the SAP Composable Storefront (Spartacus) application. Reflects the <strong>Santorini Updated</strong> theme activated by <code>$useLatestStyles: true</code>. Use this as a template when creating new base-store themes.</p>
+      <div class="sg-meta-row">
+        <span class="sg-meta-tag">Base Store: powertools-spa</span>
+        <span class="sg-meta-tag">Channel: B2B</span>
+        <span class="sg-meta-tag">Theme: Santorini Updated</span>
+        <span class="sg-meta-tag">Languages: en (USD) · ca (CAD)</span>
+        <span class="sg-meta-tag">$useLatestStyles: true</span>
+      </div>
+    </div>
+
+    <!-- ===== COLORS ===== -->
+    <section class="sg-section" id="colors">
+      <h2 class="sg-section-title">Colors</h2>
+
+      <h3 class="sg-sub">Brand &amp; Primary</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#055f9f;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Primary</div><div class="sg-swatch__var">$primary</div><div class="sg-swatch__hex">#055f9f</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#0f4880;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Primary Accent</div><div class="sg-swatch__var">$primary-accent</div><div class="sg-swatch__hex">#0f4880</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#556b82;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Secondary</div><div class="sg-swatch__var">$secondary</div><div class="sg-swatch__hex">#556b82</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#1f3a93;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Visual Focus</div><div class="sg-swatch__var">$visual-focus</div><div class="sg-swatch__hex">#1f3a93</div></div></div>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">Status Colors</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#256f3a;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Success</div><div class="sg-swatch__var">$success</div><div class="sg-swatch__hex">#256f3a</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#f0fbe4;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Success Accent</div><div class="sg-swatch__var">$success-accent</div><div class="sg-swatch__hex">#f0fbe4</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#aa0808;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Danger</div><div class="sg-swatch__var">$danger</div><div class="sg-swatch__hex">#aa0808</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#fff1f1;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Danger Accent</div><div class="sg-swatch__var">$danger-accent</div><div class="sg-swatch__hex">#fff1f1</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#b44f00;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Warning</div><div class="sg-swatch__var">$warning</div><div class="sg-swatch__hex">#b44f00</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#fff5df;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Warning Accent</div><div class="sg-swatch__var">$warning-accent</div><div class="sg-swatch__hex">#fff5df</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#0064d8;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Info</div><div class="sg-swatch__var">$info</div><div class="sg-swatch__hex">#0064d8</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#deeffe;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Info Accent</div><div class="sg-swatch__var">$info-accent</div><div class="sg-swatch__hex">#deeffe</div></div></div>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">Surface / Neutral</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#ffffff; border-bottom:1px solid #eee;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Inverse (White)</div><div class="sg-swatch__var">$inverse</div><div class="sg-swatch__hex">#ffffff</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#f4f4f4;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Background</div><div class="sg-swatch__var">$background</div><div class="sg-swatch__hex">#f4f4f4</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#f1f1f1;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Light</div><div class="sg-swatch__var">$light</div><div class="sg-swatch__hex">#f1f1f1</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#d3d6db;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Medium</div><div class="sg-swatch__var">$medium</div><div class="sg-swatch__hex">#d3d6db</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#77818b;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Dark</div><div class="sg-swatch__var">$dark</div><div class="sg-swatch__hex">#77818b</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#14293a;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Text</div><div class="sg-swatch__var">$text</div><div class="sg-swatch__hex">#14293a</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#212738;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Background Dark</div><div class="sg-swatch__var">$background-dark</div><div class="sg-swatch__hex">#212738</div></div></div>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">Bootstrap 4 Gray Scale</h3>
+      <div class="sg-specimen">
+        <div class="sg-color-grid">
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#f8f9fa;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 100</div><div class="sg-swatch__hex">#f8f9fa</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#e9ecef;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 200</div><div class="sg-swatch__hex">#e9ecef</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#dee2e6;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 300</div><div class="sg-swatch__hex">#dee2e6</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#ced4da;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 400</div><div class="sg-swatch__hex">#ced4da</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#adb5bd;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 500</div><div class="sg-swatch__hex">#adb5bd</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#6c757d;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 600</div><div class="sg-swatch__hex">#6c757d</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#495057;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 700</div><div class="sg-swatch__hex">#495057</div></div></div>
+          <div class="sg-swatch"><div class="sg-swatch__block" style="background:#343a40;"></div><div class="sg-swatch__info"><div class="sg-swatch__name">Gray 800</div><div class="sg-swatch__hex">#343a40</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TYPOGRAPHY ===== -->
+    <section class="sg-section" id="typography">
+      <h2 class="sg-section-title">Typography</h2>
+      <div class="sg-specimen">
+        <p class="sg-token" style="margin-bottom:1rem;">Font: Open Sans · Loaded from Google Fonts · Weights: 300, 400, 600, 700<br>$font-family-sans-serif (santorini-updated/_variables.scss)</p>
+        <div class="sg-type-row">
+          <div class="sg-type-meta">$h1-font-size · 2rem · 32px<br>weight: semi (600)</div>
+          <span style="font-size:2rem; font-weight:600; line-height:1.222; color:#14293a;">Heading 1 — Page Title</span>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-meta">$h2-font-size · 1.5rem · 24px<br>weight: semi (600)</div>
+          <span style="font-size:1.5rem; font-weight:600; line-height:1.222; color:#14293a;">Heading 2 — Section Title</span>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-meta">$h3-font-size · 1.375rem · 22px<br>weight: semi (600)</div>
+          <span style="font-size:1.375rem; font-weight:600; line-height:1.222; color:#14293a;">Heading 3 — Sub-Section</span>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-meta">$h4-font-size · 1rem · 16px<br>weight: semi (600)</div>
+          <span style="font-size:1rem; font-weight:600; color:#14293a;">Heading 4 — Component Title</span>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-meta">$font-size-base · 1rem · 16px<br>weight: normal (400)</div>
+          <span style="font-size:1rem; font-weight:400; line-height:1.6; color:#14293a;">Body Text — Default paragraph. Line height 1.6 ($line-height-base). Paragraph margin-bottom 1.5rem.</span>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-meta">$small-font-size · 0.875rem · 14px<br>weight: semi (600)</div>
+          <span style="font-size:0.875rem; font-weight:600; color:#14293a;">Small / Label Text — captions, form hints</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SPACING ===== -->
+    <section class="sg-section" id="spacing">
+      <h2 class="sg-section-title">Spacing</h2>
+      <p style="color:var(--gray-600); margin-bottom:1.25rem; font-size:0.9375rem;">Bootstrap 4 spacer = 1rem (16px). Utility classes: <code>m-1</code>…<code>m-5</code>, <code>p-1</code>…<code>p-5</code>.</p>
+      <div class="sg-specimen">
+        <div class="sg-space-row"><div class="sg-space-meta">$spacer * 0.25 = 0.25rem / 4px</div><div class="sg-space-bar" style="width:4px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$spacer * 0.5  = 0.5rem  / 8px</div><div class="sg-space-bar" style="width:8px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$spacer * 1    = 1rem    / 16px (m-3, p-3)</div><div class="sg-space-bar" style="width:16px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$spacer * 1.5  = 1.5rem  / 24px (m-4, p-4)</div><div class="sg-space-bar" style="width:24px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$spacer * 3    = 3rem    / 48px (m-5, p-5)</div><div class="sg-space-bar" style="width:48px;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$grid-gutter-width = 30px</div><div class="sg-space-bar" style="width:30px; background:#556b82;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$paragraph-margin-bottom = 1.5rem</div><div class="sg-space-bar" style="width:24px; background:#aa0808;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$label-margin-bottom = 0.375rem</div><div class="sg-space-bar" style="width:6px; background:#256f3a;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$alert-padding-y = 20px</div><div class="sg-space-bar" style="width:20px; background:#b44f00;"></div></div>
+        <div class="sg-space-row"><div class="sg-space-meta">$btn-padding-y = 14px (input height 48px)</div><div class="sg-space-bar" style="width:14px; background:#0064d8;"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== BORDERS & RADIUS ===== -->
+    <section class="sg-section" id="borders">
+      <h2 class="sg-section-title">Borders &amp; Border Radius</h2>
+      <div class="sg-specimen">
+        <div class="sg-radius-row">
+          <div class="sg-radius-item">
+            <div class="sg-radius-box" style="border-radius:0;"></div>
+            <div class="sg-token">Alerts<br>$alert-border-radius: 0</div>
+          </div>
+          <div class="sg-radius-item">
+            <div class="sg-radius-box" style="border-radius:0.2rem;"></div>
+            <div class="sg-token">$border-radius-sm<br>0.2rem</div>
+          </div>
+          <div class="sg-radius-item">
+            <div class="sg-radius-box" style="border-radius:0.25rem;"></div>
+            <div class="sg-token">$border-radius<br>0.25rem (default)</div>
+          </div>
+          <div class="sg-radius-item">
+            <div class="sg-radius-box" style="border-radius:0.3rem;"></div>
+            <div class="sg-token">$border-radius-lg<br>0.3rem</div>
+          </div>
+          <div class="sg-radius-item">
+            <div class="sg-radius-box" style="border-radius:9999px; width:80px; height:36px;"></div>
+            <div class="sg-token">Pill / Badge<br>9999px</div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <table class="token-table">
+            <thead><tr><th>Variable</th><th>Value</th><th>Used on</th></tr></thead>
+            <tbody>
+              <tr><td>$border-radius</td><td>0.25rem (4px)</td><td>Buttons, inputs, cards (default)</td></tr>
+              <tr><td>$border-radius-sm</td><td>0.2rem</td><td>Small buttons, badges</td></tr>
+              <tr><td>$border-radius-lg</td><td>0.3rem</td><td>Large modals</td></tr>
+              <tr><td>$alert-border-radius</td><td>0</td><td>Alert / global message bars</td></tr>
+              <tr><td>$input-border-color</td><td>$light (#f1f1f1)</td><td>Text inputs, selects</td></tr>
+              <tr><td>$input-focus-border-color</td><td>$dark (#77818b)</td><td>Focused inputs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GRID ===== -->
+    <section class="sg-section" id="grid">
+      <h2 class="sg-section-title">Grid &amp; Breakpoints</h2>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Token</th><th>Value</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>$grid-columns</td><td>12</td><td>Bootstrap 4 12-column grid</td></tr>
+            <tr><td>$grid-gutter-width</td><td>30px</td><td>Overridden from Bootstrap default (30px)</td></tr>
+            <tr><td>xs breakpoint</td><td>&lt; 576px</td><td>Mobile-first default</td></tr>
+            <tr><td>sm breakpoint</td><td>≥ 576px</td><td>col-sm-*</td></tr>
+            <tr><td>md breakpoint</td><td>≥ 768px</td><td>col-md-* (tablet)</td></tr>
+            <tr><td>lg breakpoint</td><td>≥ 992px</td><td>col-lg-* (desktop)</td></tr>
+            <tr><td>xl breakpoint</td><td>≥ 1200px</td><td>col-xl-* (wide)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== FOCUS ===== -->
+    <section class="sg-section" id="focus">
+      <h2 class="sg-section-title">Focus States</h2>
+      <p style="color:var(--gray-600); margin-bottom:1rem; font-size:0.9375rem;">Tab through elements below to see Spartacus focus ring.</p>
+      <div class="sg-specimen">
+        <div class="flex-row">
+          <button class="btn btn-primary focus-demo">Tab to me</button>
+          <input class="form-control focus-demo" type="text" placeholder="Tab to me" style="width:200px;" />
+          <a href="#focus" class="btn btn-outline-primary focus-demo" style="text-decoration:none;">Tab to link</a>
+        </div>
+        <div class="mt-3">
+          <table class="token-table">
+            <thead><tr><th>Variable</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>$visual-focus</td><td>#1f3a93 — 2px outline</td></tr>
+              <tr><td>$background-focus</td><td>rgba(80, 176, 244, 0.1) — box-shadow fill</td></tr>
+              <tr><td>$border-focus</td><td>rgba(166, 204, 232, 0.6) — outer ring</td></tr>
+              <tr><td>$input-btn-focus-box-shadow</td><td>none (overridden — handled by visual-focus)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FEATURE FLAGS ===== -->
+    <section class="sg-section" id="flags">
+      <h2 class="sg-section-title">Spartacus Feature Flags</h2>
+      <p style="color:var(--gray-600); margin-bottom:1rem; font-size:0.9375rem;">Set in <code>src/styles-config.scss</code>. These SCSS variables control which Spartacus style features are compiled.</p>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Variable</th><th>Value</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>$useLatestStyles</td><td>true</td><td>Activates Santorini Updated theme instead of legacy Santorini</td></tr>
+            <tr><td>$spinWhileLoading</td><td>true</td><td>Shows cx-spinner overlay when lazy-loaded feature modules load</td></tr>
+            <tr><td>$spinWhileWaiting</td><td>true</td><td>Shows cx-spinner during async OCC calls</td></tr>
+            <tr><td>$overlayWhileLoading</td><td>true</td><td>Ghost/skeleton overlay on route transitions</td></tr>
+            <tr><td>$zoomThumbOnHover</td><td>true</td><td>Product thumbnail zoom on hover (PDP)</td></tr>
+            <tr><td>$useTabsOnPDP</td><td>true</td><td>Tab-based layout for product detail page content</td></tr>
+            <tr><td>$useAccordionOnly</td><td>true</td><td>Facet list renders as accordion only (no inline expansion)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== BUTTONS ===== -->
+    <section class="sg-section" id="buttons">
+      <h2 class="sg-section-title">Buttons</h2>
+
+      <h3 class="sg-sub">Variants</h3>
+      <div class="sg-specimen">
+        <div class="btn-group-demo">
+          <button class="btn btn-primary">Primary</button>
+          <button class="btn btn-secondary">Secondary</button>
+          <button class="btn btn-outline-primary">Outline Primary</button>
+          <button class="btn btn-success">Success</button>
+          <button class="btn btn-danger">Danger</button>
+          <button class="btn btn-warning">Warning</button>
+          <button class="btn btn-link">Link</button>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">Sizes</h3>
+      <div class="sg-specimen">
+        <div class="btn-group-demo" style="align-items:center;">
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn btn-primary">Default (48px height)</button>
+          <button class="btn btn-primary btn-lg">Large</button>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">Disabled</h3>
+      <div class="sg-specimen">
+        <div class="btn-group-demo">
+          <button class="btn btn-primary" disabled>Primary Disabled</button>
+          <button class="btn btn-secondary" disabled>Secondary Disabled</button>
+          <button class="btn btn-outline-primary" disabled>Outline Disabled</button>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">Token Reference</h3>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>Property</th><th>Variable</th><th>Computed</th></tr></thead>
+          <tbody>
+            <tr><td>Background (primary)</td><td>$primary</td><td>#055f9f</td></tr>
+            <tr><td>Background (primary hover)</td><td>$primary-accent</td><td>#0f4880</td></tr>
+            <tr><td>Padding Y</td><td>$btn-padding-y</td><td>14px</td></tr>
+            <tr><td>Padding X</td><td>$btn-padding-x</td><td>1.5rem</td></tr>
+            <tr><td>Border radius</td><td>$border-radius</td><td>0.25rem</td></tr>
+            <tr><td>Font weight</td><td>$font-weight-normal</td><td>400 (default buttons)</td></tr>
+            <tr><td>Disabled opacity</td><td>Bootstrap default</td><td>0.65</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== FORMS ===== -->
+    <section class="sg-section" id="forms">
+      <h2 class="sg-section-title">Forms</h2>
+      <div class="sg-specimen">
+        <div class="grid-2">
+          <div>
+            <div class="form-group">
+              <label class="form-label">Text Input (height: 48px)</label>
+              <input type="text" class="form-control" placeholder="Enter value..." />
+              <span class="form-text">Helper text for additional context</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Error / Invalid State</label>
+              <input type="text" class="form-control is-invalid" value="Invalid value" />
+              <span class="invalid-feedback">This field has an error</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valid State</label>
+              <input type="text" class="form-control is-valid" value="Correct entry" />
+              <span class="valid-feedback">Looks good</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Disabled</label>
+              <input type="text" class="form-control" disabled value="Disabled field" />
+            </div>
+          </div>
+          <div>
+            <div class="form-group">
+              <label class="form-label">Select / Dropdown</label>
+              <select class="form-control">
+                <option>Choose...</option>
+                <option>Option A</option>
+                <option>Option B</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Textarea</label>
+              <textarea class="form-control" rows="3" placeholder="Enter notes..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Checkboxes</label>
+              <label class="form-check">
+                <input type="checkbox" class="form-check-input" checked />
+                <span class="form-check-label">Checked option</span>
+              </label>
+              <label class="form-check">
+                <input type="checkbox" class="form-check-input" />
+                <span class="form-check-label">Unchecked option</span>
+              </label>
+              <label class="form-check">
+                <input type="checkbox" class="form-check-input" disabled />
+                <span class="form-check-label" style="opacity:.5;">Disabled</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <table class="token-table">
+            <thead><tr><th>Property</th><th>Variable</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Height</td><td>$input-height</td><td>48px</td></tr>
+              <tr><td>Padding Y</td><td>$input-padding-y</td><td>0.6875rem (11px)</td></tr>
+              <tr><td>Border color</td><td>$input-border-color = $light</td><td>#f1f1f1</td></tr>
+              <tr><td>Focus border</td><td>$input-focus-border-color = $dark</td><td>#77818b</td></tr>
+              <tr><td>Focus background</td><td>$input-focus-bg = $background</td><td>#f4f4f4</td></tr>
+              <tr><td>Placeholder color</td><td>lighten($body-color, 50)</td><td>~rgba(20,41,58,0.4)</td></tr>
+              <tr><td>Label margin</td><td>$label-margin-bottom</td><td>0.375rem</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CARDS ===== -->
+    <section class="sg-section" id="cards">
+      <h2 class="sg-section-title">Cards</h2>
+      <div class="sg-specimen--gray sg-specimen">
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-header">Product</div>
+            <div class="card-body">
+              <div class="card-title">Power Drill XR500</div>
+              <p class="card-text">18V cordless drill with brushless motor and LED work light. SKU: PT-XR500</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-outline-primary btn-sm">Compare</button>
+              <button class="btn btn-primary btn-sm">Add to Cart</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">Order</div>
+            <div class="card-body">
+              <div class="card-title">PO #00023541</div>
+              <p class="card-text">4 items &mdash; pending approval from account manager. Estimated delivery: 3–5 business days.</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-link btn-sm">View details</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">Account</div>
+            <div class="card-body">
+              <div class="card-title">Acme Corp B2B Unit</div>
+              <p class="card-text">Organisation unit with 12 members. Budget limit: $50,000 / month.</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-secondary btn-sm">Manage Unit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ALERTS ===== -->
+    <section class="sg-section" id="alerts">
+      <h2 class="sg-section-title">Alerts &amp; Global Messages</h2>
+
+      <h3 class="sg-sub">Bootstrap Alert (border-radius: 0)</h3>
+      <div class="sg-specimen">
+        <div class="alert alert-success">
+          <span class="alert-icon">&#10003;</span>
+          <div class="alert-body"><div class="alert-title">Order submitted</div>Purchase order #00023541 has been submitted and is pending approval.</div>
+        </div>
+        <div class="alert alert-warning">
+          <span class="alert-icon">&#9888;</span>
+          <div class="alert-body"><div class="alert-title">Stock low</div>Only 3 units remaining — order may be partially fulfilled.</div>
+        </div>
+        <div class="alert alert-danger">
+          <span class="alert-icon">&#10005;</span>
+          <div class="alert-body"><div class="alert-title">Payment failed</div>We could not process your payment. Please check your billing information.</div>
+        </div>
+        <div class="alert alert-info" style="margin-bottom:0;">
+          <span class="alert-icon">&#8505;</span>
+          <div class="alert-body"><div class="alert-title">Quote pending</div>Your quote request is under review by an account manager.</div>
+        </div>
+      </div>
+
+      <h3 class="sg-sub">cx-global-message (left border accent)</h3>
+      <div class="sg-specimen">
+        <div class="global-message global-message--success" style="margin-bottom:0.5rem;">Item added to cart successfully.</div>
+        <div class="global-message global-message--error"   style="margin-bottom:0.5rem;">An error occurred. Please try again.</div>
+        <div class="global-message global-message--info"    style="margin-bottom:0.5rem;">Your session will expire in 5 minutes.</div>
+        <div class="global-message global-message--warning">Stock level may have changed since you last viewed this item.</div>
+      </div>
+    </section>
+
+    <!-- ===== BADGES ===== -->
+    <section class="sg-section" id="badges">
+      <h2 class="sg-section-title">Badges</h2>
+      <div class="sg-specimen">
+        <div class="badge-row">
+          <span class="badge badge-primary">Primary</span>
+          <span class="badge badge-secondary">Secondary</span>
+          <span class="badge badge-success">In Stock</span>
+          <span class="badge badge-danger">Rejected</span>
+          <span class="badge badge-warning">Pending</span>
+          <span class="badge badge-info">Quote</span>
+          <span class="badge badge-light">B2B</span>
+          <span class="badge badge-dark">Archived</span>
+        </div>
+        <div class="badge-row mt-3">
+          <span class="badge badge-pill badge-primary">B2B Channel</span>
+          <span class="badge badge-pill badge-success">Active</span>
+          <span class="badge badge-pill badge-warning">Pending Approval</span>
+          <span class="badge badge-pill badge-danger">Rejected</span>
+        </div>
+        <div class="mt-3">
+          Order status: <span class="badge badge-warning">Pending</span>
+          &nbsp; Stock: <span class="badge badge-success">In Stock</span>
+          &nbsp; PO: <span class="badge badge-primary">Approved</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NAVIGATION ===== -->
+    <section class="sg-section" id="navigation">
+      <h2 class="sg-section-title">Navigation</h2>
+      <h3 class="sg-sub">Header Navigation (cx-navigation)</h3>
+      <div class="sg-specimen">
+        <nav class="nav-demo">
+          <a href="#" class="nav-brand">Powertools <span>Store</span></a>
+          <a href="#" class="nav-link">Catalog</a>
+          <a href="#" class="nav-link active">My Account</a>
+          <a href="#" class="nav-link">Orders</a>
+          <a href="#" class="nav-link">Quotes</a>
+          <a href="#" class="nav-link">Organisation</a>
+        </nav>
+        <div class="mt-3">
+          <table class="token-table">
+            <thead><tr><th>State</th><th>Color</th><th>Border</th></tr></thead>
+            <tbody>
+              <tr><td>Default</td><td>rgba(255,255,255,0.75)</td><td>transparent</td></tr>
+              <tr><td>Hover</td><td>#ffffff</td><td>bottom: $primary</td></tr>
+              <tr><td>Active</td><td>#ffffff</td><td>bottom: $primary</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BREADCRUMB ===== -->
+    <section class="sg-section" id="breadcrumb">
+      <h2 class="sg-section-title">Breadcrumb</h2>
+      <div class="sg-specimen">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#">Home</a></li>
+          <li class="breadcrumb-item"><a href="#">Power Tools</a></li>
+          <li class="breadcrumb-item"><a href="#">Drills</a></li>
+          <li class="breadcrumb-item active">Power Drill XR500</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== TABLES ===== -->
+    <section class="sg-section" id="tables">
+      <h2 class="sg-section-title">Tables (cx-table)</h2>
+      <div class="sg-specimen">
+        <div class="table-wrap">
+          <table class="cx-table">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>00023541</td>
+                <td>28 Aug 2026</td>
+                <td><span class="badge badge-pill badge-warning">Pending</span></td>
+                <td>4</td>
+                <td>$1,240.00</td>
+                <td><a href="#tables" style="color:var(--color-primary); font-weight:600; text-decoration:none;">View</a></td>
+              </tr>
+              <tr>
+                <td>00023398</td>
+                <td>15 Aug 2026</td>
+                <td><span class="badge badge-pill badge-success">Approved</span></td>
+                <td>12</td>
+                <td>$6,890.00</td>
+                <td><a href="#tables" style="color:var(--color-primary); font-weight:600; text-decoration:none;">View</a></td>
+              </tr>
+              <tr>
+                <td>00023210</td>
+                <td>02 Aug 2026</td>
+                <td><span class="badge badge-pill badge-danger">Rejected</span></td>
+                <td>2</td>
+                <td>$320.00</td>
+                <td><a href="#tables" style="color:var(--color-primary); font-weight:600; text-decoration:none;">View</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINATION ===== -->
+    <section class="sg-section" id="pagination">
+      <h2 class="sg-section-title">Pagination (cx-pagination)</h2>
+      <div class="sg-specimen">
+        <ul class="pagination">
+          <li class="page-item disabled"><a class="page-link">&laquo;</a></li>
+          <li class="page-item"><a class="page-link">1</a></li>
+          <li class="page-item active"><a class="page-link">2</a></li>
+          <li class="page-item"><a class="page-link">3</a></li>
+          <li class="page-item"><a class="page-link">4</a></li>
+          <li class="page-item"><a class="page-link">5</a></li>
+          <li class="page-item"><a class="page-link">&raquo;</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== MODALS ===== -->
+    <section class="sg-section" id="modals">
+      <h2 class="sg-section-title">Modals (cx-modal / Bootstrap .modal)</h2>
+      <div class="sg-specimen">
+        <div class="modal-preview">
+          <div class="modal-box">
+            <div class="modal-header">
+              <span class="modal-title">Confirm Purchase Order</span>
+              <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+              You are about to submit purchase order <strong>#PO-2026-00124</strong> for approval. Once submitted it will be routed to your account manager.
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-sm">Cancel</button>
+              <button class="btn btn-primary btn-sm">Submit Order</button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <p class="sg-token">Backdrop: rgba(33, 39, 56, 0.5) ($background-dark at 50%) &nbsp;|&nbsp; No border-radius on alert ($alert-border-radius: 0) &nbsp;|&nbsp; Modal box: $border-radius</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DROPDOWNS ===== -->
+    <section class="sg-section" id="dropdowns">
+      <h2 class="sg-section-title">Dropdowns (Bootstrap .dropdown)</h2>
+      <div class="sg-specimen">
+        <div class="flex-row">
+          <div>
+            <div class="dropdown-menu-demo">
+              <a class="dropdown-item active" href="#dropdowns">My Profile</a>
+              <a class="dropdown-item" href="#dropdowns">Order History</a>
+              <a class="dropdown-item" href="#dropdowns">Quotes</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#dropdowns">Organisation</a>
+              <a class="dropdown-item" href="#dropdowns">Sign Out</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SPINNERS ===== -->
+    <section class="sg-section" id="spinners">
+      <h2 class="sg-section-title">Spinners (cx-spinner)</h2>
+      <p style="color:var(--gray-600); margin-bottom:1rem; font-size:0.9375rem;">Shown when <code>$spinWhileLoading</code> and <code>$spinWhileWaiting</code> are <code>true</code>.</p>
+      <div class="sg-specimen">
+        <div class="flex-center">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+            <div class="cx-spinner cx-spinner-sm"></div>
+            <span class="sg-token">sm — 18px</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+            <div class="cx-spinner cx-spinner-md"></div>
+            <span class="sg-token">md — 32px</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+            <div class="cx-spinner cx-spinner-lg"></div>
+            <span class="sg-token">lg — 48px</span>
+          </div>
+        </div>
+        <div class="mt-3">
+          <p class="sg-token">Track: $medium (#d3d6db) &nbsp;|&nbsp; Active: $primary (#055f9f) &nbsp;|&nbsp; Duration: 0.75s linear infinite</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GHOST / LOADING ===== -->
+    <section class="sg-section" id="ghost">
+      <h2 class="sg-section-title">Ghost / Skeleton Loading ($overlayWhileLoading: true)</h2>
+      <div class="sg-specimen">
+        <div style="padding: 1rem;">
+          <div class="cx-ghost-row">
+            <div class="cx-ghost-cell" style="width:48px; height:48px; flex-shrink:0; border-radius:0.25rem;"></div>
+            <div style="flex:1;">
+              <div class="cx-ghost-cell" style="width:60%; margin-bottom:0.5rem;"></div>
+              <div class="cx-ghost-cell" style="width:40%;"></div>
+            </div>
+            <div class="cx-ghost-cell" style="width:80px;"></div>
+          </div>
+          <div class="cx-ghost-row">
+            <div class="cx-ghost-cell" style="width:48px; height:48px; flex-shrink:0; border-radius:0.25rem;"></div>
+            <div style="flex:1;">
+              <div class="cx-ghost-cell" style="width:70%; margin-bottom:0.5rem;"></div>
+              <div class="cx-ghost-cell" style="width:50%;"></div>
+            </div>
+            <div class="cx-ghost-cell" style="width:80px;"></div>
+          </div>
+          <div class="cx-ghost-row" style="margin-bottom:0;">
+            <div class="cx-ghost-cell" style="width:48px; height:48px; flex-shrink:0; border-radius:0.25rem;"></div>
+            <div style="flex:1;">
+              <div class="cx-ghost-cell" style="width:55%; margin-bottom:0.5rem;"></div>
+              <div class="cx-ghost-cell" style="width:35%;"></div>
+            </div>
+            <div class="cx-ghost-cell" style="width:80px;"></div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <p class="sg-token">Shimmer: linear-gradient over $light / gray-200 &nbsp;|&nbsp; Animation: 1.5s infinite horizontal slide</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FILE MAP ===== -->
+    <section class="sg-section" id="files">
+      <h2 class="sg-section-title">File Map</h2>
+      <div class="sg-specimen">
+        <table class="token-table">
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>src/styles-config.scss</td><td>Spartacus SCSS feature flags. <code>$useLatestStyles: true</code> activates Santorini Updated theme.</td></tr>
+            <tr><td>src/styles.scss</td><td>Global import order: styles-config → Spartacus core → Bootstrap vendor files → Spartacus styles index.</td></tr>
+            <tr><td>src/styles/spartacus/*.scss</td><td>Per-feature lazy-loaded style chunks (cart, checkout, product, order, organization, quote, user…).</td></tr>
+            <tr><td>node_modules/@spartacus/styles/scss/theme/santorini-updated/_variables.scss</td><td>All Spartacus/Bootstrap theme variables. Primary source of design tokens.</td></tr>
+            <tr><td>node_modules/@spartacus/styles/vendor/bootstrap/scss/_variables.scss</td><td>Bootstrap 4 base variables (grays, spacers, grid, radius…).</td></tr>
+            <tr><td>src/app/config/site-context.config.ts</td><td>Site registry. Default: <code>powertools-spa</code> (B2B, en/USD + ca/CAD).</td></tr>
+            <tr><td>docs/style-guide/index.html</td><td>This file — visual reference.</td></tr>
+            <tr><td>docs/style-guide/STYLE_GUIDE.md</td><td>Companion Markdown reference for this guide.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== HOW TO USE AS TEMPLATE ===== -->
+    <section class="sg-section" id="howto">
+      <h2 class="sg-section-title">Using as a Template for New Base Stores</h2>
+      <div class="sg-specimen">
+        <ol style="padding-left:1.5rem; line-height:1.8; color:var(--color-text);">
+          <li style="margin-bottom:0.75rem;"><strong>Register the site</strong> — add an entry to <code>SITE_CONTEXT_MAP</code> in <code>src/app/config/site-context.config.ts</code> with <code>baseSite</code>, <code>oAuthClientId</code>, <code>channel</code> (B2B/B2C), and <code>languageCurrencyMap</code>.</li>
+          <li style="margin-bottom:0.75rem;"><strong>Override theme colors</strong> — in <code>src/styles-config.scss</code>, declare SCSS overrides before the Spartacus imports: <code>$primary: #yourColor;</code>, <code>$secondary: #yourColor;</code> etc.</li>
+          <li style="margin-bottom:0.75rem;"><strong>Override typography</strong> — change <code>$font-family-sans-serif</code> and update the Google Fonts link in <code>src/index.html</code> to load the new font.</li>
+          <li style="margin-bottom:0.75rem;"><strong>Override spacing / sizing</strong> — adjust <code>$btn-padding-y</code>, <code>$input-height</code>, <code>$grid-gutter-width</code>, <code>$border-radius</code> in your override block.</li>
+          <li style="margin-bottom:0.75rem;"><strong>Keep import order in styles.scss</strong> — styles-config first, then <code>@spartacus/styles/scss/core</code>, Bootstrap vendor files, then <code>@spartacus/styles/index</code> last.</li>
+          <li style="margin-bottom:0.75rem;"><strong>Keep feature flags</strong> — <code>$useLatestStyles: true</code> must remain set to use Santorini Updated. Remove it only if intentionally reverting to legacy Santorini.</li>
+          <li><strong>Verify visually</strong> — open this <code>docs/style-guide/index.html</code> locally in a browser, update the CSS custom properties at the top of the file to match your new tokens, and confirm every component renders correctly before applying to the app.</li>
+        </ol>
+        <div class="alert alert-info mt-4">
+          <span class="alert-icon">&#8505;</span>
+          <div class="alert-body">
+            <div class="alert-title">Automation tip</div>
+            All Spartacus design decisions flow from SCSS variables in <code>santorini-updated/_variables.scss</code>. To automate theming: override only <code>$primary</code>, <code>$secondary</code>, and status colors in <code>src/styles-config.scss</code> and every Bootstrap 4 / Spartacus component re-compiles automatically with no markup changes.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:4rem; padding-top:2rem; border-top:1px solid var(--gray-200); color:var(--gray-600); font-size:0.875rem; text-align:center; margin-bottom:2rem;">
+      powertools-spa Style Guide &mdash; SAP Composable Storefront &mdash; Spartacus Santorini Updated Theme &mdash; B2B Channel
+    </footer>
+
+  </main>
+
+  <script>
+    const sections = document.querySelectorAll('.sg-section[id]');
+    const links    = document.querySelectorAll('.sg-sidebar nav a');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, { threshold: 0.2 });
+    sections.forEach(s => io.observe(s));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,500 @@
+/**
+ * Hamilton Navigation UI - Three-Level Mega Menu
+ *
+ * Level 1: Top-level menu buttons (always visible)
+ * Mega menu (full width, hidden until Level 1 hover / .is-open):
+ *   ┌──────────────┬──────────────────────────┬──────────────┐
+ *   │ Level 2 list │ Level 3 (on L2 hover)    │ Promo banner │
+ *   └──────────────┴──────────────────────────┴──────────────┘
+ *
+ * NOTE: styles are scoped with :host — the component uses emulated
+ * encapsulation, so a `cx-navigation-ui { }` wrapper would never match.
+ */
+
+$mobile: 768px;
+$accent: #00f091;
+
+:host {
+  --mm-level-2-width: 280px;
+  // Wide enough for two promo cards side by side
+  --mm-banner-width: 520px;
+  --mm-min-height: 320px;
+  // How long the panel stays open (and enterable) after the pointer leaves
+  // a Level 1 item, so the gap between the item and the panel can be crossed
+  --mm-close-delay: 250ms;
+  // Match the Spartacus `.header` width; 1350px when the theme var is missing
+  --mm-panel-max-width: var(--cx-page-width-max, 1350px);
+
+  display: block;
+  // Static so the mega menu anchors to `.header` (position: relative in
+  // styles/theme/_header.scss) and spans its full width
+  position: static;
+
+  // ================================
+  // LEVEL 1: TOP-LEVEL MENU
+  // ================================
+
+  .top-level-menu {
+    display: flex;
+    // stretch (not center) so each Level 1 <li> fills the nav row's height,
+    // leaving no hover gap between the item and the mega menu below it
+    align-items: stretch;
+    gap: var(--space-4, 1rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    @media (max-width: $mobile) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+  }
+
+  .nav-level-1 {
+    position: static; // let the mega menu span the whole nav, not just this item
+    display: flex;
+    align-items: center;
+    list-style: none;
+
+    @media (max-width: $mobile) {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  .level-1-btn,
+  ::ng-deep .level-1-link {
+    display: block;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    padding: var(--space-3, 0.75rem) var(--space-2, 0.5rem);
+    padding-bottom: calc(var(--space-3, 0.75rem) - 2px);
+    font-size: var(--font-size-base, 1rem);
+    font-weight: var(--font-weight-normal, 400);
+    color: var(--color-neutral-gray-50, #4b5563);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--cx-transition-duration, 0.3s),
+      border-bottom-color var(--cx-transition-duration, 0.3s);
+
+    &:focus-visible {
+      outline: 4px solid $accent;
+      outline-offset: 2px;
+      border-radius: 0.25rem;
+    }
+
+    @media (max-width: $mobile) {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-4, 1rem);
+      border-bottom: none;
+    }
+  }
+
+  ::ng-deep .level-1-link:hover,
+  .nav-level-1:hover > .level-1-btn,
+  .nav-level-1.is-open > .level-1-btn {
+    color: var(--color-neutral-gray-50, #1c2d57);
+    border-bottom-color: $accent;
+  }
+
+  .nav-level-1.is-open > .level-1-btn {
+    font-weight: var(--font-weight-semibold, 600);
+  }
+
+  // ================================
+  // MEGA MENU WRAPPER — full width, hidden by default
+  // ================================
+
+  .mega-menu-wrapper {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-width: var(--mm-panel-max-width);
+    margin: 0 auto;
+
+    // No `pointer-events: none` here: `visibility: hidden` already blocks the
+    // pointer, and its delayed transition keeps the closing panel enterable
+    // for --mm-close-delay (pointer-events would switch off instantly)
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity var(--cx-transition-duration, 0.2s) ease-out var(--mm-close-delay),
+      transform var(--cx-transition-duration, 0.2s) ease-out var(--mm-close-delay),
+      visibility 0s linear
+        calc(var(--mm-close-delay) + var(--cx-transition-duration, 0.2s));
+
+    background-color: var(--color-neutral-white, #ffffff);
+    border-top: 3px solid $accent;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+    @media (max-width: $mobile) {
+      position: static;
+      display: none;
+      transform: none;
+      border-top: none;
+      border-left: 3px solid $accent;
+      background-color: var(--color-neutral-gray-50, #f9fafa);
+      box-shadow: none;
+    }
+  }
+
+  // Show on Level 1 hover (desktop) or when opened via click/keyboard
+  .nav-level-1.is-open > .mega-menu-wrapper {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+
+    @media (max-width: $mobile) {
+      display: block;
+    }
+  }
+
+  @media (min-width: $mobile + 1) {
+    // Not right after a link click (see `hoverSuppressed`)
+    nav:not(.is-hover-suppressed) .nav-level-1:hover > .mega-menu-wrapper {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    // Moving to another Level 1 item: close the previous panel at once
+    // instead of after --mm-close-delay, so the two never overlap
+    .top-level-menu:has(> .nav-level-1:hover)
+      .nav-level-1:not(:hover):not(.is-open)
+      > .mega-menu-wrapper {
+      visibility: hidden;
+      opacity: 0;
+      transition: none;
+    }
+  }
+
+  // ================================
+  // MEGA MENU PANEL — Level 2 | Level 3 area | Banner
+  // ================================
+
+  .mega-menu-panel {
+    position: relative; // anchor for Level 3 submenus
+    display: grid;
+    grid-template-columns: var(--mm-level-2-width) 1fr var(--mm-banner-width);
+    min-height: var(--mm-min-height);
+
+    @media (max-width: $mobile) {
+      display: block;
+      min-height: 0;
+    }
+  }
+
+  // ================================
+  // LEVEL 2: COLUMN
+  // ================================
+
+  .menu-level-2-column {
+    padding: var(--space-4, 1rem) 0;
+    border-right: 1px solid var(--border-color-light, #efefef);
+
+    @media (max-width: $mobile) {
+      padding: 0;
+      border-right: none;
+    }
+  }
+
+  .level-2-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nav-level-2-item {
+    position: static; // Level 3 is positioned against .mega-menu-panel
+    list-style: none;
+
+    @media (max-width: $mobile) {
+      border-bottom: 1px solid var(--border-color-light, #efefef);
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+
+  .level-2-heading,
+  ::ng-deep .level-2-link {
+    display: block;
+    margin: 0;
+    padding: var(--space-2, 0.5rem) var(--space-6, 1.5rem);
+    font-size: var(--font-size-base, 1rem);
+    text-decoration: none;
+    transition: color var(--cx-transition-duration, 0.2s),
+      background-color var(--cx-transition-duration, 0.2s);
+
+    &:focus-visible {
+      outline: 4px solid $accent;
+      outline-offset: -4px;
+    }
+
+    @media (max-width: $mobile) {
+      padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+    }
+  }
+
+  .level-2-heading {
+    position: relative;
+    padding-right: var(--space-10, 2.5rem);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--color-primary-navy, #1c2d57);
+    cursor: default;
+    text-transform: capitalize;
+
+    // Chevron pointing right → Level 3 opens to the right
+    &::after {
+      content: '';
+      position: absolute;
+      right: var(--space-6, 1.5rem);
+      top: 50%;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-right: 2px solid currentColor;
+      border-top: 2px solid currentColor;
+      transform: translateY(-50%) rotate(45deg);
+
+      @media (max-width: $mobile) {
+        display: none;
+      }
+    }
+  }
+
+  ::ng-deep .level-2-link {
+    font-weight: var(--font-weight-normal, 400);
+    color: var(--color-neutral-gray-700, #4b5563);
+  }
+
+  .nav-level-2-item.is-active > .level-2-heading,
+  ::ng-deep .level-2-link:hover {
+    color: var(--color-primary-navy, #1c2d57);
+    background-color: var(--color-neutral-gray-50, #f9fafa);
+  }
+
+  .nav-level-2-item.is-active > .level-2-heading {
+    box-shadow: inset 3px 0 0 $accent;
+  }
+
+  // ================================
+  // LEVEL 3: fills the area right of Level 2; only the active
+  // Level 2 item's submenu is shown (first one by default)
+  // ================================
+
+  .menu-level-3-area {
+    @media (max-width: $mobile) {
+      display: none;
+    }
+  }
+
+  .level-3-submenu {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--mm-level-2-width);
+    right: var(--mm-banner-width);
+    z-index: 101;
+    overflow-y: auto;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--cx-transition-duration, 0.2s) ease-out,
+      visibility 0s linear var(--cx-transition-duration, 0.2s);
+
+    background: var(--color-neutral-white, #ffffff);
+    padding: var(--space-6, 1.5rem) var(--space-8, 2rem);
+
+    @media (max-width: $mobile) {
+      position: static;
+      display: none;
+      overflow: visible;
+      padding: 0 0 var(--space-2, 0.5rem);
+      background: transparent;
+    }
+  }
+
+  // `inherit`, not visible/auto: an explicit `visible` on a descendant
+  // overrides the closed wrapper's `visibility: hidden`, leaving an
+  // invisible Level 3 area over the page that catches the pointer and
+  // re-opens the menu. Inheriting keeps it hidden until the wrapper opens.
+  .nav-level-2-item.is-active > .level-3-submenu {
+    opacity: 1;
+    visibility: inherit;
+    pointer-events: inherit;
+    transition-delay: 0s;
+
+    @media (max-width: $mobile) {
+      display: block;
+    }
+  }
+
+  .level-3-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 1 300px; // wraps into extra columns when the area is wide
+    column-gap: var(--space-8, 2rem);
+
+    @media (max-width: $mobile) {
+      columns: auto;
+      padding-left: var(--space-6, 1.5rem);
+    }
+  }
+
+  .nav-level-3-item {
+    list-style: none;
+    break-inside: avoid;
+  }
+
+  ::ng-deep .level-3-link {
+    display: inline-block;
+    padding: var(--space-2, 0.5rem) 0;
+    text-decoration: none;
+    color: var(--color-neutral-gray-700, #4b5563);
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: var(--font-weight-normal, 400);
+    border-bottom: 2px solid transparent;
+    transition: color var(--cx-transition-duration, 0.2s),
+      border-bottom-color var(--cx-transition-duration, 0.2s);
+
+    &:hover {
+      color: var(--color-primary-navy, #1c2d57);
+      border-bottom-color: $accent;
+    }
+
+    &:focus-visible {
+      outline: 4px solid $accent;
+      outline-offset: 2px;
+    }
+  }
+
+  // ================================
+  // BANNER COLUMN — last column of the mega menu
+  // ================================
+
+  .menu-banner-column {
+    grid-column: 3;
+    // Promo cards sit side by side as equal-width columns
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-4, 1rem);
+    padding: var(--space-6, 1.5rem);
+    background-color: var(--color-neutral-gray-50, #f9fafa);
+    border-left: 1px solid var(--border-color-light, #efefef);
+
+    @media (max-width: $mobile) {
+      display: none;
+    }
+
+    // Spartacus `.flyout` styles make cx-generic-link a flex row, which
+    // shrinks the card to its content; make it a full-width block
+    > cx-generic-link {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  ::ng-deep .mega-menu-banner {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    white-space: normal;
+    overflow: hidden;
+    border-radius: var(--radius-md, 0.5rem);
+    background: var(--color-neutral-white, #ffffff);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    text-decoration: none;
+    transition: box-shadow var(--cx-transition-duration, 0.2s),
+      transform var(--cx-transition-duration, 0.2s);
+
+    &:hover {
+      box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+      text-decoration: none; // override Spartacus `.flyout a:hover`
+    }
+
+    &:focus-visible {
+      outline: 4px solid $accent;
+      outline-offset: 2px;
+    }
+  }
+
+  .mega-menu-banner__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background-color: var(--color-neutral-gray-100, #f0f1f3);
+  }
+
+  // Spartacus `.flyout span` sets display: flex + nowrap on every span,
+  // which pushes the card text out of view; reset it for the card
+  .mega-menu-banner__title,
+  .mega-menu-banner__blurb,
+  .mega-menu-banner__cta {
+    display: block;
+    width: auto;
+    white-space: normal;
+  }
+
+  .mega-menu-banner__body {
+    display: flex;
+    flex-direction: column;
+    white-space: normal;
+    gap: var(--space-1, 0.25rem);
+    padding: var(--space-4, 1rem);
+  }
+
+  .mega-menu-banner__title {
+    font-size: var(--font-size-base, 1rem);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--color-primary-navy, #1c2d57);
+  }
+
+  .mega-menu-banner__blurb {
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--color-neutral-gray-700, #4b5563);
+    line-height: 1.4;
+  }
+
+  .mega-menu-banner__cta {
+    margin-top: var(--space-2, 0.5rem);
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--color-primary-navy, #1c2d57);
+
+    &::after {
+      content: ' →';
+    }
+  }
+
+  // Reduced motion support
+  @media (prefers-reduced-motion: reduce) {
+    .mega-menu-wrapper,
+    .level-3-submenu,
+    .level-2-heading,
+    ::ng-deep .level-2-link,
+    ::ng-deep .level-3-link,
+    ::ng-deep .mega-menu-banner {
+      transition: none;
+      transform: none;
+    }
+  }
+}

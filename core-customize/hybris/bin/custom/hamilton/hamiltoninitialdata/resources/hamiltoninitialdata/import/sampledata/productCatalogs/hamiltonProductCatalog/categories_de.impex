@@ -1,0 +1,93 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Categories
+#
+# German names for the category taxonomy defined in categories.impex (sourced from
+# https://www.hamiltoncompany.com/'s public navigation) - see that file's header comment for the
+# catalog-tagging rationale/assumption. German (de) is the primary storefront language for this
+# single-market site (US_003), so this is the file the live storefront actually renders from.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+
+# Language
+$lang=de
+
+# Create Categories
+UPDATE Category;code[unique=true];$catalogVersion;name[lang=$lang]
+;automatedLiquidHandling;;Automatisierte Flüssigkeitshandhabung
+;integratedDevices;;Integrierte Geräte
+;benchtopHandheldSolutions;;Tischgeräte & Handgeräte-Lösungen
+;consumablesLabwareAccessories;;Verbrauchsmaterial, Laborgeräte & Zubehör
+;labSyringes;;Laborspritzen
+;labNeedles;;Laborkanülen
+;hplcColumns;;HPLC-Säulen
+;gcSepta;;Septen für die Gaschromatographie
+;valvesFittingsTubing;;Ventile, Fittings & Schläuche
+;sensorsProcessAnalytics;;Sensoren für die Prozessanalytik
+;software;;Software
+;servicesTraining;;Dienstleistungen & Schulungen
+;microlabPrep;;Microlab Prep
+;microlabNimbus;;Microlab NIMBUS
+;microlabStar;;Microlab STAR
+;microlabStarV;;Microlab STAR V
+;microlabVantage;;Microlab VANTAGE
+;preconfiguredSolutions;;Vorkonfigurierte Lösungen
+;temperatureControl;;Temperaturregelung
+;shakingCentrifugation;;Schütteln & Zentrifugation
+;readingMonitoring;;Lesen & Überwachen
+;vacuumPositivePressure;;Vakuum & Überdruck
+;pipettingAccessories;;Pipettierzubehör
+;plateHandlingSealing;;Plattenhandhabung & Versiegelung
+;diluterDispensers;;Diluter-Dispenser
+;pipetting;;Pipettieren
+;barcodeReading;;Barcode-Lesegeräte
+;cappingDecapping;;Verschließen & Entkappen
+;generalLabEquipment;;Allgemeine Laborausrüstung
+;coreTips;;CO-RE & CO-RE II Spitzen
+;tipBoxes;;Spitzenboxen
+;reagentReservoirs;;Reagenzienreservoirs
+;platesTubesCaps;;Platten, Röhrchen & Verschlüsse
+;automationAccessories;;Automatisierungszubehör
+;sealingConsumables;;Versiegelungsmaterial
+;syringeType;;Spritzentyp
+;syringeSeries;;Spritzenserie
+;syringeApplications;;Spritzenanwendungen
+;syringeAccessories;;Spritzenzubehör
+;syringeCareCleaning;;Spritzenpflege & -reinigung
+;luerLockNeedles;;Luer-Lock-Kanülen
+;metalHubNeedles;;Kanülen mit Metallansatz
+;kelFHubNeedles;;Kel-F-Ansatzkanülen
+;removableNeedles;;Abnehmbare Kanülen
+;specialtyNeedles;;Spezialkanülen
+;needleCleaning;;Kanülenreinigung
+;reversedPhaseColumns;;Umkehrphase
+;anionExchangeColumns;;Anionenaustausch
+;cationExchangeColumns;;Kationenaustausch
+;ionExclusionColumns;;Ionenausschluss
+;buildYourOwnColumn;;HPLC-Säule selbst konfigurieren
+;threeLayerSepta;;Dreischichtig
+;highTemperatureSepta;;Hochtemperatur
+;longLifeSepta;;Langlebig
+;lowBleedSepta;;Niedrige Ausgasung
+;valves;;Ventile
+;fittings;;Fittings
+;tubingAssemblies;;Schlauchbaugruppen
+;glucoseSensors;;Glukosesensoren
+;dissolvedOxygenSensors;;Sauerstoffsensoren
+;phSensors;;pH-Sensoren
+;cellDensitySensors;;Zelldichtesensoren
+;conductivitySensors;;Leitfähigkeitssensoren
+;orpSensors;;ORP-Sensoren
+;singleUseSensors;;Einwegsensoren
+;venusSoftware;;VENUS-Software
+;revolutionSoftware;;Revolution-Software
+;hamiltonApis;;Hamilton-APIs
+;pipettingExcellenceProgram;;Hamilton Pipettier-Excellence-Programm
+;integratedSolutionsTraining;;Schulung für integrierte Lösungen
+;technicalSupportServiceContracts;;Technischer Support & Servicevertrage
+;customerTraining;;Kundenschulung

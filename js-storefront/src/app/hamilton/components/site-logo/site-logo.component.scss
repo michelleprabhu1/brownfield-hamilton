@@ -1,0 +1,62 @@
+.hamilton-site-logo {
+  display: flex;
+  align-items: center;
+  height: auto;
+  flex-shrink: 0;
+
+  .logo-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &:focus {
+      outline: 2px solid var(--cx-color-primary);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .logo-image {
+      max-height: 60px;
+      width: 100%;
+      display: block;
+      object-fit: contain;
+
+      // Support for both SVG and raster images
+      // SVG: scales with viewport
+      // PNG/JPG: maintains aspect ratio
+    }
+  }
+
+  // Responsive logo sizing
+  @media (max-width: 1024px) {
+    .logo-link .logo-image {
+      max-height: 50px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .logo-link .logo-image {
+      max-height: 45px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .logo-link .logo-image {
+      max-height: 40px;
+    }
+  }
+
+  // Dark mode support (if implemented)
+  @media (prefers-color-scheme: dark) {
+    .logo-link:hover {
+      opacity: 0.9;
+    }
+  }
+}

@@ -1,0 +1,340 @@
+$space: 0.5rem;
+$header-height: 60px;
+
+/**
+ * Hamilton Header Overrides
+ * Uses specific selectors to ensure theme takes precedence over Spartacus defaults
+ * Since this file is imported AFTER Spartacus core, theme rules appear LAST in CSS
+ * and override any conflicting Spartacus styles
+ */
+
+// Primary header selector with high specificity
+cx-page-layout.navigation header,
+header {
+  background-color: var(--cx-color-light);
+  color: var(--cx-color-inverse);
+
+  @include media-breakpoint-up(lg) {
+    background: linear-gradient(
+      to top,
+      var(--color-primary-navy) $header-height,
+      var(--color-primary-navy) 0
+    );
+  }
+
+  .header {
+    max-width: var(--cx-page-width-max);
+    margin: auto;
+
+    @include media-breakpoint-up(lg) {
+      padding: 0 10px;
+      // Anchor for the category mega menu so the panel matches .header width
+      position: relative;
+    }
+
+    @include forFeature('unifiedDefaultHeaderSlotsAcrossBreakpoints') {
+      @include media-breakpoint-down(md) {
+        .SiteContext,
+        .SiteLinks,
+        .SiteLogin,
+        .NavigationBar {
+          display: none;
+        }
+      }
+    }
+
+    display: flex;
+    flex-wrap: wrap;
+
+    > * {
+      align-self: center;
+      display: block;
+      flex: none;
+    }
+
+    .SiteLinks {
+      font-weight: var(--cx-font-weight-semi);
+    }
+  }
+
+  &.is-expanded {
+    .navigation {
+      position: absolute;
+      width: 100%;
+      z-index: 20;
+
+      @include media-breakpoint-down(md) {
+        height: 100vh;
+        background-color: var(--cx-color-background);
+      }
+    }
+    .PreHeader {
+      z-index: 4;
+    }
+
+    @include media-breakpoint-down(md) {
+      &:after {
+        content: '';
+        display: block;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        background-color: var(--cx-background-dark);
+        z-index: 2;
+      }
+    }
+  }
+
+  &:not(.is-expanded) {
+    cx-page-layout.navigation {
+      display: none;
+    }
+  }
+
+  .SiteContext,
+  .SiteLinks {
+    font-size: 0.75rem;
+    color: var(--cx-color-medium);
+    > * {
+      flex: none;
+    }
+    justify-content: flex-start;
+
+    @include type('8');
+  }
+
+  .SiteLinks {
+    --cx-display: block;
+    cx-link {
+      display: block;
+      padding-inline-end: 0;
+    }
+  }
+
+  .SiteLogo {
+    width: 90px;
+  }
+
+  .SearchBox {
+    margin: 14px auto;
+
+    @include media-breakpoint-down(sm) {
+      margin-top: 4px;
+      margin-inline-end: 0;
+      margin-bottom: 4px;
+      margin-inline-start: auto;
+    }
+  }
+
+  .VariantConfigExitButton,
+  .VariantConfigOverviewExitButton,
+  .CpqConfigExitButton {
+    margin-block-start: 14px;
+    margin-block-end: 14px;
+    margin-inline-start: auto;
+    margin-inline-end: 14px;
+
+    @include media-breakpoint-down(sm) {
+      margin-block-start: 4px;
+      margin-inline-end: 0;
+      margin-block-end: 4px;
+      margin-inline-start: auto;
+    }
+  }
+
+  .NavigationBar {
+    flex: 100%;
+    min-height: $header-height;
+
+    @include media-breakpoint-down(md) {
+      background-color: var(--cx-color-background);
+    }
+  }
+
+  .cx-hamburger {
+    display: block;
+
+    &.is-active {
+      .hamburger-inner,
+      .hamburger-inner::before,
+      .hamburger-inner::after {
+        background-color: var(--cx-color-primary);
+      }
+    }
+  }
+
+  @include media-breakpoint-only(xs) {
+    .SearchBox {
+      margin-inline-start: auto;
+    }
+  }
+
+  // non-desktop
+  @include media-breakpoint-down(md) {
+    .SiteContext,
+    .SiteLinks,
+    .SiteLogin {
+      background-color: var(--cx-color-light);
+      color: var(--cx-color, var(--cx-color-text));
+
+      @include cx-highContrastTheme {
+        background-color: var(--cx-color-background);
+      }
+    }
+
+    .SiteContext {
+      padding: calc(#{$space}) calc(#{$space} * 2) calc(#{$space} / 2);
+    }
+
+    .SiteLinks {
+      flex-direction: column;
+      a {
+        padding: calc(#{$space} / 2) calc(#{$space} * 2) #{$space};
+        line-height: 48px;
+      }
+    }
+  }
+
+  // desktop
+@include media-breakpoint-up(lg) {
+  & {
+    padding: 0 ($space * 2);
+  }
+
+    // _breakpoints.scss declares `header .header { flex-wrap: nowrap }` for this
+    // same breakpoint, but this file (_header.scss) is imported AFTER
+    // _breakpoints.scss in theme.scss, and this file's own unscoped `.header {
+    // flex-wrap: wrap; }` above has identical selector specificity - so on
+    // desktop it was winning the cascade and silently re-enabling wrapping.
+    // With wrapping active, any growth in a flex item earlier in the row (e.g.
+    // SiteLogin growing to fit the "Hi, Test Buyer" greeting + caret) pushes the
+    // last item - MiniCart - onto its own second row, flush left under the
+    // header. Restating nowrap here, later in the same file/selector, wins the
+    // cascade and keeps every header slot on one row on desktop as intended.
+    .header {
+      flex-wrap: nowrap;
+    }
+
+    .cx-hamburger {
+      display: none;
+
+      &.is-active {
+        background-color: var(--cx-color-primary);
+      }
+    }
+
+    .SiteContext,
+    .SiteLinks {
+      flex: 50%;
+      display: flex;
+      --cx-margin: #{$space} 8px;
+    }
+
+    .SiteContext {
+      justify-content: flex-start;
+      &:after {
+        border-top: 1px solid currentColor;
+        content: '';
+        width: 100%;
+        position: absolute;
+        left: 0;
+        top: 44px;
+      }
+    }
+
+    .SiteLinks {
+      justify-content: flex-end;
+      color: var(--cx-color-primary);
+      flex-wrap: nowrap;
+    }
+
+    .SiteLogin {
+      padding: $space $space * 2;
+
+      // Spartacus renders the greet text (cx-login-greet) and the account
+      // dropdown trigger (cx-page-slot#account-nav > cx-navigation-ui) as plain
+      // block-level siblings - it does not lay them out in a row itself. Without
+      // an explicit flex row here they stack vertically, which is fine in
+      // Spartacus's default (taller) header but overflows this theme's compact
+      // navy header, pushing the caret/dropdown trigger below the visible bar
+      // where it's clipped and effectively unclickable.
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      cx-login {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      // Spartacus's own login component (%cx-login in @spartacus/user) sets
+      // .cx-login-greet to var(--cx-color-text), a dark/muted color meant for a
+      // light header background. Against this theme's navy desktop header that
+      // text has effectively no contrast. Match it to the light "Sign In /
+      // Register" and nav link color used elsewhere in this header.
+      .cx-login-greet,
+      .cx-login-greet a {
+        color: var(--cx-color-inverse);
+      }
+    }
+  }
+
+  .hamburger-inner,
+  .hamburger-inner::before,
+  .hamburger-inner::after {
+    background-color: var(--cx-color-primary);
+  }
+
+  @include cx-highContrastTheme {
+    background-image: linear-gradient(
+      var(--cx-color-background) $header-height,
+      var(--cx-color-background) 0
+    );
+    border-bottom: 1px solid var(--cx-color-dark);
+  }
+}
+
+// ============================================================================
+// STICKY HEADER BEHAVIOR
+// ============================================================================
+// Header becomes fixed when scrolling past threshold
+// Shows/hides based on scroll direction and movement
+// Visible classes: is-sticky-visible (header shown)
+// Hidden classes: is-sticky-hidden (header hidden above viewport)
+
+header {
+  // Ensure header stays on top when sticky
+  &.is-sticky-visible,
+  &.is-sticky-hidden {
+    will-change: transform;
+  }
+
+  &.is-sticky-visible {
+    // Header is visible - apply smooth entrance
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  &.is-sticky-hidden {
+    // Header is hidden - move up above viewport
+    transform: translateY(-100%);
+  }
+}
+
+// Add padding to body to account for fixed header
+// This prevents content from being hidden under the fixed header
+body {
+  scroll-padding-top: $header-height;
+}
+
+// Ensure main content doesn't go under fixed header
+cx-page-layout {
+  padding-top: $header-height;
+
+  &.navigation {
+    padding-top: $header-height;
+  }
+}

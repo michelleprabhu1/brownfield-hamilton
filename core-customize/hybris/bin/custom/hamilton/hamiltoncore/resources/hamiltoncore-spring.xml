@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns:context="http://www.springframework.org/schema/context"
+	   xmlns:util="http://www.springframework.org/schema/util"
+	   xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+
+     <context:annotation-config/>
+
+	<!-- Spring Integration -->
+	<import resource="classpath:/hamiltoncore/integration/hot-folder-common-spring.xml"/>
+
+	<!-- SystemSetup for the HamiltonCore -->
+	<bean id="acceleratorCoreSystemSetup" class="com.hamilton.core.setup.CoreSystemSetup"
+	       parent="abstractCoreSystemSetup"/>
+
+	<!-- Solr field value providers -->
+
+	<bean id="volumeAwareProductPriceValueProvider" class="com.hamilton.core.search.solrfacetsearch.provider.impl.VolumeAwareProductPriceValueProvider"  parent="abstractPropertyFieldValueProvider">
+        <property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+        <property name="priceService" ref="priceService"/>
+        <property name="commonI18NService" ref="commonI18NService"/>
+        <property name="sessionService" ref="sessionService"/>
+        <property name="userService" ref="userService"/>
+        <property name="priceComparator" ref="volumePriceComparator"/>
+        <property name="catalogVersionService" ref="catalogVersionService"/>
+    </bean>
+
+    <bean id="volumePriceComparator" class="com.hamilton.core.comparators.VolumeAwarePriceInformationComparator" scope="singleton"/>
+
+    <bean id="productVolumePricesProvider" class="com.hamilton.core.search.solrfacetsearch.provider.impl.ProductVolumePricesProvider"  parent="abstractPropertyFieldValueProvider">
+        <property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+        <property name="priceService" ref="priceService"/>
+    </bean>
+
+	<bean id="abstractCategoryCodeValueProvider" abstract="true"
+	      class="de.hybris.platform.commerceservices.search.solrfacetsearch.provider.impl.CategoryCodeValueProvider"
+	      parent="abstractPropertyFieldValueProvider" >
+		<property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+	</bean>
+	<bean id="abstractCategoryNameValueProvider" abstract="true"
+	      class="de.hybris.platform.commerceservices.search.solrfacetsearch.provider.impl.CategoryNameValueProvider"
+	      parent="abstractPropertyFieldValueProvider" >
+		<property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+	</bean>
+
+	<bean id="image515ValueProvider" parent="abstractImageValueProvider" >
+		<property name="mediaFormat" value="515Wx515H"/>
+	</bean>
+	<bean id="image300ValueProvider" parent="abstractImageValueProvider" >
+		<property name="mediaFormat" value="300Wx300H"/>
+	</bean>
+	<bean id="image96ValueProvider" parent="abstractImageValueProvider" >
+		<property name="mediaFormat" value="96Wx96H"/>
+	</bean>
+	<bean id="image65ValueProvider" parent="abstractImageValueProvider" >
+		<property name="mediaFormat" value="65Wx65H"/>
+	</bean>
+	<bean id="image30ValueProvider" parent="abstractImageValueProvider" >
+		<property name="mediaFormat" value="30Wx30H"/>
+	</bean>
+
+	<bean id="productUrlValueProvider"
+	      class="de.hybris.platform.commerceservices.search.solrfacetsearch.provider.impl.ProductUrlValueProvider"
+	      parent="abstractPropertyFieldValueProvider" >
+		<property name="urlResolver" ref="productModelUrlResolver"/>
+		<property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+		<property name="i18nService" ref="i18nService"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+	</bean>
+
+	<bean id="promotionCodeValueProvider"
+	      class="de.hybris.platform.commerceservices.search.solrfacetsearch.provider.impl.PromotionCodeValueProvider"
+	      parent="abstractPropertyFieldValueProvider" >
+		<property name="promotionsService" ref="promotionsService"/>
+		<property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+	</bean>
+
+	<bean id="promotionImageValueProvider"
+	      class="de.hybris.platform.commerceservices.search.solrfacetsearch.provider.impl.PrimaryPromotionImageValueProvider"
+	      parent="abstractPropertyFieldValueProvider" >
+		<property name="promotionsService" ref="promotionsService"/>
+		<property name="fieldNameProvider" ref="solrFieldNameProvider"/>
+	</bean>
+
+
+
+	<bean id="colorFacetDisplayNameProvider"
+	      class="com.hamilton.core.search.solrfacetsearch.provider.impl.ColorFacetDisplayNameProvider"
+	      >
+		<property name="enumerationService" ref="enumerationService"/>
+		<property name="i18nService" ref="i18nService"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+	</bean>
+
+
+	<bean id="genderFacetDisplayNameProvider"
+	      class="com.hamilton.core.search.solrfacetsearch.provider.impl.GenderFacetDisplayNameProvider"
+	      >
+		<property name="enumerationService" ref="enumerationService"/>
+		<property name="i18nService" ref="i18nService"/>
+		<property name="commonI18NService" ref="commonI18NService"/>
+	</bean>
+
+	<!--
+		Event listeners are singletons, therefore the dependency for a bean in tenant-scope
+		must be configured with a lookup method.
+	-->
+	<bean id="orderCancelledEventListener"
+	      class="com.hamilton.core.event.OrderCancelledEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="orderRefundEventListener"
+	      class="com.hamilton.core.event.OrderRefundEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="customerRegistrationEventListener"
+	      class="com.hamilton.core.event.RegistrationEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="forgottenPasswordEventListener"
+	      class="com.hamilton.core.event.ForgottenPasswordEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="submitOrderEventListener" class="com.hamilton.core.event.SubmitOrderEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="businessProcessService" ref="businessProcessService"/>
+		<property name="modelService" ref="modelService"/>
+		<property name="baseStoreService" ref="baseStoreService"/>
+	</bean>
+	<bean id="orderConfirmationEventListener"
+	      class="com.hamilton.core.event.OrderConfirmationEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="sendDeliveryMessageEventListener"
+	      class="com.hamilton.core.event.SendDeliveryMessageEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="sendReadyForPickupMessageEventListener"
+	      class="com.hamilton.core.event.SendReadyForPickupMessageEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="sendOrderPartiallyCanceledMessageEventListener"
+	      class="com.hamilton.core.event.SendOrderPartiallyCanceledMessageEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="sendOrderPartiallyRefundedMessageEventListener"
+	      class="com.hamilton.core.event.SendOrderPartiallyRefundedMessageEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="sendNotPickedUpConsignmentCanceledMessageEventListener"
+	      class="com.hamilton.core.event.SendNotPickedUpConsignmentCanceledMessageEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	<bean id="orderCompletedEventListener" class="com.hamilton.core.event.OrderCompletedEventListener" parent="abstractAcceleratorSiteEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+
+	<!-- Process resources definition -->
+
+	<bean id="customerRegistrationEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/customerRegistrationEmailProcess.xml"/>
+	</bean>
+	<bean id="forgottenPasswordEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/forgottenPasswordEmailProcess.xml"/>
+	</bean>
+	<bean id="orderConfirmationEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/orderConfirmationEmailProcess.xml"/>
+	</bean>
+	<bean id="sendDeliveryEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendDeliveryEmailProcess.xml"/>
+	</bean>
+	<bean id="sendReadyForPickupEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendReadyForPickupEmailProcess.xml"/>
+	</bean>
+	<bean id="sendOrderCancelledEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendOrderCancelledEmailProcess.xml"/>
+	</bean>
+	<bean id="sendOrderRefundEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendOrderRefundEmailProcess.xml"/>
+	</bean>
+	<bean id="sendOrderPartiallyCanceledEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendOrderPartiallyCanceledEmailProcess.xml"/>
+	</bean>
+	<bean id="sendOrderPartiallyRefundedEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendOrderPartiallyRefundedEmailProcess.xml"/>
+	</bean>
+	<bean id="sendNotPickedUpConsignmentCanceledEmailProcessDefinitionResource"
+	      class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/sendNotPickedUpConsignmentCanceledEmailProcess.xml"/>
+	</bean>
+
+	<!-- Actions -->
+	<bean id="abstractAction" class="de.hybris.platform.processengine.action.AbstractAction"
+	      abstract="true">
+		<property name="modelService" ref="modelService"/>
+		<property name="processParameterHelper" ref="processParameterHelper"/>
+	</bean>
+
+	<bean id="sendEmail" class="de.hybris.platform.acceleratorservices.process.email.actions.SendEmailAction"
+	       parent="abstractAction">
+		<property name="emailService" ref="emailService"/>
+	</bean>
+
+	<!-- Checkout EPIC (US_135). Re-points the platform "emailGenerationService" alias (OOTB target:
+	     defaultEmailGenerationService, defined in acceleratorservices-spring.xml) to a Hamilton-specific
+	     subclass that additionally CCs any buyer-entered addresses found on the order's
+	     additionalConfirmationEmails attribute (see hamiltoncore-items.xml) when generating the
+	     order-confirmation email. Follows the identical alias + parent="default..." override
+	     convention already established by hamiltonfacades-spring.xml's hamiltonOrderEntryConverter
+	     bean. This affects every "generate*Email" action wired through abstractGenerateEmailAction
+	     below (registration, forgotten password, order confirmation, delivery sent, etc.), but is
+	     safe to apply globally: HamiltonEmailGenerationService.generate() falls back to the exact
+	     OOTB behaviour (via super.generate()) whenever the businessProcessModel isn't an
+	     OrderProcessModel or has no additionalConfirmationEmails set, so only order-confirmation
+	     emails with buyer-entered extra recipients are actually affected. -->
+	<alias name="hamiltonEmailGenerationService" alias="emailGenerationService"/>
+	<bean id="hamiltonEmailGenerationService" class="com.hamilton.core.email.HamiltonEmailGenerationService"
+	      parent="defaultEmailGenerationService"/>
+
+	<bean id="abstractGenerateEmailAction" class="de.hybris.platform.acceleratorservices.process.email.actions.GenerateEmailAction"
+	      parent="abstractAction" abstract="true">
+		<property name="modelService" ref="modelService"/>
+		<property name="cmsEmailPageService" ref="cmsEmailPageService"/>
+		<property name="contextResolutionStrategy" ref="processContextResolutionStrategy"/>
+		<property name="emailGenerationService" ref="emailGenerationService"/>
+	</bean>
+
+	<bean id="generateCustomerRegistrationEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="CustomerRegistrationEmailTemplate"/>
+	</bean>
+
+	<bean id="generateForgottenPasswordEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="ForgottenPasswordEmailTemplate"/>
+	</bean>
+
+	<bean id="generateOrderConfirmationEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="OrderConfirmationEmailTemplate"/>
+	</bean>
+
+	<bean id="generateDeliverySentEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="DeliverySentEmailTemplate"/>
+	</bean>
+
+	<bean id="generateReadyForPickupEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="ReadyForPickupEmailTemplate"/>
+	</bean>
+
+	<bean id="generateOrderCancelledEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="OrderCancelledEmailTemplate"/>
+	</bean>
+
+	<bean id="generateOrderRefundEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="OrderRefundEmailTemplate"/>
+	</bean>
+
+	<bean id="generateOrderPartiallyCanceledEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="OrderPartiallyCanceledEmailTemplate"/>
+	</bean>
+	<bean id="generateOrderPartiallyRefundedEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="OrderPartiallyRefundedEmailTemplate"/>
+	</bean>
+	<bean id="generateNotPickedUpConsignmentCanceledEmail" parent="abstractGenerateEmailAction">
+		<property name="frontendTemplateName" value="NotPickedUpConsignmentCanceledEmailTemplate"/>
+	</bean>
+
+	<bean id="removeSentEmail"
+	      class="de.hybris.platform.acceleratorservices.process.email.actions.RemoveSentEmailAction"
+	      parent="abstractAction">
+		<property name="modelService" ref="modelService"/>
+	</bean>
+
+    <bean id="markQuoteNotificationAsSent"
+          class="com.hamilton.core.actions.quote.MarkQuoteNotificationAsSentAction"
+          parent="abstractAction" abstract="true">
+        <property name="quoteService" ref="quoteService"/>
+    </bean>
+
+	<!-- Simple Suggestion Service -->
+	<alias alias="simpleSuggestionService" name="defaultSimpleSuggestionService"/>
+	<bean id="defaultSimpleSuggestionService"
+	      class="com.hamilton.core.suggestion.impl.DefaultSimpleSuggestionService" >
+		<property name="simpleSuggestionDao" ref="simpleSuggestionDao"/>
+	</bean>
+	<alias alias="simpleSuggestionDao" name="defaultSimpleSuggestionDao"/>
+	<bean id="defaultSimpleSuggestionDao"
+	      class="com.hamilton.core.suggestion.dao.impl.DefaultSimpleSuggestionDao"
+	      parent="abstractItemDao" >
+		<property name="flexibleSearchService" ref="flexibleSearchService"/>
+	</bean>
+
+	<!-- Product Reference Lookup Strategies-->
+	<!-- Sales quote process actions -->
+
+	<!-- quote-->
+	<bean id="quoteBuyerSubmitEventListener" class="com.hamilton.core.event.QuoteBuyerSubmitEventListener"
+		  parent="abstractEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+
+	<bean id="quoteSalesRepSubmitEventListener" class="com.hamilton.core.event.QuoteSalesRepSubmitEventListener"
+		  parent="abstractEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+
+	<bean id="quoteSellerApprovalSubmitEventListener" class="com.hamilton.core.event.QuoteSellerApprovalSubmitEventListener"
+		  parent="abstractEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+
+	<bean id="quoteBuyerOrderPlacedEventListener" class="com.hamilton.core.event.QuoteBuyerOrderPlacedEventListener"
+		  parent="abstractEventListener">
+		<property name="commerceQuoteService" ref="commerceQuoteService"/>
+		<property name="modelService" ref="modelService"/>
+	</bean>
+
+	<bean id="quoteToExpireSoonEventListener" class="com.hamilton.core.event.QuoteToExpireSoonEventListener"
+		  parent="abstractEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+	
+	<bean id="quoteExpiredEventListener" class="com.hamilton.core.event.QuoteExpiredEventListener"
+		  parent="abstractEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+
+	<bean id="quoteCancelEventListener" class="com.hamilton.core.event.QuoteCancelEventListener"
+		  parent="abstractEventListener">
+		<property name="modelService" ref="modelService"/>
+		<property name="businessProcessService" ref="businessProcessService"/>
+	</bean>
+
+	<bean id="quoteBuyerProcessDefinitionResource"
+		  class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/quote/quote-buyer-process.xml"/>
+	</bean>
+
+	<bean id="quoteSalesRepProcessDefinitionResource"
+		  class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/quote/quote-salesrep-process.xml"/>
+	</bean>
+
+
+	<bean id="quoteSellerApprovalProcessDefinitionResource"
+		  class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/quote/quote-seller-approval-process.xml"/>
+	</bean>
+	
+	<bean id="quotePostCancellationProcessDefinitionResource"
+		  class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/quote/quote-post-cancellation-process.xml"/>
+	</bean>
+
+	<bean id="quoteToExpireSoonProcessDefinitionResource"
+		  class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/quote/quote-to-expire-soon-email-process.xml"/>
+	</bean>
+	
+	<bean id="quoteExpiredProcessDefinitionResource"
+		  class="de.hybris.platform.processengine.definition.ProcessDefinitionResource" >
+		<property name="resource" value="classpath:/hamiltoncore/processes/quote/quote-expired-email-process.xml"/>
+	</bean>
+
+	<!-- Quotes email notification jobs -->
+	<bean id="quoteToExpireSoonJobPerformable"
+		  class="com.hamilton.core.job.QuoteToExpireSoonJobPerformable"
+		  parent="abstractJobPerformable">
+		<property name="supportedQuoteStatuses">
+			<set value-type="de.hybris.platform.core.enums.QuoteState">
+				<value>BUYER_OFFER</value>
+			</set>
+		</property>
+		<property name="commerceQuoteDao" ref="commerceQuoteDao"/>
+		<property name="eventService" ref="eventService" />
+		<property name="configurationService" ref="configurationService" />
+		<property name="timeService" ref="timeService" />
+	</bean>
+	
+	<bean id="quoteExpiredJobPerformable"
+		  class="com.hamilton.core.job.QuoteExpiredJobPerformable"
+		  parent="abstractJobPerformable">
+		<property name="supportedQuoteStatuses">
+			<set value-type="de.hybris.platform.core.enums.QuoteState">
+				<value>BUYER_OFFER</value>
+			</set>
+		</property>
+		<property name="commerceQuoteDao" ref="commerceQuoteDao"/>
+		<property name="eventService" ref="eventService" />
+		<property name="timeService" ref="timeService" />
+		<property name="commerceQuoteService" ref="commerceQuoteService"/>
+	</bean>
+
+	<import resource="/hamiltoncore/processes/quote/quote-buyer-process-spring.xml"/>
+	<import resource="/hamiltoncore/processes/quote/quote-salesrep-process-spring.xml"/>
+	<import resource="/hamiltoncore/processes/quote/quote-seller-approval-process-spring.xml"/>
+	
+	<import resource="/hamiltoncore/processes/quote/quote-to-expire-soon-email-process-spring.xml"/>
+	<import resource="/hamiltoncore/processes/quote/quote-expired-email-process-spring.xml"/>
+
+	<import resource="/hamiltoncore/processes/quote/quote-post-cancellation-process-spring.xml"/>
+	
+	<!-- Customer cleanup -->
+	<alias name="defaultCustomerCleanupRelatedObjectsAction" alias="customerCleanupRelatedObjectsAction"/>
+	<bean id="defaultCustomerCleanupRelatedObjectsAction" class="com.hamilton.core.retention.impl.DefaultCustomerCleanupRelatedObjectsAction" parent="abstractExtensibleRemoveCleanupAction">
+		<property name="itemCleanupHooks" ref="customerCleanupHooks"/>
+	</bean>
+	
+	<!-- Cleanup the customers not owning any order currently and the current date has past deactivation date+retention date. Also removes customers audit records. -->
+	<alias name="defaultCustomerNotOwningOrdersRemoveCleanupAction" alias="customerNotOwningOrdersRemoveCleanupAction"/>
+	<bean id="defaultCustomerNotOwningOrdersRemoveCleanupAction" class="de.hybris.platform.retention.impl.DefaultExtensibleRemoveCleanupAction" parent="abstractExtensibleRemoveCleanupAction">
+		<property name="itemCleanupHooks" ref="customerCleanupHooks"/>
+	</bean>
+	
+	<!-- Order cleanup -->
+	<!-- Cleanup the order related objects and then remove order and its audit records. -->
+	<alias name="defaultOrderRemoveCleanupAction" alias="orderRemoveCleanupAction"/>
+	<bean id="defaultOrderRemoveCleanupAction" class="de.hybris.platform.retention.impl.DefaultExtensibleRemoveCleanupAction" parent="abstractExtensibleRemoveCleanupAction">
+		<property name="itemCleanupHooks" ref="orderCleanupHooks"/>
+	</bean>
+
+	<!-- CsTicket Remove action -->
+	<alias name="defaultCSTicketRemoveCleanupAction" alias="csTicketRemoveCleanupAction"/>
+	<bean id="defaultCSTicketRemoveCleanupAction" class="de.hybris.platform.retention.impl.DefaultExtensibleRemoveCleanupAction" parent="abstractExtensibleRemoveCleanupAction">
+		<property name="itemCleanupHooks" ref="csTicketCleanupHooks"/>
+	</bean>
+
+	<!-- CsTicket Stagnation action -->
+	<alias name="defaultCSTicketStagnationAction" alias="csTicketStagnationAction"/>
+	<bean id="defaultCSTicketStagnationAction" class="com.hamilton.core.retention.impl.DefaultCSTicketStagnationAction" parent="abstractExtensibleRemoveCleanupAction">
+		<property name="itemCleanupHooks" ref="csTicketRetentionHooks"/>
+		<property name="ticketBusinessService" ref="ticketBusinessService"/>
+	</bean>
+
+	<!-- My Account EPIC (US_148) - audit-log interceptors. OOTB already covers the actual
+	     profile/consent update mechanisms (CustomerFacade.updateFullProfile, ConsentFacade
+	     giveConsent/withdrawConsent) but provides no structured audit trail beyond implicit
+	     modifiedtime - these ValidateInterceptors fill that specific gap. Registered as plain
+	     InterceptorMapping beans, following the exact convention already used elsewhere in this
+	     vendored tree for custom (non-OOTB-extension) interceptors - see
+	     sapc4ccustomerb2c-spring.xml's sapC4cCustomerInterceptorMapping for the reference shape
+	     (a bare InterceptorMapping bean per typeCode; hybris auto-registers any InterceptorMapping
+	     bean found in the Spring context, no separate validateInterceptors list-merge bean is
+	     required or used anywhere in this codebase). -->
+	<bean id="hamiltonCustomerAuditLogInterceptor" class="com.hamilton.core.interceptors.HamiltonCustomerAuditLogInterceptor"/>
+	<bean id="hamiltonCustomerAuditLogInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+		<property name="interceptor" ref="hamiltonCustomerAuditLogInterceptor"/>
+		<property name="typeCode" value="Customer"/>
+	</bean>
+
+	<bean id="hamiltonConsentAuditLogInterceptor" class="com.hamilton.core.interceptors.HamiltonConsentAuditLogInterceptor"/>
+	<bean id="hamiltonConsentAuditLogInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+		<property name="interceptor" ref="hamiltonConsentAuditLogInterceptor"/>
+		<property name="typeCode" value="Consent"/>
+	</bean>
+
+	<!-- My Account EPIC (US_152) - "recently viewed products" persisted across sessions. See
+	     com.hamilton.core.services.recentlyviewed.HamiltonRecentlyViewedService /
+	     hamiltoncore-items.xml's HamiltonRecentlyViewedEntry itemtype. Registered here (not
+	     hamiltonfacades-spring.xml) following this extension's existing convention of registering
+	     its own custom service implementations here (see simpleSuggestionService/
+	     simpleSuggestionDao above) and leaving hamiltonfacades-spring.xml for facade-tier
+	     wiring/aliasing only. -->
+	<alias alias="hamiltonRecentlyViewedService" name="defaultHamiltonRecentlyViewedService"/>
+	<bean id="defaultHamiltonRecentlyViewedService"
+	      class="com.hamilton.core.services.recentlyviewed.impl.DefaultHamiltonRecentlyViewedService">
+		<property name="flexibleSearchService" ref="flexibleSearchService"/>
+		<property name="modelService" ref="modelService"/>
+	</bean>
+
+	<!-- Real-time ERP tax lookup (SAP CPI -> D365), current focus request: "Implement integration with SAP CPI
+	     to get the real time tax value from ERP in the current cart calculation flow. Mock the response so
+	     that it can be replaced with actual endpoints later on."
+
+	     Three OOTB beans are overridden, following the exact alias + parent="default..." convention already
+	     established above by hamiltonEmailGenerationService/emailGenerationService:
+
+	     1. commerceCartCalculationStrategy - OOTB (commerceservices-spring.xml) ships this with
+	        calculateExternalTaxes=false, which is the actual master switch for the whole External Tax
+	        framework: DefaultCommerceCartCalculationStrategy only invokes externalTaxesService at all when this
+	        is true. Every other bean below is dead code unless this override is present.
+	     2. decideExternalTaxesStrategy - OOTB default (DefaultDecideExternalTaxesStrategy) always returns
+	        false. Re-pointed to this extension's own pre-existing (previously unwired)
+	        AcceleratorDetermineExternalTaxStrategy, which gates on net pricing + a resolved delivery
+	        mode/address - exactly the conditions under which a real-time ERP tax call is meaningful for a
+	        German B2B net-priced cart (see BaseStore.net=true, US_005).
+	     3. calculateExternalTaxesStrategy - OOTB default (DefaultCalculateExternalTaxesStrategy) always
+	        returns an empty ExternalTaxDocument. Re-pointed to HamiltonCalculateExternalTaxesStrategy, which
+	        delegates to erpTaxLookupService below and converts the result into TaxValue/ExternalTaxDocument.
+
+	     erpTaxLookupService itself is a runtime-config-checked switch (HamiltonErpTaxLookupServiceSwitch,
+	     re-reading hamilton.erp.tax.cpi.enabled via ConfigurationService on every call) between:
+	       - mockErpTaxLookupService (default/active today) - deterministic flat-rate mock, see
+	         MockErpTaxLookupService's own class-level javadoc for caveats.
+	       - cpiErpTaxLookupService (not usable yet) - real call via the Integration Extension Pack
+	         (destinationService / integrationRestTemplateFactory, both already project-registered via
+	         apiregistryservices/outboundservices in config/localextensions.xml - see this extension's
+	         extensioninfo.xml for the added requires-extension), targeting the cpiTaxLookupDestination-hamilton
+	         ConsumedDestination defined in sapIntegration.impex (left inactive/placeholder pending
+	         integration-team confirmation, same as the existing order-export destination).
+	     A Spring <alias name="${...}"> placeholder pattern was deliberately NOT used for this mock/real
+	     switch - no such pattern exists anywhere else in this codebase, and it would require a restart to
+	     pick up a changed target bean, whereas this runtime-checked delegate is HAC-toggleable live. -->
+	<alias name="hamiltonCommerceCartCalculationStrategy" alias="commerceCartCalculationStrategy"/>
+	<bean id="hamiltonCommerceCartCalculationStrategy" parent="defaultCommerceCartCalculationStrategy">
+		<property name="calculateExternalTaxes" value="true"/>
+	</bean>
+
+	<alias name="hamiltonDecideExternalTaxesStrategy" alias="decideExternalTaxesStrategy"/>
+	<bean id="hamiltonDecideExternalTaxesStrategy"
+	      class="com.hamilton.core.externaltax.impl.AcceleratorDetermineExternalTaxStrategy"/>
+
+	<alias name="hamiltonCalculateExternalTaxesStrategy" alias="calculateExternalTaxesStrategy"/>
+	<bean id="hamiltonCalculateExternalTaxesStrategy"
+	      class="com.hamilton.core.externaltax.impl.HamiltonCalculateExternalTaxesStrategy">
+		<property name="erpTaxLookupService" ref="erpTaxLookupService"/>
+	</bean>
+
+	<bean id="mockErpTaxLookupService" class="com.hamilton.core.externaltax.impl.MockErpTaxLookupService">
+		<property name="configurationService" ref="configurationService"/>
+	</bean>
+
+	<bean id="cpiErpTaxLookupService" class="com.hamilton.core.externaltax.impl.CpiErpTaxLookupService">
+		<property name="destinationService" ref="destinationService"/>
+		<property name="integrationRestTemplateFactory" ref="integrationRestTemplateFactory"/>
+		<property name="configurationService" ref="configurationService"/>
+	</bean>
+
+	<alias name="hamiltonErpTaxLookupServiceSwitch" alias="erpTaxLookupService"/>
+	<bean id="hamiltonErpTaxLookupServiceSwitch" class="com.hamilton.core.externaltax.impl.HamiltonErpTaxLookupServiceSwitch">
+		<property name="mockErpTaxLookupService" ref="mockErpTaxLookupService"/>
+		<property name="cpiErpTaxLookupService" ref="cpiErpTaxLookupService"/>
+		<property name="configurationService" ref="configurationService"/>
+	</bean>
+
+	<!-- BUGFIX (found live: POST /orgUsers/current/orders failing with OOTB IllegalArgumentException
+	     "External tax document ... seems to contain taxes for more lines items than available within
+	     <order code>"). Root cause: OOTB recalculateExternalTaxesStrategy (DefaultRecalculateExternalTaxesStrategy)
+	     decides whether to reuse the session-cached ExternalTaxDocument purely from a hash of
+	     AbstractOrderModel#getModifiedtime() - it never checks which cart/order that cached document was
+	     actually built for. DefaultCommercePlaceOrderStrategy#calculateOrder() recalculates taxes directly
+	     against the freshly created OrderModel; if its modified-time hash happens to collide with the
+	     previously cached CartModel's hash (plausible when both are saved within the same clock tick, e.g.
+	     placing an order immediately after a checkout-step recalculation), the cart's stale, differently-sized
+	     ExternalTaxDocument gets reapplied to the order and trips the OOTB line-count check. Re-pointed to
+	     HamiltonRecalculateExternalTaxesStrategy, which additionally forces recalculation whenever the
+	     order/cart code changes, closing the cross-object cache-reuse gap - see that class's own Javadoc. -->
+	<alias name="hamiltonRecalculateExternalTaxesStrategy" alias="recalculateExternalTaxesStrategy"/>
+	<bean id="hamiltonRecalculateExternalTaxesStrategy"
+	      class="com.hamilton.core.externaltax.impl.HamiltonRecalculateExternalTaxesStrategy">
+		<property name="modelService" ref="modelService"/>
+		<property name="commerceCartHashCalculationStrategy" ref="commerceCartHashCalculationStrategy"/>
+		<property name="sessionService" ref="sessionService"/>
+	</bean>
+</beans>

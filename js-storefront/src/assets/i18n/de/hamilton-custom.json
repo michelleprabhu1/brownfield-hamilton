@@ -1,0 +1,53 @@
+{
+  "app": {
+    "title": "Knack Systems Storefront",
+    "description": "Knack Systems B2B Storefront"
+  },
+  "header": {
+    "title": "Willkommen bei Knack Systems",
+    "subtitle": "Ihre B2B-Commerce-Plattform"
+  },
+  "navigation": {
+    "home": "Startseite",
+    "products": "Produkte",
+    "cart": "Warenkorb",
+    "orders": "Bestellungen",
+    "account": "Mein Konto",
+    "logout": "Abmelden",
+    "login": "Anmelden"
+  },
+  "footer": {
+    "companyName": "Knack Systems",
+    "copyright": "© 2024 Knack Systems. Alle Rechte vorbehalten.",
+    "links": {
+      "about": "Über uns",
+      "contact": "Kontakt",
+      "privacy": "Datenschutzrichtlinie",
+      "terms": "Allgemeine Geschäftsbedingungen"
+    }
+  },
+  "common": {
+    "welcome": "Willkommen",
+    "goodbye": "Auf Wiedersehen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "search": "Suchen",
+    "filter": "Filtern",
+    "sort": "Sortieren",
+    "loading": "Wird geladen...",
+    "error": "Fehler",
+    "success": "Erfolg",
+    "warning": "Warnung",
+    "info": "Information"
+  },
+  "messages": {
+    "welcome": "Willkommen zurück!",
+    "goodbye": "Danke für Ihren Besuch!",
+    "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+    "notFound": "Seite nicht gefunden",
+    "unauthorized": "Sie sind nicht berechtigt, diese Seite zu öffnen",
+    "serverError": "Serverfehler. Bitte versuchen Sie es später erneut."
+  }
+}

@@ -1,0 +1,89 @@
+/**
+ * Hamilton Announcement Banner Styles
+ *
+ * Dismissible banner appearing above the header with:
+ * - One-line text + "Learn More" link
+ * - Close button (✕)
+ * - Responsive layout (stack on mobile, inline on desktop)
+ */
+
+.announcement-banner {
+  background-color: var(--color-primary-navy, #1c2d57);
+  color: var(--color-neutral-white, #ffffff);
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  border-bottom: 1px solid var(--color-neutral-gray-300, #bcbdbd);
+
+  .announcement-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4, 1rem);
+    max-width: var(--cx-page-width-max, 1450px);
+    margin: 0 auto;
+  }
+
+  .announcement-text {
+    margin: 0;
+    font-size: var(--font-size-sm, 0.875rem);
+    line-height: var(--line-height-normal, 1.4);
+    flex: 1;
+  }
+
+  ::ng-deep .announcement-link {
+    color: var(--color-primary-green, #00f091);
+    text-decoration: none;
+    font-weight: var(--font-weight-semibold, 600);
+    margin-left: var(--space-2, 0.5rem);
+    transition: opacity var(--cx-transition-duration, 0.3s) ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+      opacity: var(--opacity-hover, 0.8);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-width, 4px) solid var(--focus-ring-color, #00f091);
+      outline-offset: var(--focus-ring-offset, 1px);
+    }
+  }
+
+  .announcement-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--color-neutral-white, #ffffff);
+    font-size: var(--font-size-lg, 1.0625rem);
+    cursor: pointer;
+    padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+    transition: opacity var(--cx-transition-duration, 0.3s) ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+      opacity: var(--opacity-hover, 0.8);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-width, 4px) solid var(--focus-ring-color, #00f091);
+      outline-offset: var(--focus-ring-offset, 1px);
+      border-radius: var(--radius-sm, 0.25rem);
+    }
+  }
+
+  // Mobile: stack text and button
+  @media (max-width: 768px) {
+    padding: var(--space-3, 0.75rem);
+
+    .announcement-container {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2, 0.5rem);
+    }
+
+    .announcement-close {
+      align-self: flex-end;
+      padding: 0;
+      margin-top: calc(-1 * var(--space-4, 1rem));
+    }
+  }
+}

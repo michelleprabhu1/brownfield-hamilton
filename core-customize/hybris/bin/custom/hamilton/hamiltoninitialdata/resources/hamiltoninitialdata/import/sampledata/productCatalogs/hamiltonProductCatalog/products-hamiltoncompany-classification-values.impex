@@ -1,0 +1,67 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Setting Sample Classification Attribute Values on HamiltonVariantProduct SKUs
+#
+# Companion to categories-classifications.impex (which defines the ClassificationClass/Attribute/
+# ClassAttributeAssignment SCHEMA for the 3 known HamiltonVariantProduct multi-SKU families) and to
+# products-hamiltoncompany-import*.impex (which creates the actual HamiltonVariantProduct rows this
+# file sets values on). Split into its own file, imported explicitly and LATER than both of those,
+# because categories-classifications.impex is auto-imported by SampleDataImportService BEFORE
+# products-hamiltoncompany-import.impex creates the target rows - UPDATE-ing a not-yet-existing
+# HamiltonVariantProduct code would fail at that point. See InitialDataSystemSetup.java for the exact
+# explicit importImpexFile(...) placement (right after products-hamiltoncompany-import-stocklevels.impex,
+# before the explicit hamiltonProductCatalog sync pass, so these values get promoted Staged->Online too).
+#
+# All values below are taken verbatim from each SKU's own variantTitle, already set by
+# products-hamiltoncompany-import_en.impex (itself sourced from hamiltoncompany.com's products.json
+# variants[].title field) - nothing is invented beyond what that title states. Where a title omits a
+# spec entirely (242540's own "Dummy Sensor", with no explicit length unlike its 242563/10068190
+# siblings), the corresponding attribute is left unset rather than guessed - NEEDS VERIFICATION against
+# a real catalog/PO if a value is required there.
+
+$productCatalog=hamiltonProductCatalog
+$classificationCatalog=hamiltonClassification
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+
+# Inline classification-attribute-value columns, using the platform's own ClassificationAttributeTranslator
+# convention for writing a single scalar classification value directly onto a Product/VariantProduct row
+# (see e.g. bin/modules/configurator-complex-products/.../ysapproductconfigaddon's own
+# products-classifications.impex for the vendored reference usage of this exact syntax).
+$clAttrModifiers=system='$classificationCatalog',version='1.0',translator=de.hybris.platform.catalog.jalo.classification.impex.ClassificationAttributeTranslator;
+$featureSyringeVolume=@syringeVolume[$clAttrModifiers];
+$featureNeedleType=@needleType[$clAttrModifiers];
+$featureSyringeConfiguration=@syringeConfiguration[$clAttrModifiers];
+$featureCalibrated=@calibrated[$clAttrModifiers];
+$featureBandColor=@bandColor[$clAttrModifiers];
+$featurePackQuantity=@packQuantity[$clAttrModifiers];
+$featureSensorLength=@sensorLength[$clAttrModifiers];
+$featureSensorType=@sensorType[$clAttrModifiers];
+
+# HC-51925 "700 Series" microliter syringe family - all 5 SKUs share "10 µL, Microliter Syringe,
+# Cemented Needle (N)" per their own variantTitle; syringeConfiguration/calibrated is what actually
+# distinguishes them from each other.
+UPDATE HamiltonVariantProduct;code[unique=true];$catalogVersion;$featureSyringeVolume;$featureNeedleType;$featureSyringeConfiguration;$featureCalibrated
+;80300;;10;Cemented Needle (N);Standard;false
+;CAL80300;;10;Cemented Needle (N);Calibrated;true
+;DS80300;;10;Cemented Needle (N);Digital Syringe;false
+;80366;;10;Cemented Needle (N);Multipack;false
+;CAL80366;;10;Cemented Needle (N);Calibrated Multipack;true
+
+# HC-7840048 "Color Bands" family - color/packQuantity read directly off each SKU's own variantTitle.
+UPDATE HamiltonVariantProduct;code[unique=true];$catalogVersion;$featureBandColor;$featurePackQuantity
+;6611770-01;;Multicolor;18
+;6611769-06;;Green;10
+;6611769-05;;Yellow;10
+;6611769-04;;Orange;10
+;6611769-03;;Pink;10
+;6611769-02;;Purple;10
+;6611769-01;;Blue;10
+
+# HC-147848 "Dummy Sensor" family - 242563/10068190 state their own length in mm in the source
+# variantTitle ("Dummy Sensor 117mm"/"Dummy Sensor 204 mm"); 242540's own title is just "Dummy Sensor"
+# with no length given, so sensorLength is intentionally left blank for it (see file header note).
+UPDATE HamiltonVariantProduct;code[unique=true];$catalogVersion;$featureSensorLength;$featureSensorType
+;242540;;;Dummy Sensor
+;242563;;117;Dummy Sensor
+;10068190;;204;Dummy Sensor

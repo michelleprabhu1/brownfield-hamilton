@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
+
+    <collectiontypes>
+        <collectiontype code="GenderList" elementtype="Gender" autocreate="true" generate="true" type="list"/>
+        <collectiontype code="SwatchColorSet" elementtype="SwatchColorEnum" autocreate="true" generate="true"
+                        type="set"/>
+    </collectiontypes>
+
+    <enumtypes>
+        <enumtype generate="true" code="SwatchColorEnum" autocreate="true" dynamic="true">
+            <value code="BLACK"/>
+            <value code="BLUE"/>
+            <value code="BROWN"/>
+            <value code="GREEN"/>
+            <value code="GREY"/>
+            <value code="ORANGE"/>
+            <value code="PINK"/>
+            <value code="PURPLE"/>
+            <value code="RED"/>
+            <value code="SILVER"/>
+            <value code="WHITE"/>
+            <value code="YELLOW"/>
+        </enumtype>
+    </enumtypes>
+
+    <itemtypes>
+
+        <!-- Checkout EPIC (US_135). additionalConfirmationEmails is declared on the shared
+             AbstractOrder supertype (rather than separately on Cart and Order) so that:
+             (a) the buyer can enter/persist the extra recipient list while still in the cart/
+                 checkout flow (an AbstractOrder subtype - Cart), and
+             (b) the value is available on the placed Order for HamiltonEmailGenerationService to
+                 read when building the order-confirmation email's CC list (see
+                 com.hamilton.core.email.HamiltonEmailGenerationService).
+             NEEDS VERIFICATION: relies on the well-documented OOTB hybris behaviour that
+             OrderService/order-placement clones/copies AbstractOrder-level attributes from the
+             source Cart onto the newly created Order (the classic Cart->Order item copy is a
+             generic AbstractOrder attribute copy, not a hand-picked field list) - no vendored
+             source trace was performed to reconfirm this for this specific hybris version.
+             Confirm end-to-end (place a test order with this field set and check it lands on the
+             resulting OrderModel) once buildable/deployable. If this assumption turns out to be
+             wrong, the fix is a small explicit-copy populator wired into the checkout/place-order
+             flow rather than a schema change. -->
+        <itemtype code="AbstractOrder" autocreate="false" generate="false">
+            <attributes>
+                <attribute qualifier="additionalConfirmationEmails" type="java.lang.String">
+                    <description>
+                        Checkout EPIC (US_135). Comma-separated list of extra email addresses,
+                        beyond the buyer's own account email, that should also receive a copy of
+                        the order confirmation email. Entered by the buyer during checkout review;
+                        read by HamiltonEmailGenerationService when generating the confirmation
+                        email's CC recipient list.
+                    </description>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <!-- Product Comparison EPIC (US_120 - context-aware per-product purchase action).
+             US_120's Acceptance Criteria call for each compared product to show "Add to Cart" if
+             directly purchasable, or "Request Quote" if quote-only, and the story's own
+             "Dependencies" column names US_065 (a PDP "purchase action" story) as the source of
+             this purchasability signal. NEEDS VERIFICATION: US_065 does not exist anywhere in this
+             codebase or in the source spreadsheet's other tabs (confirmed by repo-wide survey) -
+             the entire pre-existing PDP EPIC that would have included it was implemented and then
+             fully reverted earlier in this project's history (see hamilton/pdp/OOTB-COVERAGE-NOTES.md
+             and this file's own now-removed PDP itemtypes referenced below). Rather than block
+             US_120 on a dependency that cannot be resolved without a PO decision, a minimal
+             standalone `quoteOnly` flag is introduced directly on Product here - the smallest
+             possible surface needed to drive US_120's Add to Cart vs. Request Quote branching -
+             with this gap flagged inline and in hamilton/product-comparison/OOTB-COVERAGE-NOTES.md.
+             If/when US_065 is defined and implemented, this flag should be re-evaluated against
+             whatever purchasability model it introduces (it may become redundant, or this attribute
+             may simply become the field that US_065's own PDP purchase-action component reads). -->
+        <!-- PDP EPIC (US_064 - "Lead Times indicator"). Backend-only re-scope, mirroring the
+             quoteOnly precedent immediately above: rather than re-implementing any part of the
+             fully-reverted PDP EPIC (see the NEEDS VERIFICATION note above this itemtype), a
+             single, minimal, freeform attribute is added directly to Product. Free text rather
+             than a numeric days count deliberately: real-world lead times (from D365/ERP - see
+             US_001) are commonly ranges or supplier-dependent strings ("5-7 business days",
+             "Made to order - contact us"), not a single integer, and a string needs no
+             frontend-side formatting/pluralization logic. localized so the same product can carry
+             a DE/EN lead-time string per the site's dual-locale setup (US_003). Deliberately
+             optional/nullable with NO default value (unlike quoteOnly's Boolean.FALSE default) -
+             the story's second acceptance criterion requires the tooltip to degrade gracefully
+             (no tooltip, or a "contact us" fallback) when a product has no configured lead time,
+             which the frontend can only distinguish correctly if "not configured" is a real null/
+             blank rather than a populated default value. Read by ProductLeadTimePopulator when
+             populating ProductData; flows through the standard OOTB product-details REST endpoint
+             with no hamiltonocc controller change needed (same as quoteOnly). -->
+        <itemtype code="Product" autocreate="false" generate="false">
+            <attributes>
+                <attribute qualifier="quoteOnly" type="java.lang.Boolean">
+                    <description>
+                        Product Comparison EPIC (US_120). True if this product is quote-only (buyer
+                        must Request Quote rather than Add to Cart directly), false/null if directly
+                        purchasable. Read by ProductQuoteOnlyPopulator when populating ProductData,
+                        and by the Spartacus compare-page's per-column purchase action (US_120).
+                    </description>
+                    <persistence type="property"/>
+                    <modifiers optional="true"/>
+                </attribute>
+                <attribute qualifier="leadTime" type="localized:java.lang.String">
+                    <description>
+                        PDP EPIC (US_064). Freeform expected-lead-time text shown in the PDP
+                        quantity field's info-icon tooltip (e.g. "5-7 business days"), localized
+                        per site language. Null/blank if no lead time is configured for this
+                        product - the frontend must treat that as "no tooltip" or a "contact us"
+                        fallback per the story's graceful-degradation acceptance criterion, never
+                        as broken/blank tooltip content. Read by ProductLeadTimePopulator when
+                        populating ProductData.
+                    </description>
+                    <persistence type="property"/>
+                    <modifiers optional="true"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <!-- PDP EPIC (US_123 - Add to Favorites / login prompt). New CMS component type,
+             following this project's own established convention for new PDP sections (see the
+             now-reverted JumpToNav/ProductFaqs/etc. itemtypes this file previously held, per
+             hamilton/pdp/OOTB-COVERAGE-NOTES.md). Deliberately a thin SimpleCMSComponent with no
+             extra attributes: the component's behaviour (guest login-prompt vs. signed-in save)
+             is entirely storefront-side (HamiltonAddToFavoritesComponent wrapping OOTB
+             cx-add-to-wishlist), and the OOTB wish-list save itself is a standard Cart
+             (type=WISH_LIST) OCC call - no new hybris domain model/attribute is needed for the
+             favorites feature itself. This itemtype exists solely so CMS can address/position a
+             Hamilton-specific component on the PDP content slot (see cms-content.impex's new
+             AddToFavorites ContentSlotName/ContentSlot/ContentSlotForTemplate entries). -->
+        <itemtype code="HamiltonAddToFavoritesComponent" extends="SimpleCMSComponent" autocreate="true"
+                   generate="true">
+            <description>
+                US_123 - PDP "Add to Favorites" CMS component. Renders as
+                HamiltonAddToFavoritesComponent in the storefront (js-storefront/src/app/hamilton/
+                pdp/components/add-to-favorites), which wraps the OOTB wish-list add action for
+                signed-in buyers and shows a Hamilton-owned login prompt for guests.
+            </description>
+        </itemtype>
+
+        <!-- Product Catalog - hamiltoncompany.com variant structure (products-hamiltoncompany-import
+             family). hamiltoncompany.com's real catalog (products.json, 3134 products) models every
+             product as a parent with 1+ "variants"; ~12% (386/3134) are genuine multi-SKU families,
+             distinguished only by a free-text per-variant title (e.g. "GlucoSense RS485 120", "Color
+             Bands, Green, 10 Pack, PN: 6611769-06") rather than clean typed attributes such as
+             color/size. OOTB only ships typed variant axes (ElectronicsColorVariantProduct.color,
+             ApparelSizeVariantProduct.size, etc.), none of which fit this data, so a single
+             free-text-title variant type is introduced here, following the platform's standard
+             VariantProduct extension pattern (see yacceleratorcore-items.xml's
+             ElectronicsColorVariantProduct for the reference shape).
+             NOTE: no separate VariantType/VariantTypeAttribute impex rows are required for this -
+             every VariantProduct subtype's own ComposedType definition automatically doubles as its
+             VariantType (platform catalog-items.xml: VariantProduct extends="Product"
+             metatype="VariantType"), and the variantTitle attribute below is flagged
+             metatype="VariantAttributeDescriptor" directly, which is sufficient for the platform to
+             treat it as the variant-distinguishing axis. Base Product rows point at this type via
+             variantType(code)=HamiltonVariantProduct; each real SKU becomes one
+             INSERT_UPDATE HamiltonVariantProduct row with baseProduct(...) set to the synthetic
+             parent code. Introduced for the 3 known multi-variant sample products (80300 "700 Series
+             Syringe" family, 6611770-01 "Color Bands" family, 242540 "Dummy Sensor" family) but
+             reusable as-is for any further hamiltoncompany.com multi-variant product added later. -->
+        <itemtype code="HamiltonVariantProduct" extends="VariantProduct" autocreate="true" generate="true">
+            <description>
+                hamiltoncompany.com multi-SKU product variant, distinguished by a free-text title
+                (matches the source catalog's own "variants[].title" field) rather than a typed
+                attribute such as color or size.
+            </description>
+            <attributes>
+                <attribute qualifier="variantTitle" type="localized:java.lang.String"
+                           metatype="VariantAttributeDescriptor">
+                    <description>
+                        The distinguishing variant title as sourced from hamiltoncompany.com's
+                        variants[].title field, e.g. "Color Bands, Green, 10 Pack, PN: 6611769-06".
+                    </description>
+                    <modifiers/>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <!-- My Account EPIC (US_152 - "recently viewed products" persisted across sessions).
+             The only OOTB-adjacent mechanism (RecentViewedItemsService in the already-active
+             sapymktrecommendation extension) is session-scoped only
+             (sessionService.getOrLoadAttribute(...)), never persisted to any item type, and never
+             REST-exposed - insufficient since the story requires visibility "earlier in their
+             account history" (i.e. across sessions). This itemtype is the minimal persisted record
+             of a single "product viewed by this customer" event; see
+             com.hamilton.core.services.recentlyviewed.HamiltonRecentlyViewedService for the
+             read/write/dedupe/trim logic built on top of it, and
+             com.hamilton.occ.controllers.HamiltonRecentlyViewedController for the REST surface. -->
+        <itemtype code="HamiltonRecentlyViewedEntry" extends="GenericItem" autocreate="true" generate="true">
+            <description>US_152 - persists a single "product viewed by this customer" event, so the
+                My Account area can show recently-viewed products across sessions (no OOTB mechanism
+                persists this - RecentViewedItemsService in sapymktrecommendation is session-scoped
+                only).</description>
+            <!-- Deployment required: this type extends GenericItem directly (no existing deployed
+                 ancestor to inherit a table from), so it needs its own table + typecode - confirmed
+                 by the ycheckdeployments build error this was missing. typecode 30001 is in the
+                 30000-32767 range SAP reserves for custom project extensions (never used by any
+                 vendored bin/modules extension - confirmed via repo-wide grep, zero collisions).
+                 Deployment table name deliberately shortened to "HamRecentlyViewedEntry" (23 chars):
+                 the itemtype code stays "HamiltonRecentlyViewedEntry" everywhere in Java/impex/REST
+                 (Model classes, services, controller are keyed off the type code, not this table
+                 name attribute), but an updatesystem run on this environment failed with
+                 "cannot create deployment for type HamiltonRecentlyViewedEntry - the table name
+                 hamiltonrecentlyviewedentry is too long or it has invalid characters" from
+                 HybrisSchemaGenerator/DatabaseModelGenerator.checkTableName - the full 27-char
+                 lower-cased table name exceeded this environment's DB identifier length limit.
+                 Shortening only the physical table name (via this deployment/table attribute) is
+                 the standard hybris fix and requires no code change. -->
+            <deployment table="HamRecentlyViewedEntry" typecode="30001"/>
+            <attributes>
+                <attribute qualifier="customer" type="Customer">
+                    <modifiers optional="false" />
+                    <persistence type="property" />
+                </attribute>
+                <attribute qualifier="product" type="Product">
+                    <modifiers optional="false" />
+                    <persistence type="property" />
+                </attribute>
+                <attribute qualifier="viewDate" type="java.util.Date">
+                    <modifiers optional="false" />
+                    <persistence type="property" />
+                </attribute>
+            </attributes>
+            <indexes>
+                <!-- Also shortened alongside the table name above, as a precaution against the same
+                     identifier-length limit applying to index names on this DB (the original
+                     "HamiltonRecentlyViewedCustomerDateIdx" was 38 chars). -->
+                <index name="HamRecentViewedCustDateIdx" unique="false">
+                    <key attribute="customer" />
+                    <key attribute="viewDate" />
+                </index>
+            </indexes>
+        </itemtype>
+
+        <!-- TypeGroups are for structure of this file only -->
+
+
+    </itemtypes>
+</items>

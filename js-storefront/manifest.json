@@ -1,0 +1,16 @@
+{
+  "applications": [
+    {
+      "name": "hamilton-storefront",
+      "path": ".",
+      "ssr": {
+        "enabled": true,
+        "path": "dist/hamilton-storefront/server/server.mjs"
+      },
+      "csr": {
+        "webroot": "dist/hamilton-storefront/browser/"
+      }
+    }
+  ],
+  "nodeVersion": "22"
+}

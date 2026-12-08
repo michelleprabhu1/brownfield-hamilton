@@ -1,0 +1,61 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+#
+# Import CMS content for the site (responsive variant)
+#
+# BUG FIX companion file: added alongside cms-responsive-content.impex's rewrite (see that
+# file's header comment for the full root-cause writeup). isResponsive()=true means
+# InitialDataSystemSetup's content-catalog language-variant auto-discovery looks for
+# "cms-responsive-content_<lang>.impex", not "cms-content_<lang>.impex" - so without this file,
+# the English title translations below were unreachable in a real (responsive) initialization
+# even though cms-content_en.impex already defined them. Content mirrored 1:1 from
+# cms-content_en.impex; keep both in sync if either changes.
+#
+
+$contentCatalog=hamiltonContentCatalog
+$contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Staged])[default=$contentCatalog:Staged]
+
+# Language
+$lang=en
+
+# Content Pages
+UPDATE ContentPage;$contentCV[unique=true];uid[unique=true];title[lang=$lang]
+ ;;account;"My Account"
+ ;;add-edit-address;"Add/Edit Address"
+ ;;address-book;"Address Book"
+ ;;cartPage;"Your Shopping Cart"
+ ;;checkout-login;"Proceed to Checkout"
+ ;;faq;"Frequently Asked Questions"
+ ;;homepage;"Homepage"
+ ;;login;"Login"
+ ;;multiStepCheckoutSummaryPage;"Checkout"
+ ;;notFound;"Not Found"
+ ;;order;"Order Details"
+ ;;orderConfirmationPage;"Order Confirmation"
+ ;;orders;"Order History"
+ ;;payment-details;"Payment Details"
+ ;;profile;"Profile"
+ ;;searchEmpty;"No Results"
+ ;;storefinderPage;"StoreFinder"
+ ;;termsAndConditions;"Terms and Conditions"
+ ;;updatePassword;"Update Forgotten Password"
+
+# Copied from powertoolsContentCatalog per user request (merge missing pages), 2026-08-31.
+# Mirrors cms-content_en.impex's identical addition - see that file's comment for the
+# unitLevelOrders exclusion note.
+ ;;importCSVSavedCartPage;"Import Saved Cart"
+ ;;my-quotes;"Quotes"
+ ;;my-replenishment-cancel-confirmation;"Replenishment Cancel Confirmation"
+ ;;my-replenishment-details;"Replenishment Order Details"
+ ;;my-replenishment-orders;"Replenishment Orders"
+ ;;order-approval-dashboard;"Order Approval Dashboard Page"
+ ;;order-approval-details;"Order Approval Details Page"
+ ;;quickOrderPage;"Quick Order"
+ ;;quote-detail;"My Quote Details"
+ ;;quoteEditPage;"Quote Edit"
+ ;;replenishmentConfirmationPage;"Replenishment Confirmation"
+ ;;saved-carts;"Saved Carts"
+ ;;savedCartDetailsPage;"Saved Cart Details"
+ ;;searchAdvancedEmpty;"Order Forms"
+ ;;searchGrid;"Search Results Grid Page"

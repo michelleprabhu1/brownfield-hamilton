@@ -1,0 +1,117 @@
+<div class="hamilton-compare-page">
+  @if (products$ | async; as products) {
+    @if (products.length > 0) {
+      <!-- Responsive behaviour: the table scrolls horizontally on narrow viewports instead of
+           reflowing into cards, with the row-label column pinned via `position: sticky` (see
+           stylesheet) so the spec name stays visible while scrolling sideways through products. -->
+      <div class="hamilton-compare-page__table-wrapper">
+        <table class="hamilton-compare-page__table">
+          <thead>
+            <!-- US_118 - side-by-side product columns. -->
+            <tr class="hamilton-compare-page__product-row">
+              <th class="hamilton-compare-page__row-label-cell" scope="col"></th>
+              @for (product of products; track product.code) {
+                <th class="hamilton-compare-page__product-cell" scope="col">
+                  <!-- US_121 - manage the comparison directly from the compare page too, not just
+                       the floating bar. -->
+                  <!-- TODO i18n -->
+                  <button
+                    type="button"
+                    class="hamilton-compare-page__remove"
+                    attr.aria-label="Remove {{ product.name }} from comparison"
+                    (click)="onRemove(product.code)"
+                  >
+                    &times;
+                  </button>
+
+                  @if (product.images?.['PRIMARY']) {
+                    <!-- Bracket notation required for both images accesses: Images (@spartacus/core)
+                         is declared as an index signature, and this project's tsconfig has
+                         noPropertyAccessFromIndexSignature enabled (inherited strict template checking),
+                         so dot-notation (.PRIMARY) is a TS4111 compile error - only surfaced once the
+                         unrelated @spartacus/core ambient-module-shadowing bug (see
+                         hamilton-product-quote-only.model.ts) was fixed and this file's real Product
+                         type checking started running. product.name falls back to the shared placeholder
+                         because Product.name is optional (string | undefined) while cx-media's alt input
+                         requires a definite string. -->
+                    <cx-media
+                      [container]="product.images?.['PRIMARY']"
+                      [alt]="product.name || NO_VALUE_PLACEHOLDER"
+                    ></cx-media>
+                  }
+
+                  <h3 class="hamilton-compare-page__title">{{ product.name }}</h3>
+
+                  @if (product.price?.formattedValue) {
+                    <p class="hamilton-compare-page__price">{{ product.price?.formattedValue }}</p>
+                  }
+
+                  <!-- TODO i18n -->
+                  <p class="hamilton-compare-page__part-number">
+                    Part #: {{ product.manufacturerAID || NO_VALUE_PLACEHOLDER }}
+                  </p>
+
+                  <!-- US_120 - context-aware purchase action. -->
+                  @if (!product.quoteOnly) {
+                    <cx-add-to-cart [product]="product" [showQuantity]="false"></cx-add-to-cart>
+                  } @else {
+                    <div class="hamilton-compare-page__quote-action">
+                      <!-- TODO i18n -->
+                      <button type="button" (click)="onRequestQuote(product)">Request Quote</button>
+                      <cx-quote-request-button></cx-quote-request-button>
+                    </div>
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+
+          <!-- US_119 - fixed core spec rows, then aligned + expandable classification groups,
+               flattened into one ordered list so alternating-row striping runs continuously down
+               the whole table instead of resetting at each classification group. -->
+          <tbody>
+            @for (row of buildTableRows(products); track $index) {
+              @if (row.type === 'group-header') {
+                <tr class="hamilton-compare-page__group-header-row">
+                  <th
+                    class="hamilton-compare-page__group-header-cell"
+                    [attr.colspan]="products.length + 1"
+                    scope="colgroup"
+                  >
+                    <!-- TODO i18n -->
+                    <button
+                      type="button"
+                      class="hamilton-compare-page__spec-group-toggle"
+                      (click)="toggleClassification(row.classificationName)"
+                    >
+                      <span>{{ row.classificationName }}</span>
+                      <span class="hamilton-compare-page__toggle-icon">
+                        {{ isClassificationExpanded(row.classificationName) ? '−' : '+' }}
+                      </span>
+                    </button>
+                  </th>
+                </tr>
+              } @else {
+                <tr
+                  class="hamilton-compare-page__data-row"
+                  [class.hamilton-compare-page__data-row--alt]="row.isAltRow"
+                >
+                  <th class="hamilton-compare-page__row-label-cell" scope="row">{{ row.label }}</th>
+                  @for (cell of row.cells; track $index) {
+                    <td class="hamilton-compare-page__data-cell">{{ cell }}</td>
+                  }
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <!-- TODO i18n -->
+      <p class="hamilton-compare-page__empty">
+        No products selected for comparison yet. Add products to compare from the product
+        listing.
+      </p>
+    }
+  }
+</div>

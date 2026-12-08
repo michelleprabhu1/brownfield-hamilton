@@ -1,0 +1,600 @@
+/**
+ * Hamilton Theme Overrides - Spartacus Components
+ * Applies Hamilton design tokens to Spartacus default components
+ * Maintains all functionality while updating visual appearance
+ */
+
+// ============================================================================
+// BODY & BASE STYLES
+// ============================================================================
+
+body {
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-neutral-gray-800);
+  background-color: var(--color-neutral-white);
+}
+
+// ============================================================================
+// TYPOGRAPHY OVERRIDES
+// ============================================================================
+
+h1, .h1 {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-primary-navy);
+}
+
+h2, .h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-primary-navy);
+}
+
+h3, .h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  color: var(--color-primary-navy);
+}
+
+h4, .h4,
+h5, .h5,
+h6, .h6 {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-navy);
+}
+
+p {
+  color: var(--color-neutral-gray-800);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  margin-bottom: var(--space-4);
+}
+
+a {
+  color: var(--color-primary-green-dark);
+  text-decoration: none;
+  transition: var(--transition-base);
+  
+  &:hover {
+    color: var(--color-primary-green);
+    text-decoration: underline;
+  }
+  
+  &:focus {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+}
+
+// ============================================================================
+// BUTTONS - OVERRIDE SPARTACUS & BOOTSTRAP DEFAULTS
+// ============================================================================
+
+.btn,
+button {
+  @include button-base();
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--padding-sm) var(--padding-md);
+  border-radius: var(--radius-md);
+  letter-spacing: var(--letter-spacing-normal);
+  
+  // Primary Button
+  &.btn-primary,
+  &.primary {
+    background-color: var(--color-primary-navy);
+    color: var(--color-neutral-white);
+    border: 2px solid var(--color-primary-navy);
+    
+    &:hover {
+      background-color: var(--color-primary-green);
+      border-color: var(--color-primary-green);
+      color: var(--color-primary-navy);
+    }
+    
+    &:active {
+      opacity: var(--opacity-active);
+    }
+    
+    &:disabled {
+      @include disabled-state();
+      background-color: var(--color-neutral-gray-300);
+      border-color: var(--color-neutral-gray-300);
+    }
+  }
+  
+  // Secondary Button
+  &.btn-secondary,
+  &.secondary {
+    background-color: transparent;
+    color: var(--color-primary-navy);
+    border: 2px solid var(--color-primary-navy);
+    
+    &:hover {
+      background-color: var(--color-primary-navy);
+      color: var(--color-neutral-white);
+    }
+    
+    &:disabled {
+      @include disabled-state();
+      border-color: var(--color-neutral-gray-300);
+      color: var(--color-neutral-gray-300);
+    }
+  }
+  
+  // Tertiary/Link Button
+  &.btn-link,
+  &.link {
+    background-color: transparent;
+    color: var(--color-primary-green-dark);
+    border: none;
+    padding: 0;
+    text-decoration: underline;
+    
+    &:hover {
+      color: var(--color-primary-green);
+    }
+    
+    &:disabled {
+      color: var(--color-neutral-gray-300);
+      opacity: var(--opacity-disabled);
+    }
+  }
+  
+  // Success Button
+  &.btn-success {
+    background-color: var(--color-success);
+    color: var(--color-neutral-white);
+    border: 2px solid var(--color-success);
+    
+    &:hover {
+      background-color: var(--color-success-dark);
+      border-color: var(--color-success-dark);
+    }
+  }
+  
+  // Danger Button
+  &.btn-danger {
+    background-color: var(--color-error);
+    color: var(--color-neutral-white);
+    border: 2px solid var(--color-error);
+    
+    &:hover {
+      background-color: var(--color-error-dark);
+      border-color: var(--color-error-dark);
+    }
+  }
+  
+  &:focus {
+    @include focus-ring();
+  }
+}
+
+// ============================================================================
+// FORMS - INPUTS, TEXTAREAS, SELECTS
+// ============================================================================
+
+input,
+textarea,
+select,
+.form-control {
+  @include input-base();
+  color: var(--color-neutral-gray-800);
+  
+  &::placeholder {
+    color: var(--color-neutral-gray-700);
+  }
+  
+  &:focus {
+    border-color: var(--color-primary-green);
+    box-shadow: 0 0 0 3px rgba(0, 240, 145, 0.1);
+  }
+  
+  &:disabled {
+    background-color: var(--color-neutral-gray-50);
+    color: var(--color-neutral-gray-700);
+    cursor: not-allowed;
+  }
+}
+
+// Checkboxes & Radios
+.form-check-input,
+input[type="checkbox"],
+input[type="radio"] {
+  border: 2px solid var(--color-neutral-gray-300);
+  border-radius: var(--radius-md);
+  
+  &:checked {
+    background-color: var(--color-primary-green);
+    border-color: var(--color-primary-green);
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 4px rgba(0, 240, 145, 0.2);
+  }
+  
+  &:disabled {
+    background-color: var(--color-neutral-gray-50);
+    cursor: not-allowed;
+  }
+}
+
+// Label Styling
+label{
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-gray-800);
+  margin-bottom: var(--space-6);
+  display: block;
+  margin-left: 3rem;
+}
+label.form-group{
+  margin-left: 0;
+}
+.form-label {
+  margin-left: 0;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-gray-800);
+  margin-bottom: var(--space-6);
+  display: block;
+}
+
+// ============================================================================
+// CARDS & CONTAINERS
+// ============================================================================
+
+// .card,
+// [class*="card"] {
+//   @include card-base();
+//   border: 1px solid var(--border-color-default);
+//   padding: var(--padding-md);
+//   margin-bottom: var(--space-6);
+// }
+
+// ============================================================================
+// ALERTS & NOTIFICATIONS
+// ============================================================================
+
+.alert {
+  border-radius: var(--radius-lg);
+  border: 1px solid;
+  padding: var(--padding-md);
+  margin-bottom: var(--space-6);
+  
+  &.alert-success {
+    background-color: var(--color-success-light);
+    border-color: var(--color-success);
+    color: var(--color-success-dark);
+  }
+  
+  &.alert-warning {
+    background-color: var(--color-warning-light);
+    border-color: var(--color-warning);
+    color: var(--color-warning-dark);
+  }
+  
+  &.alert-danger,
+  &.alert-error {
+    background-color: var(--color-error-light);
+    border-color: var(--color-error);
+    color: var(--color-error-dark);
+  }
+  
+  &.alert-info {
+    background-color: var(--color-info-light);
+    border-color: var(--color-info);
+    color: var(--color-info-dark);
+  }
+}
+
+// ============================================================================
+// NAVIGATION
+// ============================================================================
+
+// nav,
+// .navbar {
+//   background-color: var(--color-primary-navy);
+//   //padding: var(--padding-md) var(--padding-lg);
+  
+//   a,
+//   .nav-link {
+//     color: var(--color-neutral-white);
+//     font-weight: var(--font-weight-semibold);
+//     padding: var(--padding-sm) var(--padding-md);
+//     border-radius: var(--radius-md);
+//     transition: var(--transition-base);
+    
+//     &:hover {
+//       background-color: var(--color-primary-green);
+//       color: var(--color-primary-navy);
+//       text-decoration: none;
+//     }
+    
+//     &.active {
+//       background-color: var(--color-primary-green);
+//       color: var(--color-primary-navy);
+//     }
+    
+//     &:focus {
+//       outline: 2px solid var(--color-primary-green);
+//       outline-offset: -4px;
+//     }
+//   }
+// }
+
+// ============================================================================
+// MODALS & DIALOGS
+// ============================================================================
+
+.modal-content {
+  @include card-base();
+  border-radius: var(--radius-lg);
+  border: none;
+  box-shadow: var(--shadow-xl);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border-color-default);
+  padding: var(--padding-md);
+  
+  .modal-title {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary-navy);
+  }
+}
+
+.modal-body {
+  padding: var(--padding-md);
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border-color-default);
+  padding: var(--padding-md);
+}
+
+.modal-backdrop {
+  background-color: rgba(28, 45, 87, 0.5);
+}
+
+// ============================================================================
+// TABLES
+// ============================================================================
+
+table,
+.table {
+  color: var(--color-neutral-gray-800);
+  border-collapse: collapse;
+  width: 100%;
+  
+  thead {
+    background-color: var(--color-neutral-gray-50);
+    border-bottom: 2px solid var(--border-color-default);
+  }
+  
+  th {
+    font-weight: var(--font-weight-bold);
+    padding: var(--padding-md);
+    text-align: left;
+    color: var(--color-primary-navy);
+  }
+  
+  td {
+    padding: var(--padding-md);
+    border-bottom: 1px solid var(--border-color-light);
+  }
+  
+  tbody tr {
+    transition: var(--transition-base);
+    
+    &:hover {
+      background-color: var(--color-neutral-gray-50);
+    }
+  }
+}
+
+// ============================================================================
+// PAGINATION
+// ============================================================================
+
+.pagination {
+  display: flex;
+  gap: var(--gap-sm);
+  
+  .page-link,
+  a {
+    color: var(--color-primary-green-dark);
+    border: 1px solid var(--border-color-default);
+    border-radius: var(--radius-md);
+    padding: var(--padding-sm) var(--padding-md);
+    transition: var(--transition-base);
+    
+    &:hover {
+      background-color: var(--color-primary-green);
+      border-color: var(--color-primary-green);
+      color: var(--color-primary-navy);
+      text-decoration: none;
+    }
+    
+    &:focus {
+      outline: 2px solid var(--focus-ring-color);
+      outline-offset: 2px;
+    }
+  }
+  
+  .page-item.active .page-link {
+    background-color: var(--color-primary-green);
+    border-color: var(--color-primary-green);
+    color: var(--color-primary-navy);
+  }
+  
+  .page-item.disabled .page-link {
+    color: var(--color-neutral-gray-300);
+    cursor: not-allowed;
+  }
+}
+
+// ============================================================================
+// DROPDOWN MENUS
+// ============================================================================
+
+.dropdown-menu {
+  border: 1px solid var(--border-color-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  
+  .dropdown-item {
+    padding: var(--padding-sm) var(--padding-md);
+    transition: var(--transition-base);
+    
+    &:hover {
+      background-color: var(--color-neutral-gray-50);
+      color: var(--color-primary-green-dark);
+    }
+    
+    &:active {
+      background-color: var(--color-primary-green);
+      color: var(--color-primary-navy);
+    }
+  }
+}
+
+// ============================================================================
+// BADGES
+// ============================================================================
+
+.badge {
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  
+  &.badge-primary {
+    background-color: var(--color-primary-navy);
+    color: var(--color-neutral-white);
+  }
+  
+  &.badge-success {
+    background-color: var(--color-success);
+    color: var(--color-neutral-white);
+  }
+  
+  &.badge-warning {
+    background-color: var(--color-warning);
+    color: var(--color-primary-navy);
+  }
+  
+  &.badge-danger {
+    background-color: var(--color-error);
+    color: var(--color-neutral-white);
+  }
+  
+  &.badge-info {
+    background-color: var(--color-info);
+    color: var(--color-neutral-white);
+  }
+}
+
+// ============================================================================
+// TOOLTIPS
+// ============================================================================
+
+.tooltip-inner {
+  background-color: var(--color-primary-navy);
+  color: var(--color-neutral-white);
+  border-radius: var(--radius-md);
+  padding: var(--padding-sm) var(--padding-md);
+  font-size: var(--font-size-sm);
+}
+
+// ============================================================================
+// PRODUCT GRID ITEM - PLP & SEARCH PAGES
+// ============================================================================
+
+cx-product-grid-item {
+  display: flex;
+  
+  
+}
+
+cx-product-grid-item {
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    //height: 100%;
+    
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+      
+      // Product image effect on hover
+      cx-product-image-container img {
+        transform: scale(1.05);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+  }
+
+// ============================================================================
+// SPINNERS / LOADERS
+// ============================================================================
+
+.spinner-border {
+  border-color: var(--color-neutral-gray-300);
+  border-right-color: var(--color-primary-green);
+}
+
+// ============================================================================
+// FOCUS STYLES (UNIVERSAL)
+// ============================================================================
+
+*:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+// ============================================================================
+// RESPONSIVE UTILITIES
+// ============================================================================
+
+@media (max-width: 767px) {
+  // Mobile adjustments for spacing
+  // .card,
+  // [class*="card"] {
+  //   padding: var(--padding-sm);
+  // }
+  
+  button,
+  .btn {
+    width: 100%;
+    margin-bottom: var(--space-2);
+  }
+  
+  h1, .h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  h2, .h2 {
+    font-size: var(--font-size-xl);
+  }
+}
+
+// @media (min-width: 768px) {
+//   // Tablet and above
+//   .card,
+//   [class*="card"] {
+//     padding: var(--padding-md);
+//   }
+// }
+
+// @media (min-width: 1024px) {
+//   // Desktop
+//   .card,
+//   [class*="card"] {
+//     padding: var(--padding-lg);
+//   }
+// }

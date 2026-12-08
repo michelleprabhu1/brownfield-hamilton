@@ -1,0 +1,135 @@
+# -----------------------------------------------------------------------
+# Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+# -----------------------------------------------------------------------
+# ImpEx for Importing Products (real hamiltoncompany.com catalog export)
+#
+# ~50 real Hamilton products selected from a 3134-product JSON export of
+# https://www.hamiltoncompany.com/'s live Craft CMS-powered commerce catalog (source file:
+# products.json, supplied for this task - NOT re-fetched live from the site). Selection spans all 15
+# top-level product families present in that export (syringes, needles, sensors, hplc-column,
+# fittings, laboratory-accessories, other-robotics, valves, pipettes, consumables, oem,
+# storage-consumables, gc-septa, diluter-dispensers, pipette-multipacks), weighted toward the larger
+# families, with every family represented by at least one product. This is a companion/supplement to
+# the original 10-product products.impex (US_096) - both files coexist and are imported together;
+# codes do not overlap (verified against products.impex's 10 codes).
+#
+# software/servicesTraining families (already covered by the original products.impex's VENUS-SW
+# entry) have no representation in this file: the source JSON export contains only physical/orderable
+# SKUs, no software license line items.
+#
+# CATALOG TAGGING ("tagged to master and hamiltonProductCatalog"): scoped directly to
+# $productCatalog=hamiltonProductCatalog (the store-facing catalog), NOT hamiltonMasterProductCatalog
+# (the Staged-only SAP CPI/D365 ERP landing zone) - the same convention already established in
+# categories.impex and products.impex (see those files' headers for the full rationale). NEEDS PO
+# CONFIRMATION if the literal master-catalog-plus-sync-job reading was intended instead.
+#
+# Category mapping: each product's real $uri breadcrumb (e.g. "sensors/ph-sensors/laboratory-ph-probes/...")
+# was mapped by keyword to the closest existing leaf category code in categories.impex - no new
+# categories were invented. Where a product's sub-family could not be confidently distinguished from
+# its uri (e.g. many syringe/needle uri paths do not cleanly separate into the 5-6 leaf codes under
+# labSyringes/labNeedles), it was mapped to the most representative leaf code for that top-level
+# family; NEEDS VERIFICATION against a PO/catalog owner for exact per-SKU sub-category placement.
+#
+# manufacturerAID holds the real public part number (PN) from the source export (defaultSku). ean is
+# left blank (not present in the source data). unit(code)=pieces reuses the same convention as
+# products.impex.
+#
+# WIRING: this file's basename does not match the hardcoded accelerator convention that
+# SampleDataImportService auto-discovers (categories/products/products-prices/products-stocklevels/
+# etc.), so - like cms-navigation.impex - it is imported via an explicit importImpexFile(...) call in
+# InitialDataSystemSetup#createProjectData, positioned after getSampleDataImportService().execute(...)
+# so the Category data it references already exists.
+
+# Macros / Replacement Parameter definitions
+$productCatalog=hamiltonProductCatalog
+$productCatalogName=Hamilton Product Catalog
+
+$catalogVersion=catalogversion(catalog(id[default=$productCatalog]),version[default='Staged'])[unique=true,default=$productCatalog:Staged]
+$supercategories=supercategories(code, $catalogVersion)
+$approved=approvalstatus(code)[default='check']
+$baseProduct=baseProduct(code, catalogVersion(catalog(id[default='$productCatalog']),version[default='Staged']))
+
+# Insert Products
+# 80300, 6611770-01 and 242540 were previously imported here as flat single-SKU Product rows,
+# which discarded the real sibling variant SKUs their hamiltoncompany.com family actually has (see
+# products-hamiltoncompany-variants.impex below). They are now represented as synthetic base-Product
+# "family" rows (code HC-<source id>, not a real/orderable PN - so it cannot collide with any real
+# manufacturerAID) with variantType(code)=HamiltonVariantProduct; every real SKU in the family is a
+# HamiltonVariantProduct child row further down this file. All other rows below are unaffected/still
+# plain, single-SKU Product rows (their source families genuinely have only 1 variant each).
+INSERT_UPDATE Product;code[unique=true];$supercategories;manufacturerName;manufacturerAID;unit(code);ean;variantType(code);$catalogVersion;$approved
+;65458-01;syringeType;Hamilton Company;65458-01;pieces;;;;
+;HC-51925;syringeType;Hamilton Company;;;;HamiltonVariantProduct;;
+;80320;syringeType;Hamilton Company;80320;pieces;;;;
+;202643;syringeType;Hamilton Company;202643;pieces;;;;
+;93898-01;syringeType;Hamilton Company;93898-01;pieces;;;;
+;203141;syringeType;Hamilton Company;203141;pieces;;;;
+;209683;syringeType;Hamilton Company;209683;pieces;;;;
+;87908;syringeType;Hamilton Company;87908;pieces;;;;
+;80508;syringeType;Hamilton Company;80508;pieces;;;;
+;80408;syringeType;Hamilton Company;80408;pieces;;;;
+;209221;specialtyNeedles;Hamilton Company;209221;pieces;;;;
+;210547;specialtyNeedles;Hamilton Company;210547;pieces;;;;
+;210543;specialtyNeedles;Hamilton Company;210543;pieces;;;;
+;210555;specialtyNeedles;Hamilton Company;210555;pieces;;;;
+;210551;specialtyNeedles;Hamilton Company;210551;pieces;;;;
+;210546;specialtyNeedles;Hamilton Company;210546;pieces;;;;
+;210542;specialtyNeedles;Hamilton Company;210542;pieces;;;;
+;238400;phSensors;Hamilton Company;238400;pieces;;;;
+;10146924;phSensors;Hamilton Company;10146924;pieces;;;;
+;10116586;phSensors;Hamilton Company;10116586;pieces;;;;
+;10201317;dissolvedOxygenSensors;Hamilton Company;10201317;pieces;;;;
+;10107102;dissolvedOxygenSensors;Hamilton Company;10107102;pieces;;;;
+;10076282;phSensors;Hamilton Company;10076282;pieces;;;;
+;HC-147848;phSensors;Hamilton Company;;;;HamiltonVariantProduct;;
+;79937;reversedPhaseColumns;Hamilton Company;79937;pieces;;;;
+;79936;reversedPhaseColumns;Hamilton Company;79936;pieces;;;;
+;79935;reversedPhaseColumns;Hamilton Company;79935;pieces;;;;
+;79934;reversedPhaseColumns;Hamilton Company;79934;pieces;;;;
+;79933;reversedPhaseColumns;Hamilton Company;79933;pieces;;;;
+;6612387-01;fittings;Hamilton Company;6612387-01;pieces;;;;
+;240000;fittings;Hamilton Company;240000;pieces;;;;
+;240130;fittings;Hamilton Company;240130;pieces;;;;
+;240360;fittings;Hamilton Company;240360;pieces;;;;
+;240310;fittings;Hamilton Company;240310;pieces;;;;
+;HC-7840048;pipettingAccessories;Hamilton Company;;;;HamiltonVariantProduct;;
+;62572-01;pipettingAccessories;Hamilton Company;62572-01;pieces;;;;
+;55470-01;pipettingAccessories;Hamilton Company;55470-01;pieces;;;;
+;10191038;pipettingAccessories;Hamilton Company;10191038;pieces;;;;
+;10190134;preconfiguredSolutions;Hamilton Company;10190134;pieces;;;;
+;10190133;preconfiguredSolutions;Hamilton Company;10190133;pieces;;;;
+;10099311-V;preconfiguredSolutions;Hamilton Company;10099311-V;pieces;;;;
+;36782;valves;Hamilton Company;36782;pieces;;;;
+;36766;valves;Hamilton Company;36766;pieces;;;;
+;235537;pipetting;Hamilton Company;235537;pieces;;;;
+;235543;pipetting;Hamilton Company;235543;pieces;;;;
+;10190141;platesTubesCaps;Hamilton Company;10190141;pieces;;;;
+;10190135;platesTubesCaps;Hamilton Company;10190135;pieces;;;;
+;36798;generalLabEquipment;Hamilton Company;36798;pieces;;;;
+;10147075-10;platesTubesCaps;Hamilton Company;10147075-10;pieces;;;;
+;75827;threeLayerSepta;Hamilton Company;75827;pieces;;;;
+;ML615-DIS;diluterDispensers;Hamilton Company;ML615-DIS;pieces;;;;
+;SSKIT-01;coreTips;Hamilton Company;SSKIT-01;pieces;;;;
+
+# Insert Variant Products
+# One HamiltonVariantProduct row per real SKU in each of the 3 base-Product families above, sourced
+# from products.json's per-product "variants" array (variants[].sku/title/price/stock). manufacturerAID
+# carries the real public PN (same convention as the plain Product rows above); variantTitle
+# localisation (=variants[].title verbatim) is set in products-hamiltoncompany-import_en.impex,
+# matching how name/summary/description are localised for plain Product rows in that same file.
+INSERT_UPDATE HamiltonVariantProduct;code[unique=true];$baseProduct;$supercategories;manufacturerName;manufacturerAID;unit(code);ean;$catalogVersion;$approved
+;80300;HC-51925;syringeType;Hamilton Company;80300;pieces;;;
+;CAL80300;HC-51925;syringeType;Hamilton Company;CAL80300;pieces;;;
+;DS80300;HC-51925;syringeType;Hamilton Company;DS80300;pieces;;;
+;80366;HC-51925;syringeType;Hamilton Company;80366;pieces;;;
+;CAL80366;HC-51925;syringeType;Hamilton Company;CAL80366;pieces;;;
+;6611770-01;HC-7840048;pipettingAccessories;Hamilton Company;6611770-01;pieces;;;
+;6611769-06;HC-7840048;pipettingAccessories;Hamilton Company;6611769-06;pieces;;;
+;6611769-05;HC-7840048;pipettingAccessories;Hamilton Company;6611769-05;pieces;;;
+;6611769-04;HC-7840048;pipettingAccessories;Hamilton Company;6611769-04;pieces;;;
+;6611769-03;HC-7840048;pipettingAccessories;Hamilton Company;6611769-03;pieces;;;
+;6611769-02;HC-7840048;pipettingAccessories;Hamilton Company;6611769-02;pieces;;;
+;6611769-01;HC-7840048;pipettingAccessories;Hamilton Company;6611769-01;pieces;;;
+;242540;HC-147848;phSensors;Hamilton Company;242540;pieces;;;
+;242563;HC-147848;phSensors;Hamilton Company;242563;pieces;;;
+;10068190;HC-147848;phSensors;Hamilton Company;10068190;pieces;;;
